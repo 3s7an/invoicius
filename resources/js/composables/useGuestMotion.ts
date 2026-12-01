@@ -196,6 +196,12 @@ export function useGuestMotion(root: Ref<HTMLElement | null>): void {
 
         if (!element) return;
 
+        // Google Translate rewrites text nodes while SplitText/countUp are mid-animation,
+        // leaving stale references to nodes it already removed (-> "set textContent of null").
+        // Opting the motion root out of translation keeps the DOM stable for GSAP/AOS.
+        element.classList.add('notranslate');
+        element.setAttribute('translate', 'no');
+
         const motion = readMotion(element);
         const start = `top bottom-=${motion.offset}px`;
 
