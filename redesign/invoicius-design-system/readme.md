@@ -2,7 +2,7 @@
 
 A design system reconstructed from the **Invoicius** product — a Slovak-language
 invoicing web app (*fakturačná aplikácia*) for managing invoices and clients,
-exporting PDFs, and running n8n-driven automations.
+exporting PDFs, and running scheduled automations.
 
 - **Product:** [invoicius.online](https://invoicius.online)
 - **Source repo (input):** https://github.com/3s7an/invoicius
