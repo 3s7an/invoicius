@@ -51,7 +51,7 @@ const headers = computed(() => [
                         <span class="font-medium text-gray-900">{{ a.type_label }}</span>
                     </div>
                 </td>
-                <td class="px-4 py-3 text-gray-700">{{ a.recipient_label || '—' }}</td>
+                <td class="px-4 py-3 text-gray-700">{{ a.recipient?.company_name || a.recipient?.name || '—' }}</td>
                 <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ a.is_active && a.date_trigger ? formatDate(a.date_trigger) : '—' }}</td>
                 <td class="px-4 py-3">
                     <span

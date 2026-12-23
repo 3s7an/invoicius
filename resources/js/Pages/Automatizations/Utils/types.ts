@@ -1,4 +1,4 @@
-import type { AutomatizationTypeValue } from '@/types'
+import type { AutomatizationTypeValue, RecipientResource } from '@/types'
 
 export interface AutomatizationTypeOption {
     value: string
@@ -16,7 +16,7 @@ export interface Automatization {
     type: AutomatizationTypeValue
     type_label: string
     recipient_id: number | null
-    recipient_label: string | null
+    recipient?: RecipientResource | null
     date_trigger: string | null
     due_offset_days: number | string | null
     is_active: boolean
