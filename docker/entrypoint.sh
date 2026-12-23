@@ -10,7 +10,7 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
-if ! grep -q '^APP_KEY=base64:' .env 2>/dev/null; then
+if [ $# -eq 0 ] && ! grep -q '^APP_KEY=base64:' .env 2>/dev/null; then
     php artisan key:generate --force --no-interaction
 fi
 
@@ -29,6 +29,12 @@ until php -r "
 " 2>/dev/null; do
     sleep 2
 done
+
+# A command was given (scheduler, queue worker): run it instead of the web server.
+# Migrations are left to the web container.
+if [ $# -gt 0 ]; then
+    exec setpriv --reuid=www-data --regid=www-data --clear-groups "$@"
+fi
 
 php artisan migrate --force --no-interaction
 php artisan storage:link --force --no-interaction 2>/dev/null || true

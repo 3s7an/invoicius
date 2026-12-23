@@ -84,23 +84,41 @@ services:
       retries: 20
     restart: unless-stopped
 
-  n8n:
-    image: n8nio/n8n:latest
-    ports:
-      - "${N8N_PORT:-5678}:5678"
-    environment:
-      N8N_HOST: localhost
-      N8N_PORT: 5678
-      N8N_PROTOCOL: http
-      WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
-      GENERIC_TIMEZONE: "${TZ:-Europe/Bratislava}"
-      TZ: "${TZ:-Europe/Bratislava}"
-      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY:-}"
-      N8N_BASIC_AUTH_ACTIVE: "${N8N_BASIC_AUTH_ACTIVE:-true}"
-      N8N_BASIC_AUTH_USER: "${N8N_BASIC_AUTH_USER:-admin}"
-      N8N_BASIC_AUTH_PASSWORD: "${N8N_BASIC_AUTH_PASSWORD:-admin}"
-    volumes:
-      - n8n_data:/home/node/.n8n
+  # Runs the Laravel schedule (routes/console.php).
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: php artisan schedule:work
+    env_file: .env
+    volumes: &worker-volumes
+      - ./app:/var/www/html/app
+      - ./config:/var/www/html/config
+      - ./.env:/var/www/html/.env
+      - ./routes:/var/www/html/routes
+      - ./database:/var/www/html/database
+      - ./resources:/var/www/html/resources
+      - app_vendor:/var/www/html/vendor
+      - app_storage:/var/www/html/storage/app
+      - ./storage/logs:/var/www/html/storage/logs
+    depends_on: &worker-depends-on
+      vendor-init:
+        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
+      app:
+        condition: service_started
+    restart: unless-stopped
+
+  # Sends the queued e-mails.
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: php artisan queue:work --tries=3 --backoff=60 --max-time=3600
+    env_file: .env
+    volumes: *worker-volumes
+    depends_on: *worker-depends-on
     restart: unless-stopped
 
 volumes:
@@ -108,4 +126,3 @@ volumes:
   app_storage:
   app_vendor:
   vite_node_modules:
-  n8n_data:
