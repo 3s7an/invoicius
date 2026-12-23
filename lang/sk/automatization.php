@@ -14,10 +14,6 @@ return [
             'label' => 'Upozornenie na splatnosť',
             'description' => 'Upozornenie klienta na splatnosť faktúry.',
         ],
-        'invoice_status_auto_update' => [
-            'label' => 'Automatická zmena stavu faktúry',
-            'description' => 'Faktúry po splatnosti so stavom „Odoslaná“ sa automaticky označia ako „Po splatnosti“.',
-        ],
     ],
     'mail' => [
         'greeting' => 'Dobrý deň,',

@@ -500,18 +500,12 @@ export default {
                     short: 'denne · pred splatnosťou',
                     description: 'Upozornenie klienta na splatnosť faktúry. Nastavíte, koľko dní vopred sa má odoslať.',
                 },
-                status: {
-                    label: 'Automatická zmena stavu faktúry',
-                    short: 'denne · bez nastavovania',
-                    description: 'Faktúry po splatnosti so stavom „Odoslaná“ sa automaticky označia ako „Po splatnosti“.',
-                },
             },
             chips: {
                 monthlyFirst: 'Každý mesiac, 1. deň',
                 daily: 'Denne',
                 daysBefore: '{days} dni pred splatnosťou',
                 reportEmail: 'Report na váš e-mail',
-                statusChange: 'Odoslaná → Po splatnosti',
             },
             log: {
                 created: 'Vytvorená faktúra {number} pre {client}',
@@ -567,7 +561,7 @@ export default {
                 },
                 overdue: {
                     q: 'Čo sa stane s faktúrou po splatnosti?',
-                    a: 'Automatizácia zmeny stavu každý deň prejde odoslané faktúry a tie po splatnosti označí ako „Po splatnosti“. Klientovi môžete pred splatnosťou poslať aj upozornenie.',
+                    a: 'Appka ju sama označí ako „Po splatnosti“, nič netreba zapínať. Ak chcete, pošle vám o nej aj e-mail.',
                 },
                 languages: {
                     q: 'V akých jazykoch aplikácia funguje?',

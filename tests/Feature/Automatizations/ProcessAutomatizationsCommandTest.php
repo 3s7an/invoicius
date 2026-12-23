@@ -42,28 +42,32 @@ class ProcessAutomatizationsCommandTest extends TestCase
         $this->user = User::factory()->create(['currency_id' => Currency::first()->id]);
     }
 
-    public function test_command_is_scheduled_daily_at_eight(): void
+    public function test_commands_are_scheduled(): void
     {
-        $event = collect(app(Schedule::class)->events())
-            ->first(fn ($event): bool => str_contains((string) $event->command, 'automatizations:process'));
+        $expressions = collect(app(Schedule::class)->events())
+            ->mapWithKeys(fn ($event): array => [str((string) $event->command)->afterLast(' ')->toString() => $event->expression]);
 
-        $this->assertNotNull($event);
-        $this->assertSame('0 8 * * *', $event->expression);
+        $this->assertSame('0 8 * * *', $expressions['automatizations:process']);
+        $this->assertSame('0 0 * * *', $expressions['invoices:mark-overdue']);
     }
 
-    public function test_status_update_flips_overdue_sent_invoices_without_email(): void
+    public function test_mark_overdue_flips_only_sent_invoices_past_due_for_every_user(): void
     {
-        $invoice = $this->invoice('2026-06-14');
-        $automatization = $this->automatization(AutomatizationType::InvoiceStatusAutoUpdate);
+        $status = fn (InvoiceStatusCode $code): int => InvoiceStatus::getByCode($code)->id;
 
-        $this->artisan('automatizations:process')->assertSuccessful();
+        $overdue = $this->invoice('2026-06-14');
+        $otherUsers = $this->invoice('2026-06-01', ['user_id' => User::factory()->create()->id]);
+        $dueToday = $this->invoice('2026-06-15');
+        $draft = $this->invoice('2026-06-14', ['invoice_status_id' => $status(InvoiceStatusCode::Draft)]);
+        $paid = $this->invoice('2026-06-14', ['invoice_status_id' => $status(InvoiceStatusCode::Paid)]);
 
-        $this->assertSame(
-            InvoiceStatus::getByCode(InvoiceStatusCode::Overdue)->id,
-            $invoice->fresh()->invoice_status_id,
-        );
-        $this->assertSame('2026-06-16', $automatization->fresh()->date_trigger->toDateString());
-        Mail::assertNothingOutgoing();
+        $this->artisan('invoices:mark-overdue')->assertSuccessful();
+
+        $this->assertSame($status(InvoiceStatusCode::Overdue), $overdue->fresh()->invoice_status_id);
+        $this->assertSame($status(InvoiceStatusCode::Overdue), $otherUsers->fresh()->invoice_status_id);
+        $this->assertSame($status(InvoiceStatusCode::Sent), $dueToday->fresh()->invoice_status_id);
+        $this->assertSame($status(InvoiceStatusCode::Draft), $draft->fresh()->invoice_status_id);
+        $this->assertSame($status(InvoiceStatusCode::Paid), $paid->fresh()->invoice_status_id);
     }
 
     public function test_auto_generation_creates_invoice_and_queues_email(): void

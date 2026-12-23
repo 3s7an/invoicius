@@ -14,10 +14,6 @@ return [
             'label' => 'Due date reminder',
             'description' => 'Reminds the client that an invoice is due.',
         ],
-        'invoice_status_auto_update' => [
-            'label' => 'Automatic invoice status update',
-            'description' => 'Overdue invoices with the "Sent" status are automatically marked as "Overdue".',
-        ],
     ],
     'mail' => [
         'greeting' => 'Hello,',

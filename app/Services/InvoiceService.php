@@ -43,6 +43,17 @@ class InvoiceService
         );
     }
 
+    /**
+     * Marks sent invoices past their due date as overdue, for all users.
+     */
+    public function markOverdueInvoices(): int
+    {
+        return Invoice::query()
+            ->whereDate('due_date', '<', today())
+            ->whereRelation('invoiceStatus', 'code', InvoiceStatusCode::Sent->value)
+            ->update(['invoice_status_id' => InvoiceStatus::where('code', InvoiceStatusCode::Overdue->value)->valueOrFail('id')]);
+    }
+
     public function createInvoice(InvoiceDTO $data): Invoice
     {
         $this->ensureRecipientBelongsToUser($data);

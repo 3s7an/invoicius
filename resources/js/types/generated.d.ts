@@ -45,10 +45,7 @@ declare namespace App {
     }
     namespace Enums {
         export type AutomatizationType =
-            | "invoice_auto_gen"
-            | "invoice_report"
-            | "invoice_due_reminder"
-            | "invoice_status_auto_update";
+            "invoice_auto_gen" | "invoice_report" | "invoice_due_reminder";
         export type InvoiceStatusCode = "draft" | "sent" | "paid" | "overdue";
     }
     namespace Http {

@@ -500,18 +500,12 @@ export default {
                     short: 'daily · before the due date',
                     description: 'Reminds the client about the invoice due date. You choose how many days in advance it is sent.',
                 },
-                status: {
-                    label: 'Automatic invoice status change',
-                    short: 'daily · no setup needed',
-                    description: 'Overdue invoices with the "Sent" status are automatically marked as "Overdue".',
-                },
             },
             chips: {
                 monthlyFirst: 'Every month, day 1',
                 daily: 'Daily',
                 daysBefore: '{days} days before due date',
                 reportEmail: 'Report to your email',
-                statusChange: 'Sent → Overdue',
             },
             log: {
                 created: 'Invoice {number} created for {client}',
@@ -567,7 +561,7 @@ export default {
                 },
                 overdue: {
                     q: 'What happens to an invoice after its due date?',
-                    a: 'The status automation checks sent invoices every day and marks overdue ones as "Overdue". You can also send the client a reminder before the due date.',
+                    a: 'The app marks it as "Overdue" on its own, there is nothing to turn on. It can also email you about it.',
                 },
                 languages: {
                     q: 'Which languages does the app support?',

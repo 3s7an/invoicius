@@ -9,7 +9,6 @@ enum AutomatizationType: string
     case InvoiceAutoGen = 'invoice_auto_gen';
     case InvoiceReport = 'invoice_report';
     case InvoiceDueReminder = 'invoice_due_reminder';
-    case InvoiceStatusAutoUpdate = 'invoice_status_auto_update';
 
     public function label(): string
     {
@@ -22,7 +21,6 @@ enum AutomatizationType: string
             self::InvoiceAutoGen => 'pi-file',
             self::InvoiceReport => 'pi-chart-bar',
             self::InvoiceDueReminder => 'pi-bell',
-            self::InvoiceStatusAutoUpdate => 'pi-sync',
         };
     }
 
@@ -48,7 +46,7 @@ enum AutomatizationType: string
 
     public function usesDailySchedule(): bool
     {
-        return $this === self::InvoiceDueReminder || $this === self::InvoiceStatusAutoUpdate;
+        return $this === self::InvoiceDueReminder;
     }
 
     /**
