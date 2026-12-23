@@ -25,7 +25,8 @@ class InvoiceDueReminderService
     public function buildReminderData(Automatization $automatization): array
     {
         $offsetDays = (int) ($automatization->due_offset_days ?? 0);
-        $targetDate = today()->addDays($offsetDays);
+        // Negative offset = days before the due date, positive = days after it.
+        $targetDate = today()->subDays($offsetDays);
 
         $allInvoices = $this->invoiceService
             ->getInvoices($automatization->user_id)
@@ -50,7 +51,7 @@ class InvoiceDueReminderService
             'due_date' => $invoice->due_date?->toDateString(),
             'status_code' => $invoice->invoiceStatus?->code,
             'status_name' => $invoice->invoiceStatus?->name,
-            'days_from_today' => $offsetDays,
+            'days_from_today' => -$offsetDays,
             'target_date' => $targetDate->toDateString(),
         ])->all();
 

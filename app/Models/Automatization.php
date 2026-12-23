@@ -87,9 +87,10 @@ class Automatization extends Model
     }
 
     #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function dueToday(Builder $query): Builder
+    protected function due(Builder $query): Builder
     {
-        return $query->whereDate('date_trigger', now()->toDateString())
+        // Includes past dates, so a missed or failed run is picked up by the next one.
+        return $query->whereDate('date_trigger', '<=', now()->toDateString())
             ->where('is_active', true);
     }
 

@@ -9,6 +9,7 @@ use App\DTOs\AutomatizationResultDTO;
 use App\Enums\AutomatizationType;
 use App\Exceptions\Automatization\AutomatizationException;
 use App\Models\Automatization;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -24,7 +25,7 @@ class AutomatizationProcessor
 
     public function processDueAutomatizations(): array
     {
-        $due = Automatization::dueToday()->with(['user', 'recipient'])->get();
+        $due = Automatization::due()->with(['user', 'recipient'])->get();
 
         Log::info('Automatization processing started', ['due_count' => $due->count()]);
 
@@ -49,8 +50,7 @@ class AutomatizationProcessor
                     $locked = Automatization::query()
                         ->with(['user', 'recipient'])
                         ->whereKey($automatization->id)
-                        ->whereDate('date_trigger', now()->toDateString())
-                        ->where('is_active', true)
+                        ->due()
                         ->lockForUpdate()
                         ->first();
 
@@ -129,14 +129,30 @@ class AutomatizationProcessor
     private function scheduleNextRun(Automatization $automatization, AutomatizationResultDTO $result): void
     {
         $nextTrigger = $automatization->type->usesDailySchedule()
-            ? now()->addDay()
-            : now()->addMonth();
+            ? today()->addDay()
+            : $this->nextMonthlyTrigger($automatization);
 
         $automatization->update([
             'last_run_at' => now(),
             'date_trigger' => $nextTrigger,
             'result_data' => $result->data,
         ]);
+    }
+
+    /**
+     * Keeps the original day of the month even when the run was late,
+     * and skips missed months instead of running once for each of them.
+     */
+    private function nextMonthlyTrigger(Automatization $automatization): Carbon
+    {
+        $start = $automatization->date_trigger ?? today();
+        $months = 1;
+
+        while ($start->copy()->addMonthsNoOverflow($months)->lte(today())) {
+            $months++;
+        }
+
+        return $start->copy()->addMonthsNoOverflow($months);
     }
 
     /**
