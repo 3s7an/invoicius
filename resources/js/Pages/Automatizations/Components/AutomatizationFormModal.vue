@@ -111,7 +111,7 @@ watch(
 </script>
 
 <template>
-    <Modal :show="show" max-width="lg" @close="emit('close')">
+    <Modal :show="show" max-width="4xl" @close="emit('close')">
         <!-- Header -->
         <div class="flex shrink-0 items-start gap-3 border-b border-gray-200 px-6 py-4">
             <div class="flex-1">

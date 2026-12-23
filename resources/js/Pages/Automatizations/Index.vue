@@ -18,18 +18,23 @@ const props = defineProps<{
     recipients: RecipientResource[]
     automatization_types: AutomatizationTypeOption[]
     editing_automatization?: Automatization | null
+    creating?: boolean
 }>();
 
-const showModal = ref(!!props.editing_automatization);
+const showModal = ref(!!props.editing_automatization || !!props.creating);
+// Remounts the form on every opening, so it never shows values from the previous one.
+const modalKey = ref(0);
 const editingAutomatization = ref<Automatization | null>(props.editing_automatization ?? null);
 
 function openCreate() {
     editingAutomatization.value = null;
+    modalKey.value++;
     showModal.value = true;
 }
 
 function openEdit(automatization: Automatization) {
     editingAutomatization.value = automatization;
+    modalKey.value++;
     showModal.value = true;
 }
 </script>
@@ -69,7 +74,7 @@ function openEdit(automatization: Automatization) {
     </AuthenticatedLayout>
 
     <AutomatizationFormModal
-        :key="editingAutomatization?.id ?? 'create'"
+        :key="modalKey"
         :show="showModal"
         :automatization="editingAutomatization"
         :recipients="recipients"

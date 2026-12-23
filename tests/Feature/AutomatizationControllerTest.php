@@ -47,7 +47,8 @@ class AutomatizationControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
-            ->component('Automatizations/Create')
+            ->component('Automatizations/Index')
+            ->where('creating', true)
             ->has('recipients')
             ->has('automatization_types'));
     }
