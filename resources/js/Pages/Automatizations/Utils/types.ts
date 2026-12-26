@@ -1,4 +1,5 @@
 import type { AutomatizationTypeValue, RecipientResource } from '@/types'
+import type { InvoiceItemFormData } from '@/Pages/Invoices/Utils/invoiceFormDefaults'
 
 export interface AutomatizationTypeOption {
     value: string
@@ -6,7 +7,7 @@ export interface AutomatizationTypeOption {
     icon: string
     description: string
     requires_recipient: boolean
-    requires_item_names: boolean
+    requires_items: boolean
     uses_daily_schedule: boolean
 }
 
@@ -18,5 +19,5 @@ export interface Automatization {
     recipient?: RecipientResource | null
     date_trigger: string | null
     is_active: boolean
-    item_names: string[]
+    items: InvoiceItemFormData[] | null
 }

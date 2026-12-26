@@ -23,10 +23,14 @@ class AutomatizationDTOTest extends TestCase
             'type' => AutomatizationType::InvoiceAutoGen->value,
             'date_trigger' => '2026-06-27',
             'recipient_id' => null,
-            'item_names' => ['Položka'],
+            'items' => [['name' => 'Položka', 'quantity' => '1', 'unit' => 'hrs', 'unit_price' => '100']],
         ], $user->id);
 
         $this->assertSame('2026-06-27', $dto->dateTrigger->toDateString());
+        $this->assertSame(
+            [['name' => 'Položka', 'quantity' => 1.0, 'unit' => 'hrs', 'unit_price' => 100.0, 'vat_type_id' => null]],
+            $dto->items,
+        );
     }
 
     public function test_model_serializes_date_trigger_as_date_string(): void

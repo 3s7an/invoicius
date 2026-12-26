@@ -33,7 +33,7 @@ class InvoiceAutoGenerationService
         $userId = $automatization->user_id;
 
         try {
-            $user = User::with('defaultVatType')->findOrFail($userId);
+            $user = User::findOrFail($userId);
             $recipient = Recipient::forUser($userId)->findOrFail($automatization->recipient_id);
         } catch (ModelNotFoundException) {
             throw new AutomatizationException(__('messages.automatization_missing_user_or_recipient'));

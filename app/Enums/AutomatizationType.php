@@ -34,7 +34,7 @@ enum AutomatizationType: string
         return $this === self::InvoiceAutoGen;
     }
 
-    public function requiresItemNames(): bool
+    public function requiresItems(): bool
     {
         return $this === self::InvoiceAutoGen;
     }
@@ -59,7 +59,7 @@ enum AutomatizationType: string
      *   icon: string,
      *   description: string,
      *   requires_recipient: bool,
-     *   requires_item_names: bool,
+     *   requires_items: bool,
      *   uses_daily_schedule: bool,
      * }>
      */
@@ -72,7 +72,7 @@ enum AutomatizationType: string
                 'icon' => $type->icon(),
                 'description' => $type->description(),
                 'requires_recipient' => $type->requiresRecipient(),
-                'requires_item_names' => $type->requiresItemNames(),
+                'requires_items' => $type->requiresItems(),
                 'uses_daily_schedule' => $type->usesDailySchedule(),
             ],
             self::cases(),

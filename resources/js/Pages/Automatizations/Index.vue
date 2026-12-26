@@ -9,7 +9,7 @@ import { Head } from '@inertiajs/vue3';
 import Button from 'primevue/button';
 import { useI18n } from 'vue-i18n';
 import type { Automatization, AutomatizationTypeOption } from './Utils/types';
-import type { RecipientResource } from '@/types';
+import type { RecipientResource, VatTypeResource } from '@/types';
 
 const { t } = useI18n();
 
@@ -17,6 +17,8 @@ const props = defineProps<{
     automatizations: Automatization[]
     recipients: RecipientResource[]
     automatization_types: AutomatizationTypeOption[]
+    vat_types: VatTypeResource[]
+    currency_symbol?: string
     editing_automatization?: Automatization | null
     creating?: boolean
 }>();
@@ -79,6 +81,8 @@ function openEdit(automatization: Automatization) {
         :automatization="editingAutomatization"
         :recipients="recipients"
         :automatization-types="automatization_types"
+        :vat-types="vat_types"
+        :currency-symbol="currency_symbol"
         @close="showModal = false"
     />
 </template>

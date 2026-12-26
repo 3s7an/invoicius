@@ -153,8 +153,7 @@ export default {
             settingsSection: 'Settings',
             type: 'Type',
             typeLabel: 'Type:',
-            itemCount: 'Number of items on the invoice',
-            itemNames: 'Item names',
+            items: 'What I invoice and for how much',
             client: 'Client',
             selectClient: 'Select a client',
             firstRunDate: 'First run date',
@@ -484,7 +483,7 @@ export default {
                 gen: {
                     label: 'Automatic invoice generation',
                     short: 'monthly · on a chosen day',
-                    description: 'The invoice is created automatically on the chosen day. Pick the client and items, the rest fills in.',
+                    description: 'The invoice is created automatically on the chosen day. Pick the client, items and price, the rest fills in.',
                 },
                 report: {
                     label: 'Monthly invoice report',

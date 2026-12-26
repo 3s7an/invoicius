@@ -153,8 +153,7 @@ export default {
             settingsSection: 'Nastavenia',
             type: 'Typ',
             typeLabel: 'Typ:',
-            itemCount: 'Počet položiek vo faktúre',
-            itemNames: 'Názov položiek',
+            items: 'Čo a za koľko fakturujem',
             client: 'Klient',
             selectClient: 'Vyberte klienta',
             firstRunDate: 'Dátum prvého spustenia',
@@ -484,7 +483,7 @@ export default {
                 gen: {
                     label: 'Automatické generovanie faktúr',
                     short: 'mesačne · vo zvolený deň',
-                    description: 'Faktúra sa vytvorí automaticky v zvolený deň. Vyberiete klienta a položky, zvyšok sa doplní sám.',
+                    description: 'Faktúra sa vytvorí automaticky v zvolený deň. Vyberiete klienta, položky a cenu, zvyšok sa doplní sám.',
                 },
                 report: {
                     label: 'Mesačný report faktúr',

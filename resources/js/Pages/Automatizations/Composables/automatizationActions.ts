@@ -18,7 +18,7 @@ export function useAutomatizationActions() {
 
         if (automatization.type === AutomatizationType.InvoiceAutoGen) {
             payload.recipient_id = automatization.recipient_id;
-            payload.item_names = automatization.item_names;
+            payload.items = (automatization.items ?? []).map((item) => ({ ...item }));
         }
 
         return payload;

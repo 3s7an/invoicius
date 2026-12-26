@@ -30,7 +30,7 @@ trait HasAutomatizationRules
                 Rule::exists('recipients', 'id')->where('user_id', $this->user()?->id),
             ],
             'is_active' => ['nullable', 'boolean'],
-            'item_names' => [
+            'items' => [
                 Rule::requiredIf($isAutoGen),
                 Rule::excludeIf(! $isAutoGen),
                 'nullable',
@@ -38,7 +38,12 @@ trait HasAutomatizationRules
                 'min:1',
                 'max:20',
             ],
-            'item_names.*' => ['required', 'string', 'max:255'],
+            'items.*' => [Rule::excludeIf(! $isAutoGen), 'array'],
+            'items.*.name' => [Rule::excludeIf(! $isAutoGen), 'required', 'string', 'max:255'],
+            'items.*.quantity' => [Rule::excludeIf(! $isAutoGen), 'required', 'numeric', 'min:0', 'max:9999999'],
+            'items.*.unit' => [Rule::excludeIf(! $isAutoGen), 'required', 'string', 'max:20'],
+            'items.*.unit_price' => [Rule::excludeIf(! $isAutoGen), 'required', 'numeric', 'min:0', 'max:9999999'],
+            'items.*.vat_type_id' => [Rule::excludeIf(! $isAutoGen), 'nullable', 'integer', 'exists:vat_types,id'],
         ];
     }
 
@@ -71,6 +76,19 @@ trait HasAutomatizationRules
     {
         return [
             'type.unique' => __('messages.automatization_reminder_exists'),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'items.*.name' => __('automatization.item_attributes.name'),
+            'items.*.quantity' => __('automatization.item_attributes.quantity'),
+            'items.*.unit' => __('automatization.item_attributes.unit'),
+            'items.*.unit_price' => __('automatization.item_attributes.unit_price'),
         ];
     }
 }

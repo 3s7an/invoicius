@@ -53,7 +53,7 @@ class StoreAutomatizationRequestTest extends TestCase
         $response->assertSessionHasErrors(['date_trigger']);
     }
 
-    public function test_store_requires_recipient_and_item_names_for_auto_gen(): void
+    public function test_store_requires_recipient_and_items_for_auto_gen(): void
     {
         $user = User::factory()->create();
 
@@ -62,6 +62,6 @@ class StoreAutomatizationRequestTest extends TestCase
             'date_trigger' => now()->addDay()->toDateString(),
         ]);
 
-        $response->assertSessionHasErrors(['recipient_id', 'item_names']);
+        $response->assertSessionHasErrors(['recipient_id', 'items']);
     }
 }

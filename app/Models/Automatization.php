@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property bool $is_active
  * @property Carbon|null $last_run_at
  * @property array<string, mixed>|null $result_data
- * @property list<string>|null $item_names
+ * @property list<array{name: string, quantity: float|int, unit: string, unit_price: float|int, vat_type_id: int|null}>|null $items
  * @property-read User|null $user
  * @property-read Recipient|null $recipient
  */
@@ -43,7 +43,7 @@ class Automatization extends Model
         'is_active',
         'last_run_at',
         'result_data',
-        'item_names',
+        'items',
     ];
 
     protected function casts(): array
@@ -54,7 +54,7 @@ class Automatization extends Model
             'is_active' => 'boolean',
             'last_run_at' => 'datetime',
             'result_data' => 'array',
-            'item_names' => 'array',
+            'items' => 'array',
         ];
     }
 

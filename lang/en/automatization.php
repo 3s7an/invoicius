@@ -4,7 +4,7 @@ return [
     'types' => [
         'invoice_auto_gen' => [
             'label' => 'Automatic invoice generation',
-            'description' => 'An invoice is created automatically on the chosen day.',
+            'description' => 'The invoice is created automatically every month on the chosen day, with the items and prices you set.',
         ],
         'invoice_report' => [
             'label' => 'Monthly invoice report',
@@ -14,6 +14,12 @@ return [
             'label' => 'Overdue invoice reminder',
             'description' => 'An e-mail to you when a sent invoice passes its due date and is not marked as paid.',
         ],
+    ],
+    'item_attributes' => [
+        'name' => 'item name',
+        'quantity' => 'quantity',
+        'unit' => 'unit',
+        'unit_price' => 'price',
     ],
     'mail' => [
         'greeting' => 'Hello,',

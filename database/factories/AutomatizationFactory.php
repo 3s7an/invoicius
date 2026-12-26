@@ -22,7 +22,7 @@ class AutomatizationFactory extends Factory
             'type' => AutomatizationType::InvoiceReport,
             'date_trigger' => now()->addDay()->toDateString(),
             'is_active' => true,
-            'item_names' => null,
+            'items' => null,
         ];
     }
 

@@ -14,7 +14,8 @@ final readonly class AutomatizationDTO
         public ?int $recipientId,
         public AutomatizationType $type,
         public Carbon $dateTrigger,
-        public ?array $itemNames,
+        /** @var list<array{name: string, quantity: float, unit: string, unit_price: float, vat_type_id: int|null}>|null */
+        public ?array $items,
         public bool $isActive,
     ) {
     }
@@ -36,11 +37,26 @@ final readonly class AutomatizationDTO
             dateTrigger: $type->usesDailySchedule()
                 ? today()
                 : self::parseDateTrigger((string) $validated['date_trigger']),
-            itemNames: $type->requiresItemNames()
-                ? array_values($validated['item_names'] ?? [])
+            items: $type->requiresItems()
+                ? array_map(self::normalizeItem(...), array_values($validated['items'] ?? []))
                 : null,
             isActive: (bool) ($validated['is_active'] ?? true),
         );
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     * @return array{name: string, quantity: float, unit: string, unit_price: float, vat_type_id: int|null}
+     */
+    private static function normalizeItem(array $item): array
+    {
+        return [
+            'name' => (string) $item['name'],
+            'quantity' => (float) $item['quantity'],
+            'unit' => (string) $item['unit'],
+            'unit_price' => (float) $item['unit_price'],
+            'vat_type_id' => isset($item['vat_type_id']) ? (int) $item['vat_type_id'] : null,
+        ];
     }
 
     private static function parseDateTrigger(string $date): Carbon

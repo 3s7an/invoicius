@@ -49,6 +49,7 @@ class AutomatizationControllerTest extends TestCase
         $response->assertInertia(fn ($page) => $page
             ->component('Automatizations/Index')
             ->where('creating', true)
+            ->has('vat_types')
             ->has('recipients')
             ->has('automatization_types'));
     }
@@ -88,7 +89,7 @@ class AutomatizationControllerTest extends TestCase
             'type' => AutomatizationType::InvoiceAutoGen->value,
             'date_trigger' => now()->addDay()->toDateString(),
             'recipient_id' => $recipient->id,
-            'item_names' => ['Konzultácie'],
+            'items' => [['name' => 'Konzultácie', 'quantity' => 2, 'unit' => 'hrs', 'unit_price' => 50, 'vat_type_id' => null]],
         ]);
 
         $response->assertRedirect(route('automatizations.index'));
@@ -127,7 +128,7 @@ class AutomatizationControllerTest extends TestCase
             'type' => AutomatizationType::InvoiceAutoGen->value,
             'date_trigger' => now()->addDay()->toDateString(),
             'recipient_id' => $recipient->id,
-            'item_names' => ['Konzultácie'],
+            'items' => [['name' => 'Konzultácie', 'quantity' => 2, 'unit' => 'hrs', 'unit_price' => 50, 'vat_type_id' => null]],
         ]);
 
         $response->assertSessionHasErrors(['recipient_id']);

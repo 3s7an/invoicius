@@ -10,8 +10,11 @@ use App\Services\AutomatizationService;
 use App\Services\RecipientService;
 use App\Http\Requests\StoreAutomatizationRequest;
 use App\Http\Requests\UpdateAutomatizationRequest;
+use App\Http\Resources\VatTypeResource;
 use App\Models\Automatization;
+use App\Models\Currency;
 use App\Models\User;
+use App\Models\VatType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -57,6 +60,8 @@ class AutomatizationController extends Controller
             'automatizations' => $this->automatizationService->listForUser($user->id),
             'recipients' => $this->recipientService->listForUser($user->id),
             'automatization_types' => AutomatizationType::optionsForFrontend(),
+            'vat_types' => VatTypeResource::collection(VatType::orderBy('code')->get()),
+            'currency_symbol' => $user->currency->symbol ?? Currency::orderBy('id')->value('symbol'),
         ];
     }
 

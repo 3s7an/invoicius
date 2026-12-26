@@ -35,31 +35,6 @@ final readonly class InvoiceDTO
         string $suggestedNumber,
     ): self {
         $defaultCurrencyId = $user->currency_id ?? Currency::orderBy('id')->value('id');
-        $defaultVatTypeId = $user->default_vat_type_id;
-        $itemNames = $automatization->item_names ?? [];
-
-        if ($itemNames !== []) {
-            $items = array_map(
-                fn (string $name): \App\DTOs\InvoiceItemDTO => new InvoiceItemDTO(
-                    name: $name,
-                    quantity: 1,
-                    unitPrice: 0,
-                    unit: 'hrs',
-                    vatTypeId: $defaultVatTypeId,
-                ),
-                $itemNames,
-            );
-        } else {
-            $items = [
-                new InvoiceItemDTO(
-                    name: '',
-                    quantity: 1,
-                    unitPrice: 0,
-                    unit: 'hrs',
-                    vatTypeId: $defaultVatTypeId,
-                ),
-            ];
-        }
 
         return new self(
             userId: $automatization->user_id,
@@ -70,7 +45,7 @@ final readonly class InvoiceDTO
             currencyId: $defaultCurrencyId,
             recipientId: $automatization->recipient_id,
             recipient: InvoiceRecipientDTO::fromModel($recipient),
-            items: $items,
+            items: array_map(InvoiceItemDTO::fromArray(...), $automatization->items ?? []),
         );
     }
 

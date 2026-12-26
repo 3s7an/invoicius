@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Modal from '@/Components/Modal.vue';
 import AppSelect from '@/Components/AppSelect.vue';
@@ -8,29 +8,44 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
+import InvoiceItemsTable from '@/Pages/Invoices/Components/InvoiceItemsTable.vue';
 import DatePicker from 'primevue/datepicker';
 import { defaultAutomatizationForm, type AutomatizationFormData } from '@/Pages/Automatizations/Utils/automatizationFormDefaults';
 import { AutomatizationType } from '@/Pages/Automatizations/Utils/automatizationTypes';
 import { todayYMD, toYMD, ymdToDate } from '@/Pages/Invoices/Utils/helpers';
 import type { Automatization, AutomatizationTypeOption } from '../Utils/types';
-import type { RecipientResource } from '@/types';
+import type { RecipientResource, VatTypeResource } from '@/types';
+import type { AuthUser } from '@/types/inertia';
 
 interface Props {
     show: boolean
     automatization?: Automatization | null
     recipients: RecipientResource[]
     automatizationTypes: AutomatizationTypeOption[]
+    vatTypes: VatTypeResource[]
+    currencySymbol?: string
 }
 
-const props = withDefaults(defineProps<Props>(), { automatization: null });
+const props = withDefaults(defineProps<Props>(), { automatization: null, currencySymbol: '€' });
 const emit = defineEmits<{ close: [] }>();
 
 const { t } = useI18n();
 
 const isEdit = computed(() => props.automatization != null);
 
-const form = useForm<AutomatizationFormData>(defaultAutomatizationForm(props.automatization ?? null));
+const defaultVatTypeId = (usePage().props as { auth?: { user: AuthUser } }).auth?.user?.default_vat_type_id ?? null;
+
+const form = useForm<AutomatizationFormData>(
+    defaultAutomatizationForm(props.automatization ?? null, props.vatTypes, defaultVatTypeId),
+);
+
+const isAutoGen = computed(() => form.type === AutomatizationType.InvoiceAutoGen);
+
+const itemsError = computed(() => {
+    const errors = form.errors as Record<string, string>;
+    const key = Object.keys(errors).find((name) => name === 'items' || name.startsWith('items.'));
+    return key ? errors[key] : '';
+});
 
 const heading = computed(() => (isEdit.value ? t('automatizations.form.editTitle') : t('automatizations.form.newTitle')));
 const submitLabel = computed(() => (isEdit.value ? t('automatizations.form.saveAutomatization') : t('automatizations.form.createAutomatization')));
@@ -48,10 +63,9 @@ const recipientOptions = computed(() =>
 
 function submitPayload(data: AutomatizationFormData): Record<string, unknown> {
     const payload: Record<string, unknown> = { ...data };
-    delete payload.item_count;
 
     if (payload.type !== AutomatizationType.InvoiceAutoGen) {
-        delete payload.item_names;
+        delete payload.items;
         delete payload.recipient_id;
     }
 
@@ -75,33 +89,13 @@ function submitModal(): void {
 
 watch(
     () => form.type,
-    (type) => {
+    () => {
         form.clearErrors();
 
-        if (type === AutomatizationType.InvoiceReport) {
-            form.recipient_id = '';
-        }
         if (isDailySchedule.value) {
             form.date_trigger = todayYMD();
         }
-        if (type !== AutomatizationType.InvoiceAutoGen) {
-            form.item_names = [];
-            form.item_count = 1;
-        } else if (form.item_names.length === 0) {
-            form.item_names = [''];
-            form.item_count = 1;
-        }
     },
-);
-
-watch(
-    () => [form.type, Math.max(0, Number(form.item_count) || 0)] as [string, number],
-    ([type, count]) => {
-        if (type !== AutomatizationType.InvoiceAutoGen) return;
-        while (form.item_names.length < count) form.item_names.push('');
-        while (form.item_names.length > count) form.item_names.pop();
-    },
-    { immediate: true },
 );
 </script>
 
@@ -174,34 +168,7 @@ watch(
             </div>
 
             <div class="flex flex-col gap-3.5">
-                <div v-if="form.type === AutomatizationType.InvoiceAutoGen">
-                    <InputLabel for="modal-auto-item_count" :value="t('automatizations.form.itemCount')" />
-                    <TextInput
-                        id="modal-auto-item_count"
-                        v-model="form.item_count"
-                        type="number"
-                        class="mt-1 block w-full"
-                        min="1"
-                        max="20"
-                    />
-                    <InputError class="mt-1" :message="form.errors.item_names" />
-                </div>
-
-                <div v-if="form.type === AutomatizationType.InvoiceAutoGen && form.item_count > 0">
-                    <InputLabel :value="t('automatizations.form.itemNames')" />
-                    <div v-for="(_, index) in form.item_names" :key="index" class="mt-1.5">
-                        <TextInput
-                            :id="`modal-auto-item_name-${index}`"
-                            v-model="form.item_names[index]"
-                            type="text"
-                            class="block w-full"
-                            maxlength="255"
-                        />
-                        <InputError class="mt-1" :message="form.errors[`item_names.${index}`]" />
-                    </div>
-                </div>
-
-                <div v-if="form.type === AutomatizationType.InvoiceAutoGen">
+                <div v-if="isAutoGen">
                     <InputLabel for="modal-auto-recipient" :value="t('automatizations.form.client')" />
                     <AppSelect
                         inputId="modal-auto-recipient"
@@ -235,6 +202,17 @@ watch(
                 <p v-else class="text-sm text-gray-600">
                     {{ t('automatizations.form.overdueHint') }}
                 </p>
+
+                <div v-if="isAutoGen">
+                    <InputLabel :value="t('automatizations.form.items')" class="mb-2" />
+                    <InvoiceItemsTable
+                        v-model="form.items"
+                        :currency-symbol="currencySymbol"
+                        :vat-types="vatTypes"
+                        :error="itemsError"
+                        :card="false"
+                    />
+                </div>
 
                 <div v-if="isEdit" class="flex items-center gap-2 pt-1">
                     <input

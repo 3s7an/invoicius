@@ -4,7 +4,7 @@ return [
     'types' => [
         'invoice_auto_gen' => [
             'label' => 'Automatické generovanie faktúr',
-            'description' => 'Faktúra sa vytvorí automaticky v zvolený deň.',
+            'description' => 'Faktúra sa vytvorí automaticky v zvolený deň každý mesiac, s položkami a cenou, ktoré nastavíte.',
         ],
         'invoice_report' => [
             'label' => 'Mesačný report faktúr',
@@ -14,6 +14,12 @@ return [
             'label' => 'Upozornenie na faktúry po splatnosti',
             'description' => 'E-mail pre vás, keď odoslaná faktúra prekročí splatnosť a nie je označená ako uhradená.',
         ],
+    ],
+    'item_attributes' => [
+        'name' => 'názov položky',
+        'quantity' => 'množstvo',
+        'unit' => 'jednotka',
+        'unit_price' => 'cena',
     ],
     'mail' => [
         'greeting' => 'Dobrý deň,',
