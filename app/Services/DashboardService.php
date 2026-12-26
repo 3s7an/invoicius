@@ -72,7 +72,6 @@ class DashboardService
      *   type_label:string,
      *   recipient_label:string|null,
      *   date_trigger:string|null,
-     *   due_offset_days:int|null,
      *   last_run_at:string|null
      * }>
      */
@@ -89,7 +88,6 @@ class DashboardService
                 'type',
                 'recipient_id',
                 'date_trigger',
-                'due_offset_days',
                 'last_run_at',
                 'updated_at',
             ]);
@@ -101,7 +99,6 @@ class DashboardService
                 ? ($a->recipient->company_name ?? $a->recipient->name)
                 : null,
             'date_trigger' => $a->date_trigger?->toDateString(),
-            'due_offset_days' => $a->due_offset_days,
             'last_run_at' => $a->last_run_at?->toDateTimeString(),
         ])->values()->all();
     }

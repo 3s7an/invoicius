@@ -34,7 +34,11 @@ const emit = defineEmits<{ edit: [Automatization] }>();
                 </span>
             </div>
 
-            <dl class="mt-3 text-sm">
+            <dl class="mt-3 space-y-1 text-sm">
+                <div v-if="automatization.recipient" class="flex justify-between gap-4">
+                    <dt class="text-gray-500">{{ t('automatizations.list.client') }}</dt>
+                    <dd class="font-medium text-gray-900">{{ automatization.recipient.company_name || automatization.recipient.name }}</dd>
+                </div>
                 <div class="flex justify-between gap-4">
                     <dt class="text-gray-500">{{ t('automatizations.list.nextRun') }}</dt>
                     <dd class="font-medium text-gray-900">{{ formatDate(automatization.date_trigger) }}</dd>

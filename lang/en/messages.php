@@ -17,6 +17,7 @@ return [
     'automatization_created' => 'Automatization was created.',
     'automatization_updated' => 'Automatization was updated.',
     'automatization_deleted' => 'Automatization was deleted.',
+    'automatization_reminder_exists' => 'You already have an overdue invoice reminder. Turn it on or off in the list.',
     'automatization_already_processed' => 'The automatization has already been processed.',
     'automatization_missing_user' => 'The automatization has no assigned user.',
     'automatization_missing_recipient' => 'The automatization has no assigned recipient.',

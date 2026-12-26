@@ -1,6 +1,6 @@
 # Invoicius
 
-Invoicing web application – invoice and client management, PDF export, automations via n8n.
+Invoicing web application – invoice and client management, PDF export, scheduled automations.
 
 **Web:** [invoicius.online](https://invoicius.online)
 
@@ -24,7 +24,7 @@ Invoicing web application – invoice and client management, PDF export, automat
 | Backend | PHP 8.2+, Laravel 12 |
 | Frontend | Vue 3, TypeScript, Inertia.js, Tailwind CSS, PrimeVue |
 | Database | MySQL 8 |
-| Automations | n8n (cron → webhook → Laravel API) |
+| Automations | Laravel scheduler + queue |
 | Infra | Docker, GitHub Actions → GHCR → Ubuntu server |
 
 ## Features
@@ -57,8 +57,7 @@ resources/js/
 
 **Automations:**
 ```
-n8n (cron)  →  POST /api/automatizations/process  →  AutomatizationProcessor  →  Handlers
-                        ↑ auth: N8N_USER header + N8N_TOKEN
+scheduler (daily 8:00)  →  automatizations:process  →  AutomatizationProcessor  →  Handlers  →  queued e-mails
 ```
 
 ## Quick start
@@ -77,7 +76,8 @@ The application runs at `http://localhost:8080`, test account: `test@example.com
 ### Development
 
 ```bash
-npm run docker:dev          # starts the full dev stack (app + mysql + n8n + vite HMR)
+npm run docker:dev          # starts the full dev stack (app + scheduler + queue + mysql + vite HMR)
+php artisan automatizations:process   # runs due automations right now
 npm run types                # regenerates resources/js/types/index.ts (after every merge)
 ```
 
@@ -101,5 +101,7 @@ npm run docker:rector        # Rector refactors — apply
 ## Deploy
 
 Push to `main` → GitHub Actions: BE tests + FE tests (parallel) → Docker image → GHCR → SSH deploy → `php artisan migrate --force`.
+
+The server must also run `php artisan schedule:work` and `php artisan queue:work` (see the `scheduler` and `queue` services in `docker-compose.yml`), and `MAIL_*` must point to a real SMTP server.
 
 Secrets: `SERVER_IP`, `SSH_PRIVATE_KEY`, `GITHUB_TOKEN`.

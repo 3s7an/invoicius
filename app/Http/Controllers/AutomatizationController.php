@@ -10,7 +10,11 @@ use App\Services\AutomatizationService;
 use App\Services\RecipientService;
 use App\Http\Requests\StoreAutomatizationRequest;
 use App\Http\Requests\UpdateAutomatizationRequest;
+use App\Http\Resources\VatTypeResource;
 use App\Models\Automatization;
+use App\Models\Currency;
+use App\Models\User;
+use App\Models\VatType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,24 +30,14 @@ class AutomatizationController extends Controller
 
     public function index(Request $request): Response
     {
-        $userId = $request->user()->id;
-        $automatizations = $this->automatizationService->listForUser($userId);
-        $recipients = $this->recipientService->listForUser($userId);
-
-        return Inertia::render('Automatizations/Index', [
-            'automatizations'      => $automatizations,
-            'recipients'           => $recipients,
-            'automatization_types' => AutomatizationType::optionsForFrontend(),
-        ]);
+        return Inertia::render('Automatizations/Index', $this->indexProps($request->user()));
     }
 
     public function create(Request $request): Response
     {
-        $recipients = $this->recipientService->listForUser($request->user()->id);
-
-        return Inertia::render('Automatizations/Create', [
-            'recipients' => $recipients,
-            'automatization_types' => AutomatizationType::optionsForFrontend(),
+        return Inertia::render('Automatizations/Index', [
+            ...$this->indexProps($request->user()),
+            'creating' => true,
         ]);
     }
 
@@ -51,16 +45,24 @@ class AutomatizationController extends Controller
     {
         $this->authorize('update', $automatization);
 
-        $userId = $request->user()->id;
-        $recipients = $this->recipientService->listForUser($userId);
-        $automatization->loadMissing(['recipient']);
-
         return Inertia::render('Automatizations/Index', [
-            'automatizations'        => $this->automatizationService->listForUser($userId),
-            'recipients'             => $recipients,
-            'automatization_types'   => AutomatizationType::optionsForFrontend(),
-            'editing_automatization' => $automatization,
+            ...$this->indexProps($request->user()),
+            'editing_automatization' => $automatization->loadMissing('recipient'),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function indexProps(User $user): array
+    {
+        return [
+            'automatizations' => $this->automatizationService->listForUser($user->id),
+            'recipients' => $this->recipientService->listForUser($user->id),
+            'automatization_types' => AutomatizationType::optionsForFrontend(),
+            'vat_types' => VatTypeResource::collection(VatType::orderBy('code')->get()),
+            'currency_symbol' => $user->currency->symbol ?? Currency::orderBy('id')->value('symbol'),
+        ];
     }
 
     public function store(StoreAutomatizationRequest $request): RedirectResponse

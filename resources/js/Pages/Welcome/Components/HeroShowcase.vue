@@ -100,7 +100,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
                 <span class="float-icon"><i class="pi pi-bell" /></span>
                 <div>
                     {{ t('welcome.hero.floatReminder') }}
-                    <small>Bistro Lipa · {{ t('welcome.hero.floatReminderDue', { days: 3 }) }}</small>
+                    <small>Bistro Lipa · {{ t('welcome.hero.floatReminderDue') }}</small>
                 </div>
             </div>
 

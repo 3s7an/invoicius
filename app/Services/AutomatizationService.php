@@ -24,8 +24,7 @@ class AutomatizationService
             'recipient_id' => $data->recipientId,
             'type' => $data->type,
             'date_trigger' => $data->dateTrigger,
-            'due_offset_days' => $data->dueOffsetDays,
-            'item_names' => $data->itemNames,
+            'items' => $data->items,
             'is_active' => $data->isActive,
         ]);
     }
@@ -36,8 +35,7 @@ class AutomatizationService
             'recipient_id' => $data->recipientId,
             'type' => $data->type,
             'date_trigger' => $data->dateTrigger,
-            'due_offset_days' => $data->dueOffsetDays,
-            'item_names' => $data->itemNames,
+            'items' => $data->items,
             'is_active' => $data->isActive,
         ]);
 

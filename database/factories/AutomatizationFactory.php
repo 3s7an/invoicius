@@ -21,9 +21,8 @@ class AutomatizationFactory extends Factory
             'recipient_id' => null,
             'type' => AutomatizationType::InvoiceReport,
             'date_trigger' => now()->addDay()->toDateString(),
-            'due_offset_days' => null,
             'is_active' => true,
-            'item_names' => null,
+            'items' => null,
         ];
     }
 

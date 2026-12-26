@@ -14,7 +14,7 @@ class UpdateAutomatizationRequestTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_update_invoice_report_accepts_payload_without_item_names(): void
+    public function test_update_invoice_report_accepts_payload_without_items(): void
     {
         $user = User::factory()->create();
         $automatization = Automatization::factory()->create([
@@ -28,7 +28,7 @@ class UpdateAutomatizationRequestTest extends TestCase
         $response = $this->actingAs($user)->put(route('automatizations.update', $automatization), [
             'type' => AutomatizationType::InvoiceReport->value,
             'date_trigger' => $newDate,
-            'item_names' => [''],
+            'items' => [['name' => '']],
             'is_active' => true,
         ]);
 
@@ -39,7 +39,7 @@ class UpdateAutomatizationRequestTest extends TestCase
         ]);
     }
 
-    public function test_update_invoice_report_rejects_empty_item_names_when_type_switched_to_auto_gen(): void
+    public function test_update_invoice_report_rejects_empty_items_when_type_switched_to_auto_gen(): void
     {
         $user = User::factory()->create();
         $automatization = Automatization::factory()->create([
@@ -50,9 +50,9 @@ class UpdateAutomatizationRequestTest extends TestCase
         $response = $this->actingAs($user)->put(route('automatizations.update', $automatization), [
             'type' => AutomatizationType::InvoiceAutoGen->value,
             'date_trigger' => now()->addDay()->toDateString(),
-            'item_names' => [''],
+            'items' => [['name' => '']],
         ]);
 
-        $response->assertSessionHasErrors(['item_names.0', 'recipient_id']);
+        $response->assertSessionHasErrors(['items.0.name', 'items.0.unit_price', 'recipient_id']);
     }
 }

@@ -153,17 +153,12 @@ export default {
             settingsSection: 'Settings',
             type: 'Type',
             typeLabel: 'Type:',
-            itemCount: 'Number of items on the invoice',
-            itemNames: 'Item names',
+            items: 'What I invoice and for how much',
             client: 'Client',
             selectClient: 'Select a client',
             firstRunDate: 'First run date',
             reportHint: 'The report covers the previous month from this date.',
-            dailyHint: 'This automatization runs daily starting today.',
-            dueOffsetDays: 'Days before/after due date',
-            dueOffsetHintBefore: '- before due date',
-            dueOffsetHintAfter: '+ after due date',
-            dueOffsetHintOnDate: '0 on the due date',
+            overdueHint: 'Nothing to set up. Once a day we check your invoices and email you about each one that has become overdue.',
             active: 'Active',
             saveAutomatization: 'Save',
             createAutomatization: 'Create automatization',
@@ -380,8 +375,8 @@ export default {
                 recipients: 'Client list with billing details',
                 automatizations: 'List of configured automations',
             },
-            floatReminder: 'Reminder sent',
-            floatReminderDue: 'due in {days} days',
+            floatReminder: 'A heads-up for you',
+            floatReminderDue: 'invoice overdue',
         },
         metrics: {
             minutesUnit: 'min',
@@ -481,14 +476,14 @@ export default {
         automations: {
             eyebrow: 'Automations',
             title: 'Set it once. It runs every month.',
-            description: 'Recurring invoices, monthly reports and due-date reminders. Choose what should happen and when.',
+            description: 'Recurring invoices, monthly reports and overdue invoice reminders. Choose what should happen and when.',
             tabsLabel: 'Automation types',
             lastRuns: 'Recent runs · sample',
             types: {
                 gen: {
                     label: 'Automatic invoice generation',
                     short: 'monthly · on a chosen day',
-                    description: 'The invoice is created automatically on the chosen day. Pick the client and items, the rest fills in.',
+                    description: 'The invoice is created automatically on the chosen day. Pick the client, items and price, the rest fills in.',
                 },
                 report: {
                     label: 'Monthly invoice report',
@@ -496,22 +491,16 @@ export default {
                     description: 'A summary of last month sent by email: how much you issued, how much is paid and what is still pending.',
                 },
                 due: {
-                    label: 'Due date reminder',
-                    short: 'daily · before the due date',
-                    description: 'Reminds the client about the invoice due date. You choose how many days in advance it is sent.',
-                },
-                status: {
-                    label: 'Automatic invoice status change',
-                    short: 'daily · no setup needed',
-                    description: 'Overdue invoices with the "Sent" status are automatically marked as "Overdue".',
+                    label: 'Overdue invoice reminder',
+                    short: 'daily · by email',
+                    description: 'When a sent invoice passes its due date unpaid, you get an email. Just turn it on.',
                 },
             },
             chips: {
                 monthlyFirst: 'Every month, day 1',
                 daily: 'Daily',
-                daysBefore: '{days} days before due date',
+                afterDue: 'Past due',
                 reportEmail: 'Report to your email',
-                statusChange: 'Sent → Overdue',
             },
             log: {
                 created: 'Invoice {number} created for {client}',
@@ -567,7 +556,7 @@ export default {
                 },
                 overdue: {
                     q: 'What happens to an invoice after its due date?',
-                    a: 'The status automation checks sent invoices every day and marks overdue ones as "Overdue". You can also send the client a reminder before the due date.',
+                    a: 'The app marks it as "Overdue" on its own, there is nothing to turn on. It can also email you about it.',
                 },
                 languages: {
                     q: 'Which languages does the app support?',

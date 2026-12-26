@@ -6,59 +6,42 @@ namespace App\Services;
 
 use App\Enums\InvoiceStatusCode;
 use App\Models\Automatization;
+use App\Models\Invoice;
 
 class InvoiceDueReminderService
 {
-    public function __construct(
-        private readonly InvoiceService $invoiceService,
-    ) {
-    }
-
     /**
-     * @return array{
-     *   user_email: string,
-     *   due_offset_days: int,
-     *   target_date: string,
-     *   invoices: array<int, array<string, mixed>>
-     * }
+     * Invoices that became overdue since the last run, so each one is reported once.
+     * The first run reports everything that is overdue at that moment.
+     *
+     * @return array{user_email: string, invoices: array<int, array<string, mixed>>}
      */
     public function buildReminderData(Automatization $automatization): array
     {
-        $offsetDays = (int) ($automatization->due_offset_days ?? 0);
-        $targetDate = today()->addDays($offsetDays);
-
-        $allInvoices = $this->invoiceService
-            ->getInvoices($automatization->user_id)
-            ->loadMissing('invoiceStatus');
-
-        $dueInvoices = $allInvoices->filter(function ($invoice) use ($targetDate) {
-            if (! $invoice->due_date || ! $invoice->invoiceStatus) {
-                return false;
-            }
-
-            if ($invoice->invoiceStatus->code === InvoiceStatusCode::Paid->value) {
-                return false;
-            }
-
-            return $invoice->due_date->isSameDay($targetDate);
-        })->values();
-
-        $invoiceData = $dueInvoices->map(fn($invoice): array => [
-            'id' => $invoice->id,
-            'number' => $invoice->number,
-            'recipient_name' => $invoice->recipient_name,
-            'due_date' => $invoice->due_date?->toDateString(),
-            'status_code' => $invoice->invoiceStatus?->code,
-            'status_name' => $invoice->invoiceStatus?->name,
-            'days_from_today' => $offsetDays,
-            'target_date' => $targetDate->toDateString(),
-        ])->all();
+        $invoices = Invoice::forUser($automatization->user_id)
+            ->with(['invoiceStatus', 'currency'])
+            ->whereDate('due_date', '<', today())
+            ->when(
+                $automatization->last_run_at,
+                fn ($query, $lastRunAt) => $query->whereDate('due_date', '>=', $lastRunAt),
+            )
+            ->whereHas('invoiceStatus', fn ($query) => $query->whereIn('code', [
+                InvoiceStatusCode::Sent->value,
+                InvoiceStatusCode::Overdue->value,
+            ]))
+            ->orderBy('due_date')
+            ->get();
 
         return [
             'user_email' => $automatization->user->email,
-            'due_offset_days' => $offsetDays,
-            'target_date' => $targetDate->toDateString(),
-            'invoices' => $invoiceData,
+            'invoices' => $invoices->map(fn (Invoice $invoice): array => [
+                'id' => $invoice->id,
+                'number' => $invoice->number,
+                'recipient_name' => $invoice->recipient_name,
+                'due_date' => $invoice->due_date?->toDateString(),
+                'total_price' => (float) $invoice->total_price,
+                'currency' => $invoice->currency?->symbol,
+            ])->all(),
         ];
     }
 }

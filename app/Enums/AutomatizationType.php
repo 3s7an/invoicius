@@ -9,7 +9,6 @@ enum AutomatizationType: string
     case InvoiceAutoGen = 'invoice_auto_gen';
     case InvoiceReport = 'invoice_report';
     case InvoiceDueReminder = 'invoice_due_reminder';
-    case InvoiceStatusAutoUpdate = 'invoice_status_auto_update';
 
     public function label(): string
     {
@@ -22,7 +21,6 @@ enum AutomatizationType: string
             self::InvoiceAutoGen => 'pi-file',
             self::InvoiceReport => 'pi-chart-bar',
             self::InvoiceDueReminder => 'pi-bell',
-            self::InvoiceStatusAutoUpdate => 'pi-sync',
         };
     }
 
@@ -36,19 +34,14 @@ enum AutomatizationType: string
         return $this === self::InvoiceAutoGen;
     }
 
-    public function requiresDueOffsetDays(): bool
-    {
-        return $this === self::InvoiceDueReminder;
-    }
-
-    public function requiresItemNames(): bool
+    public function requiresItems(): bool
     {
         return $this === self::InvoiceAutoGen;
     }
 
     public function usesDailySchedule(): bool
     {
-        return $this === self::InvoiceDueReminder || $this === self::InvoiceStatusAutoUpdate;
+        return $this === self::InvoiceDueReminder;
     }
 
     /**
@@ -66,8 +59,7 @@ enum AutomatizationType: string
      *   icon: string,
      *   description: string,
      *   requires_recipient: bool,
-     *   requires_due_offset_days: bool,
-     *   requires_item_names: bool,
+     *   requires_items: bool,
      *   uses_daily_schedule: bool,
      * }>
      */
@@ -80,8 +72,7 @@ enum AutomatizationType: string
                 'icon' => $type->icon(),
                 'description' => $type->description(),
                 'requires_recipient' => $type->requiresRecipient(),
-                'requires_due_offset_days' => $type->requiresDueOffsetDays(),
-                'requires_item_names' => $type->requiresItemNames(),
+                'requires_items' => $type->requiresItems(),
                 'uses_daily_schedule' => $type->usesDailySchedule(),
             ],
             self::cases(),

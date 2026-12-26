@@ -17,6 +17,7 @@ return [
     'automatization_created' => 'Automatizácia bola vytvorená.',
     'automatization_updated' => 'Automatizácia bola upravená.',
     'automatization_deleted' => 'Automatizácia bola zmazaná.',
+    'automatization_reminder_exists' => 'Upozornenie na faktúry po splatnosti už máte vytvorené. Zapnite alebo vypnite ho v zozname.',
     'automatization_already_processed' => 'Automatizácia už bola spracovaná.',
     'automatization_missing_user' => 'Automatizácia nemá priradeného používateľa.',
     'automatization_missing_recipient' => 'Automatizácia nemá priradeného odberateľa.',

@@ -9,7 +9,7 @@ import { Head } from '@inertiajs/vue3';
 import Button from 'primevue/button';
 import { useI18n } from 'vue-i18n';
 import type { Automatization, AutomatizationTypeOption } from './Utils/types';
-import type { RecipientResource } from '@/types';
+import type { RecipientResource, VatTypeResource } from '@/types';
 
 const { t } = useI18n();
 
@@ -17,19 +17,26 @@ const props = defineProps<{
     automatizations: Automatization[]
     recipients: RecipientResource[]
     automatization_types: AutomatizationTypeOption[]
+    vat_types: VatTypeResource[]
+    currency_symbol?: string
     editing_automatization?: Automatization | null
+    creating?: boolean
 }>();
 
-const showModal = ref(!!props.editing_automatization);
+const showModal = ref(!!props.editing_automatization || !!props.creating);
+// Remounts the form on every opening, so it never shows values from the previous one.
+const modalKey = ref(0);
 const editingAutomatization = ref<Automatization | null>(props.editing_automatization ?? null);
 
 function openCreate() {
     editingAutomatization.value = null;
+    modalKey.value++;
     showModal.value = true;
 }
 
 function openEdit(automatization: Automatization) {
     editingAutomatization.value = automatization;
+    modalKey.value++;
     showModal.value = true;
 }
 </script>
@@ -69,11 +76,13 @@ function openEdit(automatization: Automatization) {
     </AuthenticatedLayout>
 
     <AutomatizationFormModal
-        :key="editingAutomatization?.id ?? 'create'"
+        :key="modalKey"
         :show="showModal"
         :automatization="editingAutomatization"
         :recipients="recipients"
         :automatization-types="automatization_types"
+        :vat-types="vat_types"
+        :currency-symbol="currency_symbol"
         @close="showModal = false"
     />
 </template>

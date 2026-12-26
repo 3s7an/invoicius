@@ -153,17 +153,12 @@ export default {
             settingsSection: 'Nastavenia',
             type: 'Typ',
             typeLabel: 'Typ:',
-            itemCount: 'Počet položiek vo faktúre',
-            itemNames: 'Názov položiek',
+            items: 'Čo a za koľko fakturujem',
             client: 'Klient',
             selectClient: 'Vyberte klienta',
             firstRunDate: 'Dátum prvého spustenia',
             reportHint: 'Report je za predošlý mesiac od tohto dátumu.',
-            dailyHint: 'Táto automatizácia sa spúšťa denne od dnešného dňa.',
-            dueOffsetDays: 'Koľko dní pred/po splatnosti',
-            dueOffsetHintBefore: '- pred splatnosťou',
-            dueOffsetHintAfter: '+ po splatnosti',
-            dueOffsetHintOnDate: '0 v deň splatnosti',
+            overdueHint: 'Netreba nič nastavovať. Raz denne skontrolujeme faktúry a na každú novú po splatnosti vás upozorníme e-mailom.',
             active: 'Aktívne',
             saveAutomatization: 'Uložiť',
             createAutomatization: 'Vytvoriť automatizáciu',
@@ -380,8 +375,8 @@ export default {
                 recipients: 'Zoznam klientov s fakturačnými údajmi',
                 automatizations: 'Zoznam nastavených automatizácií',
             },
-            floatReminder: 'Upozornenie odoslané',
-            floatReminderDue: 'splatnosť o {days} dni',
+            floatReminder: 'Upozornenie pre vás',
+            floatReminderDue: 'faktúra po splatnosti',
         },
         metrics: {
             minutesUnit: 'min',
@@ -481,14 +476,14 @@ export default {
         automations: {
             eyebrow: 'Automatizácie',
             title: 'Nastavíte raz. Beží každý mesiac.',
-            description: 'Opakované faktúry, mesačné reporty a upozornenia na splatnosť. Vyberte, čo sa má diať a kedy.',
+            description: 'Opakované faktúry, mesačné reporty a upozornenia na faktúry po splatnosti. Vyberte, čo sa má diať a kedy.',
             tabsLabel: 'Typy automatizácií',
             lastRuns: 'Posledné spustenia · ukážka',
             types: {
                 gen: {
                     label: 'Automatické generovanie faktúr',
                     short: 'mesačne · vo zvolený deň',
-                    description: 'Faktúra sa vytvorí automaticky v zvolený deň. Vyberiete klienta a položky, zvyšok sa doplní sám.',
+                    description: 'Faktúra sa vytvorí automaticky v zvolený deň. Vyberiete klienta, položky a cenu, zvyšok sa doplní sám.',
                 },
                 report: {
                     label: 'Mesačný report faktúr',
@@ -496,22 +491,16 @@ export default {
                     description: 'Zhrnutie fakturácie za uplynulý mesiac zasielané e-mailom: koľko ste vystavili, koľko je uhradené a čo ešte čaká.',
                 },
                 due: {
-                    label: 'Upozornenie na splatnosť',
-                    short: 'denne · pred splatnosťou',
-                    description: 'Upozornenie klienta na splatnosť faktúry. Nastavíte, koľko dní vopred sa má odoslať.',
-                },
-                status: {
-                    label: 'Automatická zmena stavu faktúry',
-                    short: 'denne · bez nastavovania',
-                    description: 'Faktúry po splatnosti so stavom „Odoslaná“ sa automaticky označia ako „Po splatnosti“.',
+                    label: 'Upozornenie na faktúry po splatnosti',
+                    short: 'denne · e-mailom',
+                    description: 'Keď odoslaná faktúra prekročí splatnosť a nie je uhradená, dostanete e-mail. Stačí zapnúť.',
                 },
             },
             chips: {
                 monthlyFirst: 'Každý mesiac, 1. deň',
                 daily: 'Denne',
-                daysBefore: '{days} dni pred splatnosťou',
+                afterDue: 'Po splatnosti',
                 reportEmail: 'Report na váš e-mail',
-                statusChange: 'Odoslaná → Po splatnosti',
             },
             log: {
                 created: 'Vytvorená faktúra {number} pre {client}',
@@ -567,7 +556,7 @@ export default {
                 },
                 overdue: {
                     q: 'Čo sa stane s faktúrou po splatnosti?',
-                    a: 'Automatizácia zmeny stavu každý deň prejde odoslané faktúry a tie po splatnosti označí ako „Po splatnosti“. Klientovi môžete pred splatnosťou poslať aj upozornenie.',
+                    a: 'Appka ju sama označí ako „Po splatnosti“, nič netreba zapínať. Ak chcete, pošle vám o nej aj e-mail.',
                 },
                 languages: {
                     q: 'V akých jazykoch aplikácia funguje?',

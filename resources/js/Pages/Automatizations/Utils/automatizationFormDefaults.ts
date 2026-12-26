@@ -1,16 +1,16 @@
 import { AutomatizationType } from '@/Pages/Automatizations/Utils/automatizationTypes';
 import { todayYMD } from '@/Pages/Invoices/Utils/helpers';
+import { defaultInvoiceItem, type InvoiceItemFormData } from '@/Pages/Invoices/Utils/invoiceFormDefaults';
 import { toDateString } from '@/utils/formatters';
+import type { VatTypeResource } from '@/types';
 import type { Automatization, AutomatizationTypeOption } from './types';
 
 export interface AutomatizationFormData {
     recipient_id: number | string
     type: string
     date_trigger: string
-    due_offset_days: number | string
     is_active: boolean
-    item_names: string[]
-    item_count: number
+    items: InvoiceItemFormData[]
 }
 
 export function automatizationTypeLabel(type: string, automatizationTypes: AutomatizationTypeOption[] = []): string {
@@ -18,27 +18,20 @@ export function automatizationTypeLabel(type: string, automatizationTypes: Autom
     return found ? found.label : type;
 }
 
-function defaultItemNames(automatization: Automatization | null, type: string): string[] {
-    if (type !== AutomatizationType.InvoiceAutoGen) return [];
-    if (Array.isArray(automatization?.item_names) && automatization.item_names.length) {
-        return [...automatization.item_names];
-    }
-    return [''];
-}
-
-export function defaultAutomatizationForm(automatization: Automatization | null = null): AutomatizationFormData {
-    const type = automatization?.type ?? AutomatizationType.InvoiceAutoGen;
-    const itemNames = defaultItemNames(automatization, type);
-
+export function defaultAutomatizationForm(
+    automatization: Automatization | null = null,
+    vatTypes: VatTypeResource[] = [],
+    defaultVatTypeId: number | null = null,
+): AutomatizationFormData {
     return {
         recipient_id: automatization?.recipient_id ?? '',
-        type,
+        type: automatization?.type ?? AutomatizationType.InvoiceAutoGen,
         date_trigger: automatization?.date_trigger
             ? toDateString(automatization.date_trigger)
             : todayYMD(),
-        due_offset_days: automatization?.due_offset_days ?? '',
         is_active: automatization?.is_active ?? true,
-        item_names: itemNames,
-        item_count: itemNames.length || 1,
+        items: automatization?.items?.length
+            ? automatization.items.map((item) => ({ ...item }))
+            : [defaultInvoiceItem(defaultVatTypeId, vatTypes)],
     };
 }

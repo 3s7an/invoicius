@@ -19,11 +19,10 @@ use Illuminate\Support\Carbon;
  * @property AutomatizationType $type
  * @property-read string $type_label
  * @property Carbon|null $date_trigger
- * @property int|null $due_offset_days
  * @property bool $is_active
  * @property Carbon|null $last_run_at
  * @property array<string, mixed>|null $result_data
- * @property list<string>|null $item_names
+ * @property list<array{name: string, quantity: float|int, unit: string, unit_price: float|int, vat_type_id: int|null}>|null $items
  * @property-read User|null $user
  * @property-read Recipient|null $recipient
  */
@@ -41,11 +40,10 @@ class Automatization extends Model
         'recipient_id',
         'type',
         'date_trigger',
-        'due_offset_days',
         'is_active',
         'last_run_at',
         'result_data',
-        'item_names',
+        'items',
     ];
 
     protected function casts(): array
@@ -53,11 +51,10 @@ class Automatization extends Model
         return [
             'type' => AutomatizationType::class,
             'date_trigger' => 'date',
-            'due_offset_days' => 'integer',
             'is_active' => 'boolean',
             'last_run_at' => 'datetime',
             'result_data' => 'array',
-            'item_names' => 'array',
+            'items' => 'array',
         ];
     }
 
@@ -87,9 +84,10 @@ class Automatization extends Model
     }
 
     #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function dueToday(Builder $query): Builder
+    protected function due(Builder $query): Builder
     {
-        return $query->whereDate('date_trigger', now()->toDateString())
+        // Includes past dates, so a missed or failed run is picked up by the next one.
+        return $query->whereDate('date_trigger', '<=', now()->toDateString())
             ->where('is_active', true);
     }
 

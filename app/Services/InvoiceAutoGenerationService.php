@@ -26,6 +26,9 @@ class InvoiceAutoGenerationService
      *   invoice_number: string|null,
      *   user_email: string,
      *   recipient_name: string|null,
+     *   due_date: string|null,
+     *   total_price: float,
+     *   currency: string|null,
      * }
      */
     public function buildGenerationData(Automatization $automatization): array
@@ -33,7 +36,7 @@ class InvoiceAutoGenerationService
         $userId = $automatization->user_id;
 
         try {
-            $user = User::with('defaultVatType')->findOrFail($userId);
+            $user = User::findOrFail($userId);
             $recipient = Recipient::forUser($userId)->findOrFail($automatization->recipient_id);
         } catch (ModelNotFoundException) {
             throw new AutomatizationException(__('messages.automatization_missing_user_or_recipient'));
@@ -59,6 +62,9 @@ class InvoiceAutoGenerationService
             'invoice_number' => $invoice->number,
             'user_email' => $automatization->user->email,
             'recipient_name' => $invoice->recipient_name,
+            'due_date' => $invoice->due_date?->toDateString(),
+            'total_price' => (float) $invoice->total_price,
+            'currency' => $invoice->currency?->symbol,
         ];
     }
 }

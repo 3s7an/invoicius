@@ -177,7 +177,7 @@
                 <!-- Mn | Jednotka | Cena/j. | DPH -->
                 <div
                     class="grid gap-2"
-                    :class="vatTypesList.length ? 'grid-cols-4' : 'grid-cols-3'"
+                    :class="vatTypesList.length ? 'grid-cols-2' : 'grid-cols-3'"
                 >
                     <div>
                         <span class="flat-th">{{ t('invoices.items.qtyShort') }}</span>
@@ -306,17 +306,10 @@ const gridTemplateColumns = computed(() =>
 );
 
 function mergeItem(item: InvoiceItemFormData): InvoiceItemFormData {
-    const defaults = defaultInvoiceItem(defaultUserVatTypeId, vatTypesList.value);
-    const vatTypeId = item.vat_type_id;
-    const resolvedVatTypeId =
-        vatTypeId != null && vatTypeId !== '' && typeof vatTypeId !== 'object'
-            ? vatTypeId
-            : defaults.vat_type_id;
-
+    // A saved item without VAT (null) must stay without VAT, not fall back to the default.
     return {
-        ...defaults,
+        ...defaultInvoiceItem(defaultUserVatTypeId, vatTypesList.value),
         ...item,
-        vat_type_id: resolvedVatTypeId,
     };
 }
 

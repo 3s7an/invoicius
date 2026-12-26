@@ -7,7 +7,7 @@ import { useDemoFormat } from '../Composables/useDemoFormat';
 const { t } = useI18n();
 const { money, month, date } = useDemoFormat();
 
-type AutomationKey = 'gen' | 'report' | 'due' | 'status';
+type AutomationKey = 'gen' | 'report' | 'due';
 
 interface LogRow {
     at: Date
@@ -20,7 +20,6 @@ const AUTOMATIONS: { key: AutomationKey; icon: string }[] = [
     { key: 'gen', icon: 'pi-file' },
     { key: 'report', icon: 'pi-chart-bar' },
     { key: 'due', icon: 'pi-bell' },
-    { key: 'status', icon: 'pi-sync' },
 ];
 
 const active = ref<AutomationKey>('gen');
@@ -38,11 +37,7 @@ const chips = computed<Record<AutomationKey, { icon: string; text: string }[]>>(
     ],
     due: [
         { icon: 'pi-clock', text: t('welcome.automations.chips.daily') },
-        { icon: 'pi-bell', text: t('welcome.automations.chips.daysBefore', { days: 3 }) },
-    ],
-    status: [
-        { icon: 'pi-clock', text: t('welcome.automations.chips.daily') },
-        { icon: 'pi-sync', text: t('welcome.automations.chips.statusChange') },
+        { icon: 'pi-bell', text: t('welcome.automations.chips.afterDue') },
     ],
 }));
 
@@ -65,10 +60,6 @@ const logs = computed<Record<AutomationKey, LogRow[]>>(() => {
         due: [
             { at: new Date(2026, 5, 25), text: invoice('2026-0041', 'Bistro Lipa'), status: 'sent', label: t('welcome.automations.log.sent') },
             { at: new Date(2026, 5, 20), text: invoice('2026-0038', 'Studio Nord'), status: 'sent', label: t('welcome.automations.log.sent') },
-        ],
-        status: [
-            { at: new Date(2026, 5, 29), text: invoice('2026-0040', 'Tatra Build'), status: 'overdue', label: t('invoiceStatus.overdue') },
-            { at: new Date(2026, 5, 16), text: invoice('2026-0036', 'Pekáreň Zora'), status: 'overdue', label: t('invoiceStatus.overdue') },
         ],
     };
 });
