@@ -55,10 +55,6 @@ function submitPayload(data: AutomatizationFormData): Record<string, unknown> {
         delete payload.recipient_id;
     }
 
-    if (payload.type !== AutomatizationType.InvoiceDueReminder) {
-        delete payload.due_offset_days;
-    }
-
     return payload;
 }
 
@@ -80,11 +76,10 @@ function submitModal(): void {
 watch(
     () => form.type,
     (type) => {
+        form.clearErrors();
+
         if (type === AutomatizationType.InvoiceReport) {
             form.recipient_id = '';
-        }
-        if (type !== AutomatizationType.InvoiceDueReminder) {
-            form.due_offset_days = '';
         }
         if (isDailySchedule.value) {
             form.date_trigger = todayYMD();
@@ -165,12 +160,12 @@ watch(
                         <div class="mt-0.5 text-[13px] text-gray-500">{{ card.description }}</div>
                     </div>
                 </label>
-                <InputError class="mt-1" :message="form.errors.type" />
             </div>
 
             <div v-else class="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
                 {{ t('automatizations.form.typeLabel') }} <span class="font-medium">{{ automatization?.type_label }}</span>
             </div>
+            <InputError class="mt-2" :message="form.errors.type" />
 
             <!-- ── Nastavenia ── -->
             <div class="flex items-center gap-2.5 mb-3.5 mt-[22px]">
@@ -237,29 +232,9 @@ watch(
                     <InputError class="mt-1" :message="form.errors.date_trigger" />
                 </div>
 
-                <div v-else>
-                    <input type="hidden" v-model="form.date_trigger">
-                    <p class="text-sm text-gray-600">
-                        {{ t('automatizations.form.dailyHint') }}
-                    </p>
-                </div>
-
-                <div v-if="form.type === AutomatizationType.InvoiceDueReminder">
-                    <InputLabel for="modal-auto-offset" :value="t('automatizations.form.dueOffsetDays')" />
-                    <TextInput
-                        id="modal-auto-offset"
-                        v-model="form.due_offset_days"
-                        type="number"
-                        step="1"
-                        min="-365"
-                        max="365"
-                        class="mt-1 block w-full"
-                    />
-                    <p class="mt-1 text-xs text-gray-500">
-                        {{ t('automatizations.form.dueOffsetHintBefore') }} &nbsp;|&nbsp; {{ t('automatizations.form.dueOffsetHintAfter') }} &nbsp;|&nbsp; {{ t('automatizations.form.dueOffsetHintOnDate') }}
-                    </p>
-                    <InputError class="mt-1" :message="form.errors.due_offset_days" />
-                </div>
+                <p v-else class="text-sm text-gray-600">
+                    {{ t('automatizations.form.overdueHint') }}
+                </p>
 
                 <div v-if="isEdit" class="flex items-center gap-2 pt-1">
                     <input

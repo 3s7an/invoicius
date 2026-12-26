@@ -49,7 +49,6 @@ class AutomatizationServiceTest extends TestCase
             recipientId: $recipient->id,
             type: AutomatizationType::InvoiceAutoGen,
             dateTrigger: now()->addDay(),
-            dueOffsetDays: null,
             itemNames: ['Service'],
             isActive: true,
         );
@@ -77,7 +76,6 @@ class AutomatizationServiceTest extends TestCase
             recipientId: null,
             type: AutomatizationType::InvoiceDueReminder,
             dateTrigger: now()->addDays(3),
-            dueOffsetDays: 2,
             itemNames: null,
             isActive: false,
         );

@@ -1,23 +1,17 @@
-@php
-    $offset = $data['due_offset_days'];
-    $headline = match (true) {
-        $offset < 0 => 'before',
-        $offset > 0 => 'after',
-        default => 'today',
-    };
-@endphp
 <x-mail::message>
 {{ __('automatization.mail.greeting') }}
 
-{{ __("automatization.mail.reminder.{$headline}", ['days' => abs($offset)]) }}
+{{ __('automatization.mail.reminder.body') }}
 
 <x-mail::table>
-| {{ __('automatization.mail.reminder.number') }} | {{ __('automatization.mail.reminder.recipient') }} | {{ __('automatization.mail.reminder.due_date') }} | {{ __('automatization.mail.reminder.status') }} |
-| :--- | :--- | :--- | :--- |
+| {{ __('automatization.mail.reminder.number') }} | {{ __('automatization.mail.reminder.recipient') }} | {{ __('automatization.mail.reminder.due_date') }} | {{ __('automatization.mail.reminder.amount') }} |
+| :--- | :--- | :--- | ---: |
 @foreach ($data['invoices'] as $invoice)
-| {{ $invoice['number'] ?? '—' }} | {{ str_replace('|', '/', $invoice['recipient_name'] ?? '—') }} | {{ $invoice['due_date'] ?? '—' }} | {{ $invoice['status_name'] ?? '—' }} |
+| {{ $invoice['number'] ?? '—' }} | {{ str_replace('|', '/', $invoice['recipient_name'] ?? '—') }} | {{ $invoice['due_date'] ?? '—' }} | {{ number_format($invoice['total_price'], 2, ',', ' ') }} {{ $invoice['currency'] }} |
 @endforeach
 </x-mail::table>
+
+{{ __('automatization.mail.reminder.hint') }}
 
 <x-mail::button :url="route('invoices')">
 {{ __('automatization.mail.open_app') }}

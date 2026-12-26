@@ -11,8 +11,8 @@ return [
             'description' => 'Zhrnutie fakturácie za uplynulý mesiac zasielané e-mailom.',
         ],
         'invoice_due_reminder' => [
-            'label' => 'Upozornenie na splatnosť',
-            'description' => 'Upozornenie klienta na splatnosť faktúry.',
+            'label' => 'Upozornenie na faktúry po splatnosti',
+            'description' => 'E-mail pre vás, keď odoslaná faktúra prekročí splatnosť a nie je označená ako uhradená.',
         ],
     ],
     'mail' => [
@@ -33,14 +33,13 @@ return [
             'invoice_count' => 'Počet faktúr v období',
         ],
         'reminder' => [
-            'subject' => 'Upozornenie na splatnosť – počet faktúr: :count (:date)',
-            'before' => 'Blíži sa splatnosť týchto faktúr. Počet dní do splatnosti: :days.',
-            'after' => 'Tieto faktúry sú po splatnosti. Počet dní po splatnosti: :days.',
-            'today' => 'Dnes je splatnosť týchto faktúr.',
+            'subject' => 'Faktúry po splatnosti: :count',
+            'body' => 'tieto faktúry sú po splatnosti a nie sú označené ako uhradené:',
+            'hint' => 'Skontrolujte platbu. Ak už prišla, označte faktúru ako uhradenú.',
             'number' => 'Faktúra',
             'recipient' => 'Odberateľ',
             'due_date' => 'Splatnosť',
-            'status' => 'Stav',
+            'amount' => 'Suma',
         ],
     ],
 ];

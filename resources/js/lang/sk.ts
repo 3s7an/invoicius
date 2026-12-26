@@ -159,11 +159,7 @@ export default {
             selectClient: 'Vyberte klienta',
             firstRunDate: 'Dátum prvého spustenia',
             reportHint: 'Report je za predošlý mesiac od tohto dátumu.',
-            dailyHint: 'Táto automatizácia sa spúšťa denne od dnešného dňa.',
-            dueOffsetDays: 'Koľko dní pred/po splatnosti',
-            dueOffsetHintBefore: '- pred splatnosťou',
-            dueOffsetHintAfter: '+ po splatnosti',
-            dueOffsetHintOnDate: '0 v deň splatnosti',
+            overdueHint: 'Netreba nič nastavovať. Raz denne skontrolujeme faktúry a na každú novú po splatnosti vás upozorníme e-mailom.',
             active: 'Aktívne',
             saveAutomatization: 'Uložiť',
             createAutomatization: 'Vytvoriť automatizáciu',
@@ -380,8 +376,8 @@ export default {
                 recipients: 'Zoznam klientov s fakturačnými údajmi',
                 automatizations: 'Zoznam nastavených automatizácií',
             },
-            floatReminder: 'Upozornenie odoslané',
-            floatReminderDue: 'splatnosť o {days} dni',
+            floatReminder: 'Upozornenie pre vás',
+            floatReminderDue: 'faktúra po splatnosti',
         },
         metrics: {
             minutesUnit: 'min',
@@ -481,7 +477,7 @@ export default {
         automations: {
             eyebrow: 'Automatizácie',
             title: 'Nastavíte raz. Beží každý mesiac.',
-            description: 'Opakované faktúry, mesačné reporty a upozornenia na splatnosť. Vyberte, čo sa má diať a kedy.',
+            description: 'Opakované faktúry, mesačné reporty a upozornenia na faktúry po splatnosti. Vyberte, čo sa má diať a kedy.',
             tabsLabel: 'Typy automatizácií',
             lastRuns: 'Posledné spustenia · ukážka',
             types: {
@@ -496,15 +492,15 @@ export default {
                     description: 'Zhrnutie fakturácie za uplynulý mesiac zasielané e-mailom: koľko ste vystavili, koľko je uhradené a čo ešte čaká.',
                 },
                 due: {
-                    label: 'Upozornenie na splatnosť',
-                    short: 'denne · pred splatnosťou',
-                    description: 'Upozornenie klienta na splatnosť faktúry. Nastavíte, koľko dní vopred sa má odoslať.',
+                    label: 'Upozornenie na faktúry po splatnosti',
+                    short: 'denne · e-mailom',
+                    description: 'Keď odoslaná faktúra prekročí splatnosť a nie je uhradená, dostanete e-mail. Stačí zapnúť.',
                 },
             },
             chips: {
                 monthlyFirst: 'Každý mesiac, 1. deň',
                 daily: 'Denne',
-                daysBefore: '{days} dni pred splatnosťou',
+                afterDue: 'Po splatnosti',
                 reportEmail: 'Report na váš e-mail',
             },
             log: {

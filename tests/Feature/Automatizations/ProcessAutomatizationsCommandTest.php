@@ -104,49 +104,42 @@ class ProcessAutomatizationsCommandTest extends TestCase
         });
     }
 
-    /**
-     * Same meaning as in the form: minus = before the due date, plus = after it.
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('reminderOffsets')]
-    public function test_reminder_offset_selects_matching_invoices(int $offset, string $dueDate, string $headline): void
+    public function test_reminder_reports_each_overdue_invoice_once(): void
     {
-        $expected = $this->invoice($dueDate);
-        foreach (['2026-06-12', '2026-06-15', '2026-06-18'] as $otherDate) {
-            if ($otherDate !== $dueDate) {
-                $this->invoice($otherDate);
-            }
-        }
-        $this->automatization(AutomatizationType::InvoiceDueReminder, ['due_offset_days' => $offset]);
+        $older = $this->invoice('2026-05-20');
+        $yesterday = $this->invoice('2026-06-14', ['invoice_status_id' => InvoiceStatus::getByCode(InvoiceStatusCode::Overdue)->id]);
+        $dueToday = $this->invoice('2026-06-15');
+        $this->invoice('2026-06-14', ['invoice_status_id' => InvoiceStatus::getByCode(InvoiceStatusCode::Paid)->id]);
+        $this->invoice('2026-06-14', ['invoice_status_id' => InvoiceStatus::getByCode(InvoiceStatusCode::Draft)->id]);
+        $this->automatization(AutomatizationType::InvoiceDueReminder);
 
         $this->artisan('automatizations:process')->assertSuccessful();
+        $this->assertReminded([$older->id, $yesterday->id]);
 
-        Mail::assertQueued(InvoiceDueReminderMail::class, function (InvoiceDueReminderMail $mail) use ($expected, $headline): bool {
-            $mail->assertSeeInHtml(__("automatization.mail.reminder.{$headline}", ['days' => 3]));
-            $mail->assertSeeInHtml($expected->number);
-
-            return array_column($mail->data['invoices'], 'id') === [$expected->id];
-        });
-    }
-
-    /**
-     * @return array<string, array{int, string, string}>
-     */
-    public static function reminderOffsets(): array
-    {
-        return [
-            'three days before' => [-3, '2026-06-18', 'before'],
-            'on the due date' => [0, '2026-06-15', 'today'],
-            'three days after' => [3, '2026-06-12', 'after'],
-        ];
-    }
-
-    public function test_reminder_without_matching_invoices_sends_nothing(): void
-    {
-        $this->automatization(AutomatizationType::InvoiceDueReminder, ['due_offset_days' => 0]);
-
+        // Two days later (one run missed): only what became overdue in the meantime.
+        Mail::fake();
+        Carbon::setTestNow('2026-06-17 08:00:00');
         $this->artisan('automatizations:process')->assertSuccessful();
+        $this->assertReminded([$dueToday->id]);
 
+        Mail::fake();
+        Carbon::setTestNow('2026-06-18 08:00:00');
+        $this->artisan('automatizations:process')->assertSuccessful();
         Mail::assertNothingOutgoing();
+    }
+
+    /**
+     * @param list<int> $invoiceIds
+     */
+    private function assertReminded(array $invoiceIds): void
+    {
+        Mail::assertQueued(InvoiceDueReminderMail::class, 1);
+        Mail::assertQueued(InvoiceDueReminderMail::class, function (InvoiceDueReminderMail $mail) use ($invoiceIds): bool {
+            $mail->assertSeeInHtml($mail->data['invoices'][0]['number']);
+
+            return $mail->hasTo($this->user->email)
+                && array_column($mail->data['invoices'], 'id') === $invoiceIds;
+        });
     }
 
     public function test_missed_monthly_run_is_caught_up_once_and_keeps_its_day(): void

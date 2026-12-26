@@ -159,11 +159,7 @@ export default {
             selectClient: 'Select a client',
             firstRunDate: 'First run date',
             reportHint: 'The report covers the previous month from this date.',
-            dailyHint: 'This automatization runs daily starting today.',
-            dueOffsetDays: 'Days before/after due date',
-            dueOffsetHintBefore: '- before due date',
-            dueOffsetHintAfter: '+ after due date',
-            dueOffsetHintOnDate: '0 on the due date',
+            overdueHint: 'Nothing to set up. Once a day we check your invoices and email you about each one that has become overdue.',
             active: 'Active',
             saveAutomatization: 'Save',
             createAutomatization: 'Create automatization',
@@ -380,8 +376,8 @@ export default {
                 recipients: 'Client list with billing details',
                 automatizations: 'List of configured automations',
             },
-            floatReminder: 'Reminder sent',
-            floatReminderDue: 'due in {days} days',
+            floatReminder: 'A heads-up for you',
+            floatReminderDue: 'invoice overdue',
         },
         metrics: {
             minutesUnit: 'min',
@@ -481,7 +477,7 @@ export default {
         automations: {
             eyebrow: 'Automations',
             title: 'Set it once. It runs every month.',
-            description: 'Recurring invoices, monthly reports and due-date reminders. Choose what should happen and when.',
+            description: 'Recurring invoices, monthly reports and overdue invoice reminders. Choose what should happen and when.',
             tabsLabel: 'Automation types',
             lastRuns: 'Recent runs · sample',
             types: {
@@ -496,15 +492,15 @@ export default {
                     description: 'A summary of last month sent by email: how much you issued, how much is paid and what is still pending.',
                 },
                 due: {
-                    label: 'Due date reminder',
-                    short: 'daily · before the due date',
-                    description: 'Reminds the client about the invoice due date. You choose how many days in advance it is sent.',
+                    label: 'Overdue invoice reminder',
+                    short: 'daily · by email',
+                    description: 'When a sent invoice passes its due date unpaid, you get an email. Just turn it on.',
                 },
             },
             chips: {
                 monthlyFirst: 'Every month, day 1',
                 daily: 'Daily',
-                daysBefore: '{days} days before due date',
+                afterDue: 'Past due',
                 reportEmail: 'Report to your email',
             },
             log: {

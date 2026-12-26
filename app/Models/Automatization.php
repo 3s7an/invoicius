@@ -19,7 +19,6 @@ use Illuminate\Support\Carbon;
  * @property AutomatizationType $type
  * @property-read string $type_label
  * @property Carbon|null $date_trigger
- * @property int|null $due_offset_days
  * @property bool $is_active
  * @property Carbon|null $last_run_at
  * @property array<string, mixed>|null $result_data
@@ -41,7 +40,6 @@ class Automatization extends Model
         'recipient_id',
         'type',
         'date_trigger',
-        'due_offset_days',
         'is_active',
         'last_run_at',
         'result_data',
@@ -53,7 +51,6 @@ class Automatization extends Model
         return [
             'type' => AutomatizationType::class,
             'date_trigger' => 'date',
-            'due_offset_days' => 'integer',
             'is_active' => 'boolean',
             'last_run_at' => 'datetime',
             'result_data' => 'array',

@@ -37,7 +37,7 @@ const chips = computed<Record<AutomationKey, { icon: string; text: string }[]>>(
     ],
     due: [
         { icon: 'pi-clock', text: t('welcome.automations.chips.daily') },
-        { icon: 'pi-bell', text: t('welcome.automations.chips.daysBefore', { days: 3 }) },
+        { icon: 'pi-bell', text: t('welcome.automations.chips.afterDue') },
     ],
 }));
 

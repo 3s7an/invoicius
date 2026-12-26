@@ -7,7 +7,6 @@ export interface AutomatizationFormData {
     recipient_id: number | string
     type: string
     date_trigger: string
-    due_offset_days: number | string
     is_active: boolean
     item_names: string[]
     item_count: number
@@ -36,7 +35,6 @@ export function defaultAutomatizationForm(automatization: Automatization | null 
         date_trigger: automatization?.date_trigger
             ? toDateString(automatization.date_trigger)
             : todayYMD(),
-        due_offset_days: automatization?.due_offset_days ?? '',
         is_active: automatization?.is_active ?? true,
         item_names: itemNames,
         item_count: itemNames.length || 1,

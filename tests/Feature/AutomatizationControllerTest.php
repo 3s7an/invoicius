@@ -71,14 +71,11 @@ class AutomatizationControllerTest extends TestCase
     {
         $response = $this->actingAs($this->user)->post(route('automatizations.store'), [
             'type' => AutomatizationType::InvoiceDueReminder->value,
-            'date_trigger' => now()->addDay()->toDateString(),
-            'due_offset_days' => 3,
         ]);
 
         $response->assertRedirect(route('automatizations.index'));
         $this->assertDatabaseHas('automatizations', [
             'user_id' => $this->user->id,
-            'due_offset_days' => 3,
             'type' => AutomatizationType::InvoiceDueReminder->value,
         ]);
     }
@@ -100,6 +97,25 @@ class AutomatizationControllerTest extends TestCase
             'recipient_id' => $recipient->id,
             'type' => AutomatizationType::InvoiceAutoGen->value,
         ]);
+    }
+
+    public function test_user_can_have_only_one_overdue_reminder(): void
+    {
+        $payload = ['type' => AutomatizationType::InvoiceDueReminder->value];
+
+        $this->actingAs($this->user)->post(route('automatizations.store'), $payload)->assertSessionHasNoErrors();
+        $this->actingAs($this->user)->post(route('automatizations.store'), $payload)->assertSessionHasErrors(['type']);
+
+        $reminder = Automatization::where('user_id', $this->user->id)->sole();
+        $this->actingAs($this->user)
+            ->patch(route('automatizations.update', $reminder), [...$payload, 'is_active' => false])
+            ->assertSessionHasNoErrors();
+        $this->assertFalse($reminder->fresh()->is_active);
+
+        // Another user is not affected, and neither is the owner after deleting it.
+        $this->actingAs(User::factory()->create())->post(route('automatizations.store'), $payload)->assertSessionHasNoErrors();
+        $reminder->delete();
+        $this->actingAs($this->user)->post(route('automatizations.store'), $payload)->assertSessionHasNoErrors();
     }
 
     public function test_store_rejects_other_users_recipient_id(): void
@@ -151,7 +167,6 @@ class AutomatizationControllerTest extends TestCase
         $response = $this->actingAs($this->user)->put(route('automatizations.update', $automatization), [
             'type' => AutomatizationType::InvoiceDueReminder->value,
             'date_trigger' => now()->addDays(2)->toDateString(),
-            'due_offset_days' => 1,
             'is_active' => false,
         ]);
 

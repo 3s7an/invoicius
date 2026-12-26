@@ -14,7 +14,7 @@ class InvoiceDueReminderMail extends Mailable
     use Queueable;
 
     /**
-     * @param array{user_email: string, due_offset_days: int, target_date: string, invoices: array<int, array<string, mixed>>} $data
+     * @param array{user_email: string, invoices: array<int, array<string, mixed>>} $data
      */
     public function __construct(
         public readonly array $data,
@@ -28,7 +28,6 @@ class InvoiceDueReminderMail extends Mailable
         return new Envelope(
             subject: __('automatization.mail.reminder.subject', [
                 'count' => count($this->data['invoices']),
-                'date' => $this->data['target_date'],
             ]),
         );
     }

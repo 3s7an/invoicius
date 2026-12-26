@@ -21,10 +21,6 @@ export function useAutomatizationActions() {
             payload.item_names = automatization.item_names;
         }
 
-        if (automatization.type === AutomatizationType.InvoiceDueReminder) {
-            payload.due_offset_days = automatization.due_offset_days;
-        }
-
         return payload;
     }
 

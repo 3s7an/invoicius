@@ -14,7 +14,6 @@ final readonly class AutomatizationDTO
         public ?int $recipientId,
         public AutomatizationType $type,
         public Carbon $dateTrigger,
-        public ?int $dueOffsetDays,
         public ?array $itemNames,
         public bool $isActive,
     ) {
@@ -26,7 +25,6 @@ final readonly class AutomatizationDTO
     public static function fromValidated(array $validated, int $userId): self
     {
         $recipientId = $validated['recipient_id'] ?? null;
-        $dueOffsetDays = $validated['due_offset_days'] ?? null;
         $type = AutomatizationType::from((string) $validated['type']);
 
         return new self(
@@ -38,7 +36,6 @@ final readonly class AutomatizationDTO
             dateTrigger: $type->usesDailySchedule()
                 ? today()
                 : self::parseDateTrigger((string) $validated['date_trigger']),
-            dueOffsetDays: ($dueOffsetDays === null || $dueOffsetDays === '' ? null : (int) $dueOffsetDays),
             itemNames: $type->requiresItemNames()
                 ? array_values($validated['item_names'] ?? [])
                 : null,

@@ -34,11 +34,6 @@ enum AutomatizationType: string
         return $this === self::InvoiceAutoGen;
     }
 
-    public function requiresDueOffsetDays(): bool
-    {
-        return $this === self::InvoiceDueReminder;
-    }
-
     public function requiresItemNames(): bool
     {
         return $this === self::InvoiceAutoGen;
@@ -64,7 +59,6 @@ enum AutomatizationType: string
      *   icon: string,
      *   description: string,
      *   requires_recipient: bool,
-     *   requires_due_offset_days: bool,
      *   requires_item_names: bool,
      *   uses_daily_schedule: bool,
      * }>
@@ -78,7 +72,6 @@ enum AutomatizationType: string
                 'icon' => $type->icon(),
                 'description' => $type->description(),
                 'requires_recipient' => $type->requiresRecipient(),
-                'requires_due_offset_days' => $type->requiresDueOffsetDays(),
                 'requires_item_names' => $type->requiresItemNames(),
                 'uses_daily_schedule' => $type->usesDailySchedule(),
             ],
