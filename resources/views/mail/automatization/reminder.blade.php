@@ -1,22 +1,30 @@
-<x-mail::message>
-{{ __('automatization.mail.greeting') }}
+@php
+    $invoices = collect($data['invoices']);
+    $count = $invoices->count();
+@endphp
+<x-mail::message :message="$message ?? null">
+<x-mail::status color="overdue">{{ __('automatization.mail.reminder.status') }}</x-mail::status>
 
-{{ __('automatization.mail.reminder.body') }}
+# {{ trans_choice('automatization.mail.reminder.title', $count) }}
 
-<x-mail::table>
-| {{ __('automatization.mail.reminder.number') }} | {{ __('automatization.mail.reminder.recipient') }} | {{ __('automatization.mail.reminder.due_date') }} | {{ __('automatization.mail.reminder.amount') }} |
-| :--- | :--- | :--- | ---: |
-@foreach ($data['invoices'] as $invoice)
-| {{ $invoice['number'] ?? '—' }} | {{ str_replace('|', '/', $invoice['recipient_name'] ?? '—') }} | {{ $invoice['due_date'] ?? '—' }} | {{ number_format($invoice['total_price'], 2, ',', ' ') }} {{ $invoice['currency'] }} |
+{{ trans_choice('automatization.mail.reminder.body', $count) }}
+
+<x-mail::details>
+@foreach ($invoices as $invoice)
+<x-mail::row :label="$invoice['number'] ?? '—'" :label-note="$invoice['recipient_name'] ?? '—'" :amount="$invoice['total_price']" :currency="$invoice['currency']" :value-note="__('automatization.mail.reminder.due', ['date' => \Illuminate\Support\Facades\Date::parse($invoice['due_date'])->format('d.m.Y')])" />
 @endforeach
-</x-mail::table>
-
-{{ __('automatization.mail.reminder.hint') }}
+@if ($count > 1)
+@foreach ($invoices->groupBy('currency') as $currency => $group)
+<x-mail::row :label="__('automatization.mail.reminder.total')" :amount="$group->sum('total_price')" :currency="$currency" />
+@endforeach
+@endif
+</x-mail::details>
 
 <x-mail::button :url="route('invoices')">
-{{ __('automatization.mail.open_app') }}
+{{ __('automatization.mail.reminder.button') }}
 </x-mail::button>
 
-{{ __('automatization.mail.signature') }}<br>
-{{ config('app.name') }}
+<x-slot:footer>
+{{ __('automatization.mail.footer', ['url' => route('automatizations.index')]) }}
+</x-slot:footer>
 </x-mail::message>

@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Support\Facades\Date;
 
 class InvoiceReportMail extends Mailable
 {
@@ -26,10 +27,7 @@ class InvoiceReportMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('automatization.mail.report.subject', [
-                'from' => $this->data['period']['from'],
-                'to' => $this->data['period']['to'],
-            ]),
+            subject: __('automatization.mail.report.title', ['month' => $this->month()]),
         );
     }
 
@@ -37,6 +35,12 @@ class InvoiceReportMail extends Mailable
     {
         return new Content(
             markdown: 'mail.automatization.report',
+            with: ['month' => $this->month()],
         );
+    }
+
+    private function month(): string
+    {
+        return Date::parse($this->data['period']['from'])->translatedFormat('F Y');
     }
 }

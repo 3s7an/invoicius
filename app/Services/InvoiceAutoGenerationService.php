@@ -26,6 +26,9 @@ class InvoiceAutoGenerationService
      *   invoice_number: string|null,
      *   user_email: string,
      *   recipient_name: string|null,
+     *   due_date: string|null,
+     *   total_price: float,
+     *   currency: string|null,
      * }
      */
     public function buildGenerationData(Automatization $automatization): array
@@ -59,6 +62,9 @@ class InvoiceAutoGenerationService
             'invoice_number' => $invoice->number,
             'user_email' => $automatization->user->email,
             'recipient_name' => $invoice->recipient_name,
+            'due_date' => $invoice->due_date?->toDateString(),
+            'total_price' => (float) $invoice->total_price,
+            'currency' => $invoice->currency?->symbol,
         ];
     }
 }

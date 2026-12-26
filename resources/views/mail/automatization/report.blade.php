@@ -1,18 +1,32 @@
-<x-mail::message>
-{{ __('automatization.mail.greeting') }}
+@php
+    $stats = $data['stats'];
+    // Drafts are part of the total, so they are listed whenever there are any.
+    $statuses = $stats['draft'] > 0 ? ['paid', 'awaiting', 'overdue', 'draft'] : ['paid', 'awaiting', 'overdue'];
+@endphp
+<x-mail::message :message="$message ?? null">
+# {{ __('automatization.mail.report.title', ['month' => $month]) }}
 
-{{ __('automatization.mail.report.body', $data['period']) }}
+{{ __('automatization.mail.report.body', [
+    'from' => \Illuminate\Support\Facades\Date::parse($data['period']['from'])->format('d.m.Y'),
+    'to' => \Illuminate\Support\Facades\Date::parse($data['period']['to'])->format('d.m.Y'),
+]) }}
 
-@foreach (['total_invoiced', 'paid', 'awaiting', 'overdue'] as $stat)
-- {{ __("automatization.mail.report.{$stat}") }}: **{{ number_format($data['stats'][$stat], 2, ',', ' ') }} €**
+<x-mail::total :label="__('automatization.mail.report.total_invoiced')" :amount="$stats['total_invoiced']" />
+
+<x-mail::bar :amounts="\Illuminate\Support\Arr::only($stats, $statuses)" />
+
+<x-mail::details>
+@foreach ($statuses as $status)
+<x-mail::row :label="__('automatization.mail.report.'.$status)" :amount="$stats[$status]" :dot="$status" />
 @endforeach
-
-{{ __('automatization.mail.report.invoice_count') }}: {{ count($data['invoices']) }}
+<x-mail::row :label="__('automatization.mail.report.invoice_count')" :value="count($data['invoices'])" />
+</x-mail::details>
 
 <x-mail::button :url="route('dashboard')">
-{{ __('automatization.mail.open_app') }}
+{{ __('automatization.mail.report.button') }}
 </x-mail::button>
 
-{{ __('automatization.mail.signature') }}<br>
-{{ config('app.name') }}
+<x-slot:footer>
+{{ __('automatization.mail.footer', ['url' => route('automatizations.index')]) }}
+</x-slot:footer>
 </x-mail::message>

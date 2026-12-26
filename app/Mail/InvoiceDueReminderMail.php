@@ -26,9 +26,7 @@ class InvoiceDueReminderMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('automatization.mail.reminder.subject', [
-                'count' => count($this->data['invoices']),
-            ]),
+            subject: trans_choice('automatization.mail.reminder.title', count($this->data['invoices'])),
         );
     }
 
