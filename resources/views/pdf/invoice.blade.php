@@ -8,23 +8,26 @@
 
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 10pxinv
+            font-size: 9.5pt;
             font-weight: normal;
             color: #27272a;
             line-height: 1.45;
             padding: 40px 44px;
         }
 
+        .stripe { position: fixed; top: 0; left: 0; right: 0; height: 6px; background: #10b981; }
+        .strong { font-weight: bold; color: #0b3327; }
+
         table { border-collapse: collapse; }
 
-        .muted { color: #a1a1aa; }
+        .muted { color: #566c62; }
 
         /* Header */
         .head { width: 100%; margin-bottom: 36px; }
         .head td { vertical-align: top; }
         .head .logo { max-height: 40px; max-width: 130px; }
         .head .right { text-align: right; }
-        .head .num { margin-top: 4px; }
+        .head .num { margin-top: 4px; font-size: 14pt; }
 
         /* Meta */
         .meta { width: 100%; margin-bottom: 32px; }
@@ -50,9 +53,9 @@
             text-align: left;
             padding: 0 8px 6px 0;
             border-bottom: 1px solid #27272a;
-            color: #a1a1aa;
+            color: #566c62;
         }
-        .items th.r { text-align: right; padding-right: 0; padding-left: 8px; }
+        .items th.r { text-align: right; padding-right: 0; padding-left: 14px; white-space: nowrap; }
         .items td {
             padding: 8px 8px 8px 0;
             border-bottom: 1px solid #e4e4e7;
@@ -61,7 +64,7 @@
         .items td.r {
             text-align: right;
             padding-right: 0;
-            padding-left: 8px;
+            padding-left: 14px;
             white-space: nowrap;
         }
         .items tr:last-child td { border-bottom: 1px solid #27272a; }
@@ -74,8 +77,9 @@
             padding: 4px 0;
             text-align: right;
         }
-        .sum-inner .lbl { padding-right: 20px; color: #a1a1aa; }
+        .sum-inner .lbl { padding-right: 20px; color: #566c62; }
         .sum-inner .due td {
+            font-size: 12pt;
             padding-top: 10px;
             border-top: 1px solid #27272a;
         }
@@ -93,11 +97,12 @@
             margin-top: 28px;
             padding-top: 12px;
             border-top: 1px solid #e4e4e7;
-            color: #a1a1aa;
+            color: #566c62;
         }
     </style>
 </head>
 <body>
+    <div class="stripe"></div>
 
     <table class="head">
         <tr>
@@ -108,7 +113,7 @@
             </td>
             <td class="right">
                 <span class="muted">{{ __('invoice.title') }}</span><br>
-                <span class="num">{{ $invoice->number }}</span>
+                <span class="num strong">{{ $invoice->number }}</span>
             </td>
         </tr>
     </table>
@@ -135,7 +140,7 @@
             <td>
                 <span class="muted">{{ __('invoice.issuer') }}</span>
                 <div class="block">
-                    {{ $issuer->company_name ?: $issuer->name }}<br>
+                    <span class="strong">{{ $issuer->company_name ?: $issuer->name }}</span><br>
                     @if($issuer->company_name)
                         {{ $issuer->name }}<br>
                     @endif
@@ -152,12 +157,12 @@
             <td>
                 <span class="muted">{{ __('invoice.recipient') }}</span>
                 <div class="block">
-                    {{ $invoice->recipient_name }}<br>
+                    <span class="strong">{{ $invoice->recipient_name }}</span><br>
                     @if($invoice->recipient_street)
                         {{ $invoice->recipient_street }} {{ $invoice->recipient_street_num }}<br>
                     @endif
                     @if($invoice->recipient_city)
-                        {{ $invoice->recipient_city }}@if($invoice->recipient_state), {{ $invoice->recipient_state }}@endif
+                        {{ $invoice->recipient_zip }} {{ $invoice->recipient_city }}@if($invoice->recipient_state), {{ $invoice->recipient_state }}@endif
                     @endif
                     @php
                         $buyerIco = $invoice->recipient_ico ?? $invoice->recipient?->ico;
@@ -181,6 +186,7 @@
                 <th>{{ __('invoice.description') }}</th>
                 <th class="r">{{ __('invoice.quantity') }}</th>
                 <th class="r">{{ __('invoice.unit_price') }}</th>
+                <th class="r">{{ __('invoice.vat') }}</th>
                 <th class="r">{{ __('invoice.total') }}</th>
             </tr>
         </thead>
@@ -194,6 +200,7 @@
                 <td>{{ $item->name }}</td>
                 <td class="r muted">{{ $qty }} {{ $unit }}</td>
                 <td class="r">{{ number_format($item->unit_price, 2, ',', ' ') }} {{ $currencySymbol }}</td>
+                <td class="r muted">{{ (float) $item->vatType?->rate > 0 ? (float) $item->vatType->rate . ' %' : '–' }}</td>
                 <td class="r">{{ number_format($item->line_total ?? 0, 2, ',', ' ') }} {{ $currencySymbol }}</td>
             </tr>
             @endforeach
@@ -213,7 +220,7 @@
                         <td class="lbl">{{ __('invoice.vat') }}</td>
                         <td>{{ number_format($invoice->vat_price ?? 0, 2, ',', ' ') }} {{ $currencySymbol }}</td>
                     </tr>
-                    <tr class="due">
+                    <tr class="due strong">
                         <td class="lbl">{{ __('invoice.total_due') }}</td>
                         <td>{{ number_format($invoice->total_price ?? 0, 2, ',', ' ') }} {{ $currencySymbol }}</td>
                     </tr>

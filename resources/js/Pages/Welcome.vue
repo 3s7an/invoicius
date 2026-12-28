@@ -12,7 +12,7 @@ import FaqList from './Welcome/Components/FaqList.vue';
 import FeatureBento from './Welcome/Components/FeatureBento.vue';
 import HeroShowcase from './Welcome/Components/HeroShowcase.vue';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const SWAPS = ['clients', 'vat', 'payment', 'recurring', 'overdue'] as const;
 const STEPS = ['profile', 'client', 'invoice', 'automation'] as const;
@@ -25,7 +25,8 @@ useGuestMotion(root);
 <template>
     <Head :title="t('welcome.headTitle')" />
 
-    <div ref="root" class="guest">
+    <!-- Keyed by language: split headings cannot be patched in place. -->
+    <div :key="locale" ref="root" class="guest">
         <GuestNav section-links />
 
         <main>
@@ -162,7 +163,7 @@ useGuestMotion(root);
 .step h3 {
     font-size: 1.15rem;
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.015em;
 }
 .step p {
     font-size: 14.5px;

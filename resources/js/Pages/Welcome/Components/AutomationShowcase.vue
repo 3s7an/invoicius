@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { InvoiceStatusCodeValue } from '@/types';
+import HelperAvatar from '@/Components/HelperAvatar.vue';
+import type { AutomatizationTypeValue, InvoiceStatusCodeValue } from '@/types';
 import { useDemoFormat } from '../Composables/useDemoFormat';
 
 const { t } = useI18n();
@@ -16,10 +17,10 @@ interface LogRow {
     label: string
 }
 
-const AUTOMATIONS: { key: AutomationKey; icon: string }[] = [
-    { key: 'gen', icon: 'pi-file' },
-    { key: 'report', icon: 'pi-chart-bar' },
-    { key: 'due', icon: 'pi-bell' },
+const AUTOMATIONS: { key: AutomationKey; type: AutomatizationTypeValue }[] = [
+    { key: 'gen', type: 'invoice_auto_gen' },
+    { key: 'report', type: 'invoice_report' },
+    { key: 'due', type: 'invoice_due_reminder' },
 ];
 
 const active = ref<AutomationKey>('gen');
@@ -108,7 +109,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
                     @click="active = automation.key"
                     @keydown="onKeydown($event, index)"
                 >
-                    <span class="auto-icon"><i class="pi" :class="automation.icon" /></span>
+                    <HelperAvatar :type="automation.type" class="auto-avatar" />
                     <span>
                         <b>{{ t(`welcome.automations.types.${automation.key}.label`) }}</b>
                         <small>{{ t(`welcome.automations.types.${automation.key}.short`) }}</small>
@@ -163,7 +164,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
 }
 .auto-tab {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr);
     align-items: center;
     gap: 14px;
     padding: 16px 18px;
@@ -182,18 +183,9 @@ function onKeydown(event: KeyboardEvent, index: number) {
     border-color: var(--g-line);
     box-shadow: var(--g-shadow);
 }
-.auto-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    background: var(--g-tray);
-    color: var(--g-muted);
-}
-.auto-tab[aria-selected="true"] .auto-icon {
-    background: var(--g-accent-soft);
-    color: var(--g-accent);
+.auto-avatar {
+    width: 56px;
+    height: 56px;
 }
 .auto-tab b {
     display: block;
@@ -218,7 +210,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
     font-size: clamp(1.4rem, 2.4vw, 1.9rem);
     font-weight: 600;
     line-height: 1.1;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.015em;
 }
 .panel-text p {
     max-width: 52ch;
@@ -247,9 +239,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
     gap: 10px;
 }
 .log-caption {
-    font: 500 11px/1 var(--g-font-data);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 13px/1.2 var(--g-font);
     color: var(--g-faint);
 }
 .log {

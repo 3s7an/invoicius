@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-const QUESTIONS = ['vat', 'payment', 'look', 'overdue', 'languages'] as const;
+const QUESTIONS = ['vat', 'payment', 'overdue', 'languages'] as const;
 </script>
 
 <template>

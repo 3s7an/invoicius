@@ -17,7 +17,7 @@ const { money } = useDemoFormat();
                 <div class="band-cta">
                     <Link :href="route('register')" class="g-pill">
                         {{ t('welcome.cta.register') }}
-                        <span class="g-knob"><i class="pi pi-arrow-up-right" /></span>
+                        <i class="pi pi-arrow-right" aria-hidden="true" />
                     </Link>
                     <Link :href="route('login')" class="g-ghost">
                         {{ t('welcome.cta.login') }}
@@ -50,14 +50,14 @@ const { money } = useDemoFormat();
     padding: clamp(32px, 6vw, 72px);
     overflow: hidden;
     border: 1px solid var(--g-accent-line);
-    border-radius: 32px;
+    border-radius: var(--radius-block);
     background: var(--g-accent-soft);
 }
 .band h2 {
-    font-size: clamp(2.4rem, 6vw, 4.8rem);
-    font-weight: 600;
-    line-height: 0.95;
-    letter-spacing: -0.055em;
+    font-size: clamp(2rem, 4.4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
 }
 .stop { color: var(--g-accent-dot); }
 .band p {
@@ -87,7 +87,7 @@ const { money } = useDemoFormat();
     width: min(300px, 80%);
     padding: 18px 20px;
     border: 1px solid var(--g-line);
-    border-radius: 18px;
+    border-radius: var(--radius-card);
     background: var(--g-surface);
     box-shadow: 0 18px 40px -18px rgb(6 78 59 / 0.28);
     font-size: 13px;
@@ -100,11 +100,11 @@ const { money } = useDemoFormat();
 }
 .fan-card b {
     font: 600 15px/1 var(--g-font-data);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
 }
 .amount {
     font: 600 22px/1 var(--g-font);
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
     font-variant-numeric: tabular-nums;
 }
 .fan-card small { color: var(--g-faint); }

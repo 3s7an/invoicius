@@ -3,7 +3,7 @@ import 'aos/dist/aos.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { onMounted, onUnmounted, type Ref } from 'vue';
+import { onMounted, onUnmounted, watch, type Ref } from 'vue';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -191,7 +191,7 @@ function playIntro(root: HTMLElement, motion: Motion): void {
 export function useGuestMotion(root: Ref<HTMLElement | null>): void {
     let media: gsap.MatchMedia | undefined;
 
-    onMounted(() => {
+    function play(): void {
         const element = root.value;
 
         if (!element) return;
@@ -215,7 +215,17 @@ export function useGuestMotion(root: Ref<HTMLElement | null>): void {
             ScrollTrigger.refresh();
             AOS.refresh();
         });
-    });
+    }
+
+    onMounted(play);
+
+    // A language change replaces the root element, so the motion starts again on the new one.
+    watch(root, (element, previous) => {
+        if (!element || !previous) return;
+
+        media?.revert();
+        play();
+    }, { flush: 'post' });
 
     onUnmounted(() => {
         media?.revert();

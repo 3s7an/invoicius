@@ -2,20 +2,25 @@
 import { Link } from '@inertiajs/vue3';
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import AppIcon from '@/Components/AppIcon.vue';
 import dashboardShot from '@/assets/app-screenshot.png';
 import invoicesShot from '@/assets/app-screenshot-2.png';
 import recipientsShot from '@/assets/app-screenshot-3.png';
 import automatizationsShot from '@/assets/app-screenshot-4.png';
+import dashboardShotEn from '@/assets/app-screenshot-en.png';
+import invoicesShotEn from '@/assets/app-screenshot-en-2.png';
+import recipientsShotEn from '@/assets/app-screenshot-en-3.png';
+import automatizationsShotEn from '@/assets/app-screenshot-en-4.png';
 import { useDemoFormat } from '../Composables/useDemoFormat';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { money } = useDemoFormat();
 
 const SHOTS = [
-    { key: 'dashboard', icon: 'pi-th-large', src: dashboardShot },
-    { key: 'invoices', icon: 'pi-file', src: invoicesShot },
-    { key: 'recipients', icon: 'pi-users', src: recipientsShot },
-    { key: 'automatizations', icon: 'pi-bolt', src: automatizationsShot },
+    { key: 'dashboard', path: 'dashboard', src: { sk: dashboardShot, en: dashboardShotEn } },
+    { key: 'invoices', path: 'invoices', src: { sk: invoicesShot, en: invoicesShotEn } },
+    { key: 'recipients', path: 'recipients', src: { sk: recipientsShot, en: recipientsShotEn } },
+    { key: 'automatizations', path: 'helpers', src: { sk: automatizationsShot, en: automatizationsShotEn } },
 ] as const;
 
 const ROTATE_MS = 5000;
@@ -75,7 +80,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
                 <div class="hero-cta">
                     <Link :href="route('register')" class="g-pill">
                         {{ t('welcome.hero.ctaRegister') }}
-                        <span class="g-knob"><i class="pi pi-arrow-up-right" /></span>
+                        <i class="pi pi-arrow-right" aria-hidden="true" />
                     </Link>
                     <Link :href="route('login')" class="g-ghost">
                         {{ t('welcome.hero.ctaLogin') }}
@@ -92,7 +97,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
             <div class="float float--paid" data-intro-fade>
                 <span class="float-icon"><i class="pi pi-check" /></span>
                 <div>
-                    <b class="g-mono">2026-0042</b> · Aurora s.r.o.
+                    <b class="g-mono">2026-0040</b> · Aurora s.r.o.
                     <small>{{ t('invoiceStatus.paid') }} · {{ money(1845) }}</small>
                 </div>
             </div>
@@ -109,7 +114,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
                     <div class="frame-bar">
                         <span class="addr">
                             <i class="pi pi-lock" />
-                            invoicius.online/<b>{{ SHOTS[current].key }}</b>
+                            invoicius.online/<b>{{ SHOTS[current].path }}</b>
                         </span>
                         <div class="tabs" role="tablist" :aria-label="t('welcome.hero.tabsLabel')">
                             <button
@@ -120,7 +125,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
                                 :aria-selected="index === current"
                                 @click="select(index)"
                             >
-                                <i class="pi" :class="shot.icon" />
+                                <AppIcon :name="shot.key" class="tab-icon" />
                                 {{ t(`welcome.hero.tabs.${shot.key}`) }}
                             </button>
                         </div>
@@ -129,7 +134,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
                         <img
                             v-for="(shot, index) in SHOTS"
                             :key="shot.key"
-                            :src="shot.src"
+                            :src="shot.src[locale === 'en' ? 'en' : 'sk']"
                             :alt="t(`welcome.hero.shotAlt.${shot.key}`)"
                             :class="{ on: index === current }"
                             :loading="index === 0 ? 'eager' : 'lazy'"
@@ -144,11 +149,11 @@ onUnmounted(() => cancelAnimationFrame(frame));
 
         <div class="g-card metrics" data-aos="fade-up">
             <div class="metric">
-                <strong><span data-count="2">2</span><em> {{ t('welcome.metrics.minutesUnit') }}</em></strong>
+                <strong><span data-count="2">2</span><em>&nbsp;{{ t('welcome.metrics.minutesUnit') }}</em></strong>
                 <span>{{ t('welcome.metrics.minutesLabel') }}</span>
             </div>
             <div class="metric">
-                <strong><span data-count="4">4</span><em> {{ t('welcome.metrics.statusesUnit') }}</em></strong>
+                <strong><span data-count="4">4</span><em>&nbsp;{{ t('welcome.metrics.statusesUnit') }}</em></strong>
                 <span>{{ t('welcome.metrics.statusesLabel') }}</span>
             </div>
             <div class="metric">
@@ -165,20 +170,20 @@ onUnmounted(() => cancelAnimationFrame(frame));
 
 <style scoped>
 .hero {
-    padding-block: 56px 0;
+    padding-block: 40px 0;
 }
 .hero-title {
-    margin-top: 22px;
-    max-width: 13ch;
-    font-size: clamp(2.6rem, 7.4vw, 6.1rem);
-    font-weight: 600;
-    line-height: 0.94;
-    letter-spacing: -0.055em;
+    margin-top: 18px;
+    max-width: 22ch;
+    font-size: clamp(2.4rem, 5vw, 4.25rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
 }
 .soft { color: var(--g-faint); }
 .stop { color: var(--g-accent-dot); }
 .hero-row {
-    margin-top: 36px;
+    margin-top: 24px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 32px;
@@ -206,7 +211,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
 /* product frame */
 .showcase {
     position: relative;
-    margin-top: 56px;
+    margin-top: 40px;
 }
 .frame-card {
     overflow: hidden;
@@ -254,13 +259,15 @@ onUnmounted(() => cancelAnimationFrame(frame));
     white-space: nowrap;
     cursor: pointer;
 }
-.tabs button i { font-size: 12px; }
+.tab-icon {
+    width: 18px;
+    height: 18px;
+}
 .tabs button[aria-selected="true"] {
     background: var(--g-surface);
     color: var(--g-ink);
     box-shadow: 0 1px 2px rgb(17 24 39 / 0.08);
 }
-.tabs button[aria-selected="true"] i { color: var(--g-accent); }
 .shots {
     display: grid;
     background: #ffffff;
@@ -296,7 +303,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
     padding: 12px 14px;
     background: var(--g-surface);
     border: 1px solid var(--g-line);
-    border-radius: 16px;
+    border-radius: var(--radius-card);
     box-shadow: var(--g-shadow);
     font-size: 13.5px;
 }
@@ -308,7 +315,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
 .float-icon {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: var(--radius-field);
     display: grid;
     place-items: center;
     background: var(--g-accent-soft);
@@ -342,14 +349,14 @@ onUnmounted(() => cancelAnimationFrame(frame));
 .metric + .metric { border-left: 1px solid var(--g-line); }
 .metric strong {
     font: 600 clamp(1.6rem, 3vw, 2.1rem)/1 var(--g-font);
-    letter-spacing: -0.04em;
+    letter-spacing: -0.015em;
     font-variant-numeric: tabular-nums;
 }
 .metric strong em {
     font-style: normal;
     color: var(--g-accent);
 }
-.metric span {
+.metric > span {
     font-size: 13.5px;
     color: var(--g-muted);
 }

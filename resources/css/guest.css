@@ -3,35 +3,35 @@
    Welcome + auth screens. Everything is scoped under `.guest`
    so nothing here leaks into the authenticated app.
    Light only: grid "ledger" ground, white cards, product views
-   in a pale grey tray, emerald pill as the single loud control.
+   in a pale grey tray, green pill as the single loud control.
    ============================================================ */
 
 .guest {
-    --g-ground:       #f5f7f6;
+    --g-ground:       var(--color-page);
     --g-surface:      #ffffff;
-    --g-tray:         #e7ebe9;
-    --g-line:         #e5e7eb;
+    --g-tray:         #dff0e6;
+    --g-line:         var(--color-gray-200);
     --g-grid-line:    rgb(17 24 39 / 0.05);
-    --g-ink:          #111827;
-    --g-muted:        #4b5563;
-    --g-faint:        #9ca3af;
-    --g-accent:       var(--emerald-600);
-    --g-accent-hover: var(--emerald-700);
-    --g-accent-dot:   var(--emerald-500);
-    --g-accent-soft:  var(--emerald-50);
-    --g-accent-line:  var(--emerald-100);
-    --g-st-draft:     #9ca3af;
-    --g-st-sent:      #2f7fc1;
-    --g-st-paid:      var(--emerald-600);
-    --g-st-overdue:   #cf4a2c;
+    --g-ink:          var(--color-gray-900);
+    --g-muted:        var(--color-gray-600);
+    --g-faint:        #6b8177;
+    --g-accent:       var(--color-primary);
+    --g-accent-hover: var(--color-primary-hover);
+    --g-accent-dot:   var(--color-success);
+    --g-accent-soft:  var(--color-primary-soft);
+    --g-accent-line:  var(--color-primary-tint);
+    --g-st-draft:     var(--status-draft);
+    --g-st-sent:      var(--status-sent);
+    --g-st-paid:      var(--status-paid);
+    --g-st-overdue:   var(--status-overdue);
     --g-shadow:       0 1px 2px rgb(17 24 39 / 0.04), 0 10px 28px -14px rgb(17 24 39 / 0.14);
 
-    --g-font:         "Geist", var(--font-sans);
-    --g-font-data:    "Geist Mono", var(--font-mono);
+    --g-font:         var(--font-sans);
+    --g-font-data:    var(--font-sans);
 
-    --g-r-tray:  28px;
-    --g-r-card:  20px;
-    --g-r-inner: 12px;
+    --g-r-tray:  var(--radius-block);
+    --g-r-card:  var(--radius-card);
+    --g-r-inner: var(--radius-field);
     --g-max:     1200px;
 
     /* Motion — read by AOS and GSAP (composables/useGuestMotion.ts) */
@@ -75,7 +75,13 @@ html:has(.guest) {
 .guest :focus-visible {
     outline: 2px solid var(--g-accent);
     outline-offset: 3px;
-    border-radius: 8px;
+}
+/* Only for elements without their own radius. */
+:where(.guest :focus-visible) { border-radius: var(--radius-small); }
+/* Fields show focus with their own border and ring. */
+.guest :is(input, select, textarea):not([type='checkbox']):focus-visible {
+    outline: none;
+    border-radius: var(--radius-field);
 }
 
 /* ── Layout ─────────────────────────────────── */
@@ -100,10 +106,10 @@ html:has(.guest) {
 }
 .guest .g-h2 {
     margin-top: 16px;
-    font-size: clamp(2rem, 4.4vw, 3.4rem);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.045em;
+    font-size: clamp(1.9rem, 3.8vw, 3rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
 }
 .guest .g-lead { color: var(--g-muted); max-width: 44ch; }
 @media (max-width: 760px) {
@@ -144,63 +150,49 @@ html:has(.guest) {
     font-variant-numeric: tabular-nums;
 }
 
-/* ── Buttons ────────────────────────────────── */
-.guest .g-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: 46px;
-    padding: 0 8px 0 20px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--g-accent);
-    color: #ffffff;
-    font: 500 15px/1 var(--g-font);
-    text-decoration: none;
-    cursor: pointer;
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-.guest .g-pill:hover {
-    transform: translateY(-1px);
-    background: var(--g-accent-hover);
-    box-shadow: 0 6px 18px -6px rgb(5 150 105 / 0.45);
-}
-.guest .g-pill:disabled { opacity: 0.6; cursor: progress; transform: none; }
-.guest .g-knob {
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    display: grid;
-    place-items: center;
-    background: rgb(255 255 255 / 0.18);
-    font-size: 12px;
-    transition: transform 0.25s ease;
-}
-.guest .g-pill:hover .g-knob { transform: rotate(45deg); }
-.guest .g-pill--sm { height: 38px; padding: 0 6px 0 16px; font-size: 14px; }
-.guest .g-pill--sm .g-knob { width: 26px; height: 26px; font-size: 11px; }
-.guest .g-pill--block { width: 100%; justify-content: space-between; height: 52px; font-size: 15.5px; }
-.guest .g-pill--block:hover .g-knob { transform: translateX(2px); }
-
+/* ── Buttons: the same shape as .btn in the app ── */
+.guest .g-pill,
 .guest .g-ghost {
     display: inline-flex;
     align-items: center;
-    height: 46px;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
     padding: 0 20px;
-    border-radius: 999px;
-    border: 1px solid var(--g-line);
-    background: var(--g-surface);
-    color: var(--g-ink);
-    font: 500 15px/1 var(--g-font);
+    border: 1px solid transparent;
+    border-radius: var(--radius-btn);
+    font: 600 15px/1 var(--g-font);
+    white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
-    transition: border-color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
-.guest .g-ghost:hover { border-color: var(--g-faint); }
+.guest .g-pill {
+    background: var(--g-accent);
+    color: #ffffff;
+}
+.guest .g-pill:hover { background: var(--g-accent-hover); }
+.guest .g-pill:disabled { opacity: 0.6; cursor: progress; }
+.guest .g-pill i {
+    font-size: 12px;
+    transition: transform 0.2s ease;
+}
+.guest .g-pill:hover i { transform: translateX(2px); }
+.guest .g-pill--sm { height: 40px; padding: 0 16px; font-size: 14.5px; }
+.guest .g-pill--block { width: 100%; }
+
+.guest .g-ghost {
+    border-color: var(--color-gray-300);
+    background: var(--g-surface);
+    color: var(--g-ink);
+}
+.guest .g-ghost:hover { border-color: var(--color-gray-400); }
 
 /* ── Invoice status chip ────────────────────── */
 .guest .g-status {
     --c: var(--g-st-draft);
+    --c-soft: var(--status-draft-soft);
+    --c-text: var(--status-draft-text);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -208,8 +200,8 @@ html:has(.guest) {
     border-radius: 999px;
     font: 500 12px/1.4 var(--g-font);
     white-space: nowrap;
-    color: var(--c);
-    background: color-mix(in srgb, var(--c) 12%, transparent);
+    color: var(--c-text);
+    background: var(--c-soft);
 }
 .guest .g-status::before {
     content: "";
@@ -218,33 +210,14 @@ html:has(.guest) {
     border-radius: 999px;
     background: var(--c);
 }
-.guest .g-status--draft   { --c: var(--g-st-draft); }
-.guest .g-status--sent    { --c: var(--g-st-sent); }
-.guest .g-status--paid    { --c: var(--g-st-paid); }
-.guest .g-status--overdue { --c: var(--g-st-overdue); }
+.guest .g-status--sent    { --c: var(--g-st-sent); --c-soft: var(--status-sent-soft); --c-text: var(--status-sent-text); }
+.guest .g-status--paid    { --c: var(--g-st-paid); --c-soft: var(--status-paid-soft); --c-text: var(--status-paid-text); }
+.guest .g-status--overdue { --c: var(--g-st-overdue); --c-soft: var(--status-overdue-soft); --c-text: var(--status-overdue-text); }
 
 /* ── Forms (auth) ───────────────────────────── */
 .guest .g-form { display: grid; gap: 16px; max-width: 420px; }
-.guest .g-field { display: grid; gap: 7px; }
-.guest .g-field label { font-size: 14px; font-weight: 500; color: var(--g-ink); }
-.guest .g-field input {
-    width: 100%;
-    height: 48px;
-    padding: 0 16px;
-    border-radius: 14px;
-    border: 1px solid var(--g-line);
-    background: var(--g-ground);
-    color: var(--g-ink);
-    font: 400 15.5px/1 var(--g-font);
-    box-shadow: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-.guest .g-field input:focus {
-    outline: none;
-    border-color: var(--g-accent);
-    background: var(--g-surface);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--g-accent-dot) 18%, transparent);
-}
+.guest .g-field { display: grid; gap: 6px; }
+.guest .g-field .form-control { height: 48px; }
 .guest .g-row-between {
     display: flex;
     justify-content: space-between;
@@ -258,7 +231,7 @@ html:has(.guest) {
 .guest .g-check { display: inline-flex; align-items: center; gap: 9px; color: var(--g-muted); cursor: pointer; }
 .guest .g-note {
     padding: 12px 14px;
-    border-radius: 12px;
+    border-radius: var(--radius-field);
     background: var(--g-accent-soft);
     border: 1px solid var(--g-accent-line);
     color: var(--g-ink);

@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import InvoicePreview from './InvoicePreview.vue';
-import { DEMO_CLIENTS, DEMO_DASHBOARD, INVOICE_COLORS } from '../Utils/demo';
+import { DEMO_CLIENTS, DEMO_DASHBOARD, DEMO_INVOICE } from '../Utils/demo';
 import { useDemoFormat } from '../Composables/useDemoFormat';
 
 const { t } = useI18n();
 const { money, month } = useDemoFormat();
-
-const invoiceColor = ref(INVOICE_COLORS[0].value);
 
 const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
     .map(({ status, count }) => `${t(`invoiceStatus.${status}`)}: ${count}`)
@@ -32,7 +30,7 @@ const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
                     <p>{{ t('welcome.features.invoice.description') }}</p>
                 </div>
                 <div class="g-tray tile-push">
-                    <InvoicePreview :color="invoiceColor" />
+                    <InvoicePreview />
                 </div>
             </article>
 
@@ -53,25 +51,15 @@ const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
                 </div>
             </article>
 
-            <article class="g-card tile tile--brand" data-aos="fade-left" data-aos-delay="200">
+            <article class="g-card tile tile--payment" data-aos="fade-left" data-aos-delay="200">
                 <div class="tile-text">
-                    <h3>{{ t('welcome.features.brand.title') }}</h3>
-                    <p>{{ t('welcome.features.brand.description') }}</p>
+                    <h3>{{ t('welcome.features.payment.title') }}</h3>
+                    <p>{{ t('welcome.features.payment.description') }}</p>
                 </div>
-                <div class="swatches tile-push" role="group" :aria-label="t('welcome.features.brand.colorsLabel')">
-                    <button
-                        v-for="color in INVOICE_COLORS"
-                        :key="color.key"
-                        type="button"
-                        class="swatch"
-                        :style="{ '--sw': color.value }"
-                        :aria-pressed="invoiceColor === color.value"
-                        :aria-label="t(`welcome.features.brand.colors.${color.key}`)"
-                        :title="t(`welcome.features.brand.colors.${color.key}`)"
-                        @click="invoiceColor = color.value"
-                    />
-                </div>
-                <span class="swatch-hint g-mono">invoice_color: {{ invoiceColor }}</span>
+                <dl class="payment tile-push">
+                    <div><dt>IBAN</dt><dd>{{ DEMO_INVOICE.iban }}</dd></div>
+                    <div><dt>{{ t('welcome.features.payment.variableSymbol') }}</dt><dd>{{ DEMO_INVOICE.variableSymbol }}</dd></div>
+                </dl>
             </article>
 
             <article class="g-card tile tile--dashboard" data-aos="fade-up">
@@ -146,7 +134,7 @@ const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
 .tile h3 {
     font-size: 1.3rem;
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
 }
 .tile-text {
     display: grid;
@@ -160,7 +148,7 @@ const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
 .tile-push { margin-top: auto; }
 .tile--invoice { grid-column: span 4; grid-row: span 2; }
 .tile--clients,
-.tile--brand { grid-column: span 2; }
+.tile--payment { grid-column: span 2; }
 .tile--dashboard,
 .tile--lifecycle { grid-column: span 3; }
 
@@ -177,7 +165,7 @@ const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
 .avatar {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: var(--radius-field);
     display: grid;
     place-items: center;
     background: var(--g-tray);
@@ -197,34 +185,24 @@ const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
 }
 .client .g-mono { font-size: 13px; }
 
-/* swatches */
-.swatches {
-    display: flex;
-    flex-wrap: wrap;
+/* payment */
+.payment {
+    margin: 0;
+    display: grid;
     gap: 10px;
+    padding: 14px 16px;
+    border-radius: var(--g-r-inner);
+    background: var(--g-tray);
 }
-.swatch {
-    position: relative;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--sw);
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
-    cursor: pointer;
-    transition: transform 0.2s ease;
+.payment dt {
+    font-size: 12.5px;
+    color: var(--g-muted);
 }
-.swatch:hover { transform: translateY(-2px); }
-.swatch[aria-pressed="true"]::after {
-    content: "";
-    position: absolute;
-    inset: -5px;
-    border: 2px solid var(--g-ink);
-    border-radius: 15px;
-}
-.swatch-hint {
-    font-size: 12px;
-    color: var(--g-faint);
+.payment dd {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
 /* dashboard */
@@ -246,7 +224,7 @@ const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
 }
 .kpi b {
     font: 600 1.5rem/1 var(--g-font);
-    letter-spacing: -0.035em;
+    letter-spacing: -0.015em;
     font-variant-numeric: tabular-nums;
 }
 .status-chart {
@@ -328,7 +306,7 @@ const statusSummary = computed(() => DEMO_DASHBOARD.byStatus
     .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tile--invoice { grid-column: span 2; grid-row: auto; }
     .tile--clients,
-    .tile--brand { grid-column: span 1; }
+    .tile--payment { grid-column: span 1; }
     .tile--dashboard,
     .tile--lifecycle { grid-column: span 2; }
 }

@@ -26,13 +26,13 @@ const SECTIONS = ['features', 'automations', 'steps', 'faq'] as const;
                 </div>
 
                 <div class="nav-right">
-                    <LanguageSwitcher variant="segmented" class="nav-lang" />
+                    <LanguageSwitcher class="nav-lang" />
                     <Link :href="route('login')" class="nav-login">
                         {{ t('welcome.nav.login') }}
                     </Link>
                     <Link :href="route('register')" class="g-pill g-pill--sm">
                         {{ t('welcome.nav.register') }}
-                        <span class="g-knob"><i class="pi pi-arrow-up-right" /></span>
+                        <i class="pi pi-arrow-right" aria-hidden="true" />
                     </Link>
                 </div>
             </nav>
@@ -53,8 +53,8 @@ const SECTIONS = ['features', 'automations', 'steps', 'faq'] as const;
     justify-content: space-between;
     gap: 16px;
     height: 60px;
-    padding: 0 8px 0 18px;
-    border-radius: 999px;
+    padding: 0 10px 0 18px;
+    border-radius: var(--radius-card);
     background: rgb(255 255 255 / 0.82);
     border: 1px solid var(--g-line);
     backdrop-filter: blur(16px) saturate(160%);
@@ -66,7 +66,7 @@ const SECTIONS = ['features', 'automations', 'steps', 'faq'] as const;
 }
 .nav-links a {
     padding: 8px 14px;
-    border-radius: 999px;
+    border-radius: var(--radius-field);
     font-size: 14.5px;
     color: var(--g-muted);
     text-decoration: none;
@@ -83,6 +83,7 @@ const SECTIONS = ['features', 'automations', 'steps', 'faq'] as const;
 }
 .nav-login {
     font-size: 14.5px;
+    font-weight: 600;
     text-decoration: none;
     padding: 8px 12px;
     color: var(--g-ink);
@@ -91,8 +92,8 @@ const SECTIONS = ['features', 'automations', 'steps', 'faq'] as const;
     .nav-links { display: none; }
 }
 @media (max-width: 560px) {
-    .nav-login,
-    .nav-lang { display: none; }
+    /* The page itself opens with a button for a new account. */
+    .nav-right .g-pill { display: none; }
     .nav { padding-left: 14px; }
 }
 </style>

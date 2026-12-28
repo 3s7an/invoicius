@@ -36,7 +36,7 @@ const year = new Date().getFullYear();
             </div>
         </div>
 
-        <div class="wordmark" aria-hidden="true" data-stagger-item>invoicius</div>
+        <div class="wordmark" aria-hidden="true" data-stagger-item>Invoicius</div>
 
         <div class="guest-wrap">
             <div class="legal" data-stagger-item>
@@ -65,10 +65,8 @@ const year = new Date().getFullYear();
 }
 .foot h4 {
     margin: 0 0 14px;
-    font: 500 12px/1 var(--g-font-data);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--g-faint);
+    font: 600 14px/1.2 var(--g-font);
+    color: var(--g-muted);
 }
 .foot ul {
     list-style: none;
@@ -88,7 +86,7 @@ const year = new Date().getFullYear();
 .wordmark {
     margin-top: 56px;
     font: 700 clamp(4.5rem, 21vw, 18.5rem)/0.78 var(--g-font);
-    letter-spacing: -0.075em;
+    letter-spacing: -0.015em;
     color: var(--g-tray);
     white-space: nowrap;
     user-select: none;

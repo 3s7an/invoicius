@@ -6,16 +6,12 @@ import { useDemoFormat } from '../Composables/useDemoFormat';
 const { t } = useI18n();
 const { money, amount, date } = useDemoFormat();
 
-defineProps<{
-    color: string
-}>();
-
 const invoice = DEMO_INVOICE;
 const totals = invoiceTotals(invoice.items, DEMO_VAT_RATE);
 </script>
 
 <template>
-    <div class="doc" :style="{ '--inv': color }">
+    <div class="doc">
         <div class="doc-top" />
         <div class="doc-body">
             <div class="doc-head">
@@ -88,10 +84,10 @@ const totals = invoiceTotals(invoice.items, DEMO_VAT_RATE);
 <style scoped>
 /* The invoice is a paper document: fixed light palette on purpose. */
 .doc {
-    --inv: #10b981;
+    --inv: var(--g-accent-dot);
     overflow: hidden;
     border: 1px solid #e3e6e1;
-    border-radius: 14px;
+    border-radius: var(--radius-field);
     background: #ffffff;
     color: #1a1f1c;
     font-size: 12.5px;
@@ -99,7 +95,6 @@ const totals = invoiceTotals(invoice.items, DEMO_VAT_RATE);
 .doc-top {
     height: 6px;
     background: var(--inv);
-    transition: background-color 0.3s ease;
 }
 .doc-body {
     display: grid;
@@ -117,20 +112,19 @@ const totals = invoiceTotals(invoice.items, DEMO_VAT_RATE);
     align-items: center;
     gap: 8px;
     font: 600 15px/1 var(--g-font);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
 }
 .doc-logo i {
     width: 22px;
     height: 22px;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background: var(--inv);
-    transition: background-color 0.3s ease;
 }
 .doc-no { text-align: right; }
 .doc-no b {
     display: block;
     font: 600 17px/1.1 var(--g-font);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
 }
 .doc-no span { color: #737b75; }
 .doc-parties {
@@ -191,7 +185,7 @@ const totals = invoiceTotals(invoice.items, DEMO_VAT_RATE);
     justify-self: start;
     padding: 12px 14px;
     border: 1px solid #e3e6e1;
-    border-radius: 10px;
+    border-radius: var(--radius-field);
     background: #fafbfa;
     font-size: 11.5px;
     color: #5b635d;

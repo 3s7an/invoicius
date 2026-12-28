@@ -37,16 +37,6 @@ export const DEMO_CLIENTS = [
     { initials: 'SN', name: 'Studio Nord', invoices: 3, turnover: 2740 },
 ];
 
-export type InvoiceColorKey = 'emerald' | 'blue' | 'violet' | 'orange' | 'graphite';
-
-export const INVOICE_COLORS: { key: InvoiceColorKey; value: string }[] = [
-    { key: 'emerald', value: '#10b981' },
-    { key: 'blue', value: '#2563eb' },
-    { key: 'violet', value: '#7c3aed' },
-    { key: 'orange', value: '#e0612b' },
-    { key: 'graphite', value: '#1f2937' },
-];
-
 export const DEMO_DASHBOARD = {
     month: new Date(2026, 5, 1),
     revenue: 8420,
@@ -60,9 +50,9 @@ export const DEMO_DASHBOARD = {
 };
 
 export const DEMO_STACK = [
-    { number: '2026-0040', client: 'Tatra Build', amount: 640, status: 'overdue' },
-    { number: '2026-0041', client: 'Bistro Lipa', amount: 1230, status: 'sent' },
-    { number: '2026-0042', client: 'Aurora s.r.o.', amount: 1845, status: 'paid' },
+    { number: '2026-0037', client: 'Bistro Lipa', amount: 738, status: 'overdue' },
+    { number: '2026-0041', client: 'Kovomont a.s.', amount: 1537.5, status: 'sent' },
+    { number: '2026-0040', client: 'Aurora s.r.o.', amount: 1845, status: 'paid' },
 ] satisfies { number: string; client: string; amount: number; status: InvoiceStatusCodeValue }[];
 
 export function invoiceTotals(items: DemoInvoiceItem[], vatRate: number) {

@@ -75,7 +75,6 @@ const submit = () => {
 
             <button type="submit" class="g-pill g-pill--block" :disabled="form.processing">
                 {{ t('auth.resetPassword.submit') }}
-                <span class="g-knob"><i class="pi pi-arrow-right" /></span>
             </button>
         </form>
     </GuestLayout>

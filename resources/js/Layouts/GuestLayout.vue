@@ -3,9 +3,10 @@ import '../../css/guest.css';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGuestMotion } from '@/composables/useGuestMotion';
+import InvoicePreview from '@/Pages/Welcome/Components/InvoicePreview.vue';
 import GuestNav from '@/Components/Guest/GuestNav.vue';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 defineProps<{
     eyebrow: string
@@ -19,7 +20,8 @@ useGuestMotion(root);
 </script>
 
 <template>
-    <div ref="root" class="guest">
+    <!-- Keyed by language: split headings cannot be patched in place. -->
+    <div :key="locale" ref="root" class="guest">
         <GuestNav />
 
         <main class="auth guest-wrap">
@@ -41,16 +43,7 @@ useGuestMotion(root);
                 <aside class="auth-side" data-aos="fade-left" data-aos-delay="150">
                     <span class="g-eyebrow side-eyebrow"><span class="g-dot" />invoicius.online</span>
                     <blockquote>{{ t('auth.side.quote') }}</blockquote>
-                    <div class="side-stats">
-                        <div>
-                            <b>{{ t('auth.side.invoiceValue') }}</b>
-                            <span>{{ t('auth.side.invoiceLabel') }}</span>
-                        </div>
-                        <div>
-                            <b>{{ t('auth.side.automationValue') }}</b>
-                            <span>{{ t('auth.side.automationLabel') }}</span>
-                        </div>
-                    </div>
+                    <InvoicePreview class="side-invoice" aria-hidden="true" />
                 </aside>
             </div>
         </main>
@@ -76,10 +69,10 @@ useGuestMotion(root);
 }
 .auth-form h1 {
     margin-top: 14px;
-    font-size: clamp(2rem, 4vw, 2.9rem);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.045em;
+    font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
 }
 .lead {
     margin-top: 12px;
@@ -111,31 +104,16 @@ useGuestMotion(root);
 }
 .auth-side blockquote {
     margin: 0;
-    font: 500 clamp(1.4rem, 2.6vw, 2rem)/1.15 var(--g-font);
-    letter-spacing: -0.035em;
+    font: 700 clamp(1.4rem, 2.2vw, 1.75rem)/1.2 var(--g-font);
+    letter-spacing: -0.015em;
     color: var(--g-ink);
     max-width: 20ch;
 }
-.side-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-.side-stats div {
-    display: grid;
-    gap: 4px;
-    padding: 16px;
-    border-radius: 14px;
-    border: 1px solid var(--g-accent-line);
-    background: var(--g-surface);
-}
-.side-stats b {
-    font: 600 1.6rem/1 var(--g-font);
-    letter-spacing: -0.04em;
-}
-.side-stats span {
-    color: var(--g-muted);
-    font-size: 13px;
+/* The invoice runs out of the panel, so it reads as a picture and not as a form. */
+.side-invoice {
+    width: 640px;
+    margin: auto 0 calc(-1 * clamp(24px, 4vw, 44px) - 40px);
+    box-shadow: 0 24px 48px -24px rgb(6 61 47 / 0.35);
 }
 @media (max-width: 860px) {
     .auth-grid {
