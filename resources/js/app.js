@@ -16,20 +16,67 @@ import * as Sentry from '@sentry/vue';
 
 const PRIME_LOCALES = { sk, en };
 
+// Colours and radii come from resources/css/base/_theme.css. Aura takes the main colour from primary.500.
 const InvoiciusPreset = definePreset(Aura, {
+    primitive: {
+        borderRadius: {
+            sm: 'var(--radius-small)',
+            md: 'var(--radius-field)',
+            lg: 'var(--radius-field)',
+            xl: 'var(--radius-card)',
+        },
+    },
     semantic: {
+        // Matches .form-control in app.css.
+        formField: {
+            paddingX: '0.75rem',
+            paddingY: '0.5rem',
+            borderRadius: 'var(--radius-field)',
+            focusRing: { width: '3px', style: 'solid', color: 'color-mix(in srgb, var(--color-primary) 20%, transparent)', offset: '0' },
+        },
+        list: {
+            padding: '0.375rem',
+            option: { padding: '0.5rem 0.625rem', borderRadius: 'var(--radius-small)' },
+        },
         primary: {
-            50:  '{emerald.50}',
-            100: '{emerald.100}',
-            200: '{emerald.200}',
-            300: '{emerald.300}',
-            400: '{emerald.400}',
-            500: '{emerald.500}',
-            600: '{emerald.600}',
-            700: '{emerald.700}',
-            800: '{emerald.800}',
-            900: '{emerald.900}',
-            950: '{emerald.950}',
+            50:  'var(--color-primary-soft)',
+            100: 'var(--color-primary-tint)',
+            200: 'var(--color-primary-tint)',
+            300: 'var(--color-accent)',
+            400: 'var(--color-accent)',
+            500: 'var(--color-primary)',
+            600: 'var(--color-primary-hover)',
+            700: 'var(--color-primary-active)',
+            800: 'var(--color-primary-active)',
+            900: 'var(--color-primary-active)',
+            950: 'var(--color-primary-active)',
+        },
+        colorScheme: {
+            light: {
+                formField: {
+                    borderColor: '{surface.400}',
+                    hoverBorderColor: '{surface.500}',
+                    focusBorderColor: '{primary.500}',
+                    color: '{surface.900}',
+                    placeholderColor: '{surface.500}',
+                    iconColor: '{surface.500}',
+                    shadow: 'none',
+                },
+                surface: {
+                    0:   '#ffffff',
+                    50:  'var(--color-gray-50)',
+                    100: 'var(--color-gray-100)',
+                    200: 'var(--color-gray-200)',
+                    300: 'var(--color-gray-300)',
+                    400: 'var(--color-gray-400)',
+                    500: 'var(--color-gray-500)',
+                    600: 'var(--color-gray-600)',
+                    700: 'var(--color-gray-700)',
+                    800: 'var(--color-gray-800)',
+                    900: 'var(--color-gray-900)',
+                    950: 'var(--color-gray-950)',
+                },
+            },
         },
     },
 });
@@ -39,7 +86,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 const SENSITIVE_KEYS = [
     'iban', 'ico', 'dic', 'ic_dph', 'recipient_ico', 'recipient_dic', 'recipient_ic_dph',
     'varsym', 'email', 'recipient_name', 'recipient_street', 'recipient_street_num',
-    'recipient_city', 'recipient_state', 'total_price', 'vat_price', 'wo_vat_price',
+    'recipient_city', 'recipient_zip', 'recipient_state', 'total_price', 'vat_price', 'wo_vat_price',
     'notes', 'password', 'password_confirmation', 'current_password',
 ];
 
@@ -126,6 +173,6 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#10b981',
+        color: 'var(--color-accent)',
     },
 });

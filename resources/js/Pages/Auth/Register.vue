@@ -24,7 +24,7 @@ const submit = () => {
 
 <template>
     <GuestLayout
-        :eyebrow="t('auth.register.title')"
+        :card-title="t('auth.register.title')"
         :title="t('auth.register.heading')"
         :lead="t('auth.register.lead')"
     >
@@ -82,7 +82,6 @@ const submit = () => {
 
             <button type="submit" class="g-pill g-pill--block" :disabled="form.processing">
                 {{ t('auth.register.submit') }}
-                <span class="g-knob"><i class="pi pi-arrow-right" /></span>
             </button>
         </form>
 

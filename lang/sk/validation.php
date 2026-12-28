@@ -37,6 +37,20 @@ return [
     'string' => ':Attribute musí byť reťazec znakov.',
     'unique' => ':Attribute už existuje.',
 
+    'required_without' => 'Pole :attribute je povinné.',
+
+    'custom' => [
+        'company_name' => [
+            'required_without' => 'Zadajte názov firmy.',
+        ],
+        'recipient.recipient_name' => [
+            'required' => 'Vyberte klienta alebo vyplňte jeho údaje.',
+        ],
+        'variable_symbol' => [
+            'digits_between' => 'Variabilný symbol môže mať len číslice, najviac :max.',
+        ],
+    ],
+
     'attributes' => [
         'number' => 'číslo faktúry',
         'variable_symbol' => 'variabilný symbol',
@@ -44,12 +58,12 @@ return [
         'due_date' => 'dátum splatnosti',
         'currency_id' => 'mena',
         'issuer.name' => 'meno vystaviteľa',
-        'recipient.recipient_name' => 'odberateľ',
+        'recipient.recipient_name' => 'názov klienta',
         'items' => 'položky',
-        'items.*.name' => 'názov položky',
+        'items.*.name' => 'popis položky',
         'items.*.quantity' => 'množstvo',
         'items.*.unit_price' => 'jednotková cena',
-        'recipient_id' => 'odberateľ',
+        'recipient_id' => 'klient',
         'type' => 'typ',
         'date_trigger' => 'dátum spustenia',
         'name' => 'meno',
@@ -61,7 +75,7 @@ return [
         'street_num' => 'číslo',
         'city' => 'mesto',
         'zip' => 'PSČ',
-        'state' => 'štát',
+        'state' => 'krajina',
         'company_name' => 'názov firmy',
     ],
 ];

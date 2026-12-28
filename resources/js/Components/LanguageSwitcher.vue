@@ -8,12 +8,6 @@ import type { AppLocale } from '@/types/inertia';
 
 const PRIME_LOCALES = { sk, en };
 
-withDefaults(defineProps<{
-    variant?: 'flags' | 'segmented'
-}>(), {
-    variant: 'flags',
-});
-
 const SEGMENTS: { value: AppLocale; label: string; name: string }[] = [
     { value: 'sk', label: 'SK', name: 'Slovenčina' },
     { value: 'en', label: 'EN', name: 'English' },
@@ -39,7 +33,7 @@ function setLocale(lang: AppLocale) {
 </script>
 
 <template>
-    <div v-if="variant === 'segmented'" class="lang-seg" role="group" aria-label="Language">
+    <div class="lang-seg" role="group" aria-label="Language">
         <button
             v-for="segment in SEGMENTS"
             :key="segment.value"
@@ -52,29 +46,6 @@ function setLocale(lang: AppLocale) {
             {{ segment.label }}
         </button>
     </div>
-    <div v-else class="flex items-center gap-1 text-xs font-semibold text-gray-500">
-        <button
-            type="button"
-            class="rounded px-1.5 py-1 text-base leading-none transition-colors duration-150"
-            :class="page.props.locale === 'sk' ? 'bg-emerald-50 ring-1 ring-emerald-200' : 'opacity-50 hover:opacity-100'"
-            aria-label="Slovenčina"
-            title="Slovenčina"
-            @click="setLocale('sk')"
-        >
-            🇸🇰
-        </button>
-        <span class="text-gray-300">/</span>
-        <button
-            type="button"
-            class="rounded px-1.5 py-1 text-base leading-none transition-colors duration-150"
-            :class="page.props.locale === 'en' ? 'bg-emerald-50 ring-1 ring-emerald-200' : 'opacity-50 hover:opacity-100'"
-            aria-label="English"
-            title="English"
-            @click="setLocale('en')"
-        >
-            🇬🇧
-        </button>
-    </div>
 </template>
 
 <style scoped>
@@ -82,15 +53,15 @@ function setLocale(lang: AppLocale) {
     display: inline-flex;
     padding: 3px;
     border-radius: 999px;
-    background: var(--g-tray, #e7ebe9);
+    background: var(--g-tray, var(--color-gray-100));
 }
 .lang-seg button {
     border: 0;
     background: transparent;
     color: var(--g-muted, #4b5563);
     cursor: pointer;
-    font: 500 12px/1 var(--g-font-data, var(--font-mono));
-    padding: 7px 10px;
+    font: var(--lang-font, 500 12px/1 var(--font-sans));
+    padding: var(--lang-padding, 7px 10px);
     border-radius: 999px;
     transition: background-color 0.15s ease, color 0.15s ease;
 }

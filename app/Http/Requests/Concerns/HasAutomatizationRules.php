@@ -48,7 +48,7 @@ trait HasAutomatizationRules
     }
 
     /**
-     * The overdue reminder is a single on/off switch, so a user can have only one.
+     * The report and the overdue reminder cover all invoices, so a second one would only send the same e-mail twice.
      *
      * @return list<mixed>
      */
@@ -56,7 +56,7 @@ trait HasAutomatizationRules
     {
         $rules = [Rule::enum(AutomatizationType::class)];
 
-        if ($this->automatizationType() === AutomatizationType::InvoiceDueReminder) {
+        if (in_array($this->automatizationType(), [AutomatizationType::InvoiceDueReminder, AutomatizationType::InvoiceReport], true)) {
             $unique = Rule::unique('automatizations', 'type')
                 ->where('user_id', $this->user()?->id)
                 ->withoutTrashed();
@@ -75,7 +75,9 @@ trait HasAutomatizationRules
     public function messages(): array
     {
         return [
-            'type.unique' => __('messages.automatization_reminder_exists'),
+            'type.unique' => $this->automatizationType() === AutomatizationType::InvoiceReport
+                ? __('messages.automatization_report_exists')
+                : __('messages.automatization_reminder_exists'),
         ];
     }
 

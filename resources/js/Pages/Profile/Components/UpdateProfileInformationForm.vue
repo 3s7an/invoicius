@@ -1,42 +1,13 @@
 <template>
-    <section>
-        <header>
-            <h2 class="text-lg font-medium text-gray-900">{{ t('profile.info.title') }}</h2>
-            <p class="mt-1 text-sm text-gray-600">{{ t('profile.info.description') }}</p>
-        </header>
-
-        <form @submit.prevent="form.patch(route('profile.update'))" class="mt-6 space-y-6">
-            <div>
-                <InputLabel for="name" :value="t('common.name')" />
-                <div class="relative mt-1">
-                    <i class="pi pi-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true" />
-                    <TextInput
-                        id="name"
-                        type="text"
-                        class="block w-full pl-9"
-                        v-model="form.name"
-                        required
-                        autofocus
-                        autocomplete="name"
-                    />
-                </div>
-                <InputError class="mt-2" :message="form.errors.name" />
-            </div>
-
-            <div>
-                <InputLabel for="email" :value="t('common.email')" />
-                <div class="relative mt-1">
-                    <i class="pi pi-envelope absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true" />
-                    <TextInput
-                        id="email"
-                        type="email"
-                        class="block w-full pl-9"
-                        v-model="form.email"
-                        required
-                        autocomplete="username"
-                    />
-                </div>
-                <InputError class="mt-2" :message="form.errors.email" />
+    <ProfileSection :title="t('profile.info.title')" :description="t('profile.info.description')">
+        <form class="space-y-6" @submit.prevent="form.patch(route('profile.update'))">
+            <div class="grid gap-x-3 gap-y-4 sm:grid-cols-2">
+                <FormField id="name" :label="t('common.name')" :error="form.errors.name">
+                    <TextInput id="name" v-model="form.name" type="text" autocomplete="name" required />
+                </FormField>
+                <FormField id="email" :label="t('common.email')" :error="form.errors.email">
+                    <TextInput id="email" v-model="form.email" type="email" autocomplete="username" required />
+                </FormField>
             </div>
 
             <div v-if="mustVerifyEmail && user.email_verified_at === null">
@@ -46,13 +17,13 @@
                         :href="route('verification.send')"
                         method="post"
                         as="button"
-                        class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                        class="rounded-small text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     >
                         {{ t('profile.info.resendVerification') }}
                     </Link>
                 </p>
 
-                <div v-show="status === 'verification-link-sent'" class="mt-2 text-sm font-medium text-green-600">
+                <div v-show="status === 'verification-link-sent'" class="mt-2 text-sm font-medium text-primary">
                     {{ t('profile.info.verificationSent') }}
                 </div>
             </div>
@@ -69,14 +40,14 @@
                 </Transition>
             </div>
         </form>
-    </section>
+    </ProfileSection>
 </template>
 
 
 
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
+import ProfileSection from './ProfileSection.vue';
+import FormField from '@/Components/FormField.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
@@ -97,4 +68,3 @@ const form = useForm<{ name: string; email: string }>({
     email: user.email,
 });
 </script>
-

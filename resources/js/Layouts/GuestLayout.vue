@@ -3,14 +3,19 @@ import '../../css/guest.css';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGuestMotion } from '@/composables/useGuestMotion';
-import GuestNav from '@/Components/Guest/GuestNav.vue';
+import BrandMark from '@/Components/BrandMark.vue';
+import GuestBrand from '@/Components/Guest/GuestBrand.vue';
+import PaperSlip from '@/Components/Guest/PaperSlip.vue';
+import LanguageSwitcher from '@/Components/LanguageSwitcher.vue';
 
-const { t } = useI18n();
+const { locale } = useI18n();
 
 defineProps<{
-    eyebrow: string
     title: string
+    cardTitle: string
     lead?: string
+    /** On wide screens a two-word title stands on both sides of the card. */
+    splitTitle?: boolean
 }>();
 
 const root = ref<HTMLElement | null>(null);
@@ -19,17 +24,25 @@ useGuestMotion(root);
 </script>
 
 <template>
-    <div ref="root" class="guest">
-        <GuestNav />
+    <!-- Keyed by language, so the entrance motion starts on fresh elements. -->
+    <div :key="locale" ref="root" class="guest auth" :class="{ 'auth--split': splitTitle }">
+        <header class="guest-wrap top">
+            <GuestBrand />
+            <LanguageSwitcher />
+        </header>
 
-        <main class="auth guest-wrap">
-            <div class="g-tray auth-grid">
-                <section class="g-card auth-form" data-aos="fade-up">
-                    <header>
-                        <span class="g-eyebrow" data-intro><span class="g-dot" />{{ eyebrow }}</span>
-                        <h1 data-reveal="lines" data-reveal-instant>{{ title }}</h1>
-                        <p v-if="lead" class="lead" data-intro>{{ lead }}</p>
-                    </header>
+        <main class="guest-wrap">
+            <div class="intro" data-intro>
+                <h1><span v-for="word in title.split(' ')" :key="word">{{ word }}{{ ' ' }}</span></h1>
+                <p v-if="lead">{{ lead }}</p>
+            </div>
+
+            <PaperSlip class="auth-card" data-aos="fade-up">
+                <section :aria-label="cardTitle">
+                    <div class="card-head">
+                        <h2>{{ cardTitle }}</h2>
+                        <BrandMark class="card-mark" />
+                    </div>
 
                     <slot />
 
@@ -37,113 +50,133 @@ useGuestMotion(root);
                         <slot name="footer" />
                     </p>
                 </section>
-
-                <aside class="auth-side" data-aos="fade-left" data-aos-delay="150">
-                    <span class="g-eyebrow side-eyebrow"><span class="g-dot" />invoicius.online</span>
-                    <blockquote>{{ t('auth.side.quote') }}</blockquote>
-                    <div class="side-stats">
-                        <div>
-                            <b>{{ t('auth.side.invoiceValue') }}</b>
-                            <span>{{ t('auth.side.invoiceLabel') }}</span>
-                        </div>
-                        <div>
-                            <b>{{ t('auth.side.automationValue') }}</b>
-                            <span>{{ t('auth.side.automationLabel') }}</span>
-                        </div>
-                    </div>
-                </aside>
-            </div>
+            </PaperSlip>
         </main>
     </div>
 </template>
 
 <style scoped>
 .auth {
-    padding-block: 24px 64px;
+    --lang-font: 600 14px/1 var(--font-sans);
+    --lang-padding: 12px 11px;
+    background: var(--g-green);
+    color: var(--g-dark);
 }
-.auth-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 12px;
-    min-height: 640px;
-}
-.auth-form {
-    padding: clamp(28px, 5vw, 56px);
+.top {
+    --g-tray: var(--g-green-soft);
+    --g-muted: var(--g-dark);
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 28px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 20px;
 }
-.auth-form h1 {
-    margin-top: 14px;
-    font-size: clamp(2rem, 4vw, 2.9rem);
-    font-weight: 600;
+.auth main {
+    position: relative;
+    padding-bottom: 48px;
+}
+.intro {
+    max-width: 720px;
+    margin: 28px auto 0;
+    text-align: center;
+}
+.intro h1 {
+    font-size: 72px;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
 }
-.lead {
-    margin-top: 12px;
-    color: var(--g-muted);
-    max-width: 44ch;
+.intro p {
+    max-width: 520px;
+    margin: 12px auto 0;
+    font-size: 19px;
+    line-height: 1.45;
+    text-wrap: balance;
+}
+.auth-card {
+    --slip-over: 48px;
+    --slip-padding: 52px 48px 20px;
+    max-width: 600px;
+    margin: 28px auto 0;
+}
+.card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 2px dashed var(--g-dash);
+}
+.card-head h2 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}
+.card-mark {
+    width: 40px;
+    height: 40px;
 }
 .switch {
-    font-size: 14.5px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 6px;
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 2px dashed var(--g-dash);
     color: var(--g-muted);
 }
 .switch :deep(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--g-ink);
-    font-weight: 500;
+    font-weight: 600;
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
-.auth-side {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 28px;
-    padding: clamp(24px, 4vw, 44px);
-    border-radius: var(--g-r-card);
-    background: var(--g-accent-soft);
-    border: 1px solid var(--g-accent-line);
-    overflow: hidden;
-}
-.side-eyebrow {
-    color: var(--g-muted);
-}
-.auth-side blockquote {
-    margin: 0;
-    font: 500 clamp(1.4rem, 2.6vw, 2rem)/1.15 var(--g-font);
-    letter-spacing: -0.035em;
-    color: var(--g-ink);
-    max-width: 20ch;
-}
-.side-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-.side-stats div {
-    display: grid;
-    gap: 4px;
-    padding: 16px;
-    border-radius: 14px;
-    border: 1px solid var(--g-accent-line);
-    background: var(--g-surface);
-}
-.side-stats b {
-    font: 600 1.6rem/1 var(--g-font);
-    letter-spacing: -0.04em;
-}
-.side-stats span {
-    color: var(--g-muted);
-    font-size: 13px;
-}
-@media (max-width: 860px) {
-    .auth-grid {
-        grid-template-columns: 1fr;
-        min-height: 0;
+
+@media (min-width: 1420px) {
+    .auth--split .intro {
+        position: absolute;
+        inset: 260px var(--g-pad) auto;
+        max-width: none;
+        margin: 0;
+        text-align: left;
     }
-    .auth-side {
-        display: none;
+    .auth--split .intro h1 {
+        display: flex;
+        justify-content: space-between;
+        margin-inline: -0.03em;
+        font-size: 120px;
     }
+    /* “Welcome” is a third wider than “Vitajte” and would run under the card. */
+    :global(html[lang='en'] .auth--split .intro h1) { font-size: 82px; }
+    .auth--split .intro p {
+        max-width: 300px;
+        margin: 26px 0 0;
+    }
+    .auth--split .auth-card { margin-top: 84px; }
+}
+@media (max-width: 640px) {
+    .top { padding-top: 12px; }
+    .intro {
+        margin-top: 32px;
+        text-align: left;
+    }
+    .intro h1 { font-size: clamp(40px, 13vw, 56px); }
+    .intro p {
+        margin-inline: 0;
+        font-size: 16px;
+    }
+    .auth main { padding-inline: 12px; }
+    .intro { padding-inline: 8px; }
+    .auth-card {
+        --slip-over: 16px;
+        --slip-padding: 44px min(22px, 5.6vw) 10px;
+    }
+    .card-head { display: none; }
 }
 </style>

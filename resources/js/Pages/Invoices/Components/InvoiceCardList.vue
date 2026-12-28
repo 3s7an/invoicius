@@ -1,105 +1,41 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import AppSelect from '@/Components/AppSelect.vue';
-import Button from 'primevue/button';
+import ClientAvatar from '@/Components/ClientAvatar.vue';
 import { formatAmount, formatDate } from '@/utils/formatters';
-import { invoiceStatusLabel } from '@/Pages/Invoices/Utils/helpers';
+import InvoiceRowActions from './InvoiceRowActions.vue';
+import InvoiceStatusSelect from './InvoiceStatusSelect.vue';
+import { daysLate } from '../Utils/invoiceFilters';
 import type { InvoiceResource, InvoiceStatusResource } from '@/types';
 
 const { t } = useI18n();
 
-const props = defineProps<{
+defineProps<{
     invoices: InvoiceResource[]
     invoice_statuses: InvoiceStatusResource[]
 }>();
 
 const emit = defineEmits<{ edit: [InvoiceResource] }>();
-
-const statusOptions = computed(() =>
-    (props.invoice_statuses ?? []).map((s) => ({
-        value: s.id,
-        label: invoiceStatusLabel(s.code, s.name),
-    })),
-);
-
-function updateStatus(invoice: InvoiceResource, newStatusId: unknown): void {
-    const id = newStatusId != null ? Number(newStatusId) : null;
-    if (id === invoice.invoice_status_id) return;
-    router.patch(route('invoices.update-status', invoice.id), { invoice_status_id: id });
-}
-
-function confirmDeleteInvoice(invoice: InvoiceResource): void {
-    if (!confirm(t('invoices.table.deleteConfirm', { number: invoice.number }))) return;
-    router.delete(route('invoices.destroy', invoice.id));
-}
 </script>
 
 <template>
-    <div v-if="invoices.length === 0" class="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600 shadow-sm">
-        {{ t('invoices.table.empty') }}
-    </div>
-
-    <div v-else class="space-y-3">
-        <article
-            v-for="invoice in invoices"
-            :key="invoice.id"
-            class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
-        >
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="truncate text-base font-semibold text-gray-900">{{ invoice.number }}</p>
-                    <p class="mt-0.5 truncate text-sm text-gray-600">{{ invoice.recipient_name || '—' }}</p>
-                </div>
-                <p class="shrink-0 text-base font-semibold text-gray-900">
-                    {{ formatAmount(invoice.total_price) }} €
-                </p>
+    <ul class="divide-y divide-gray-200">
+        <li v-for="invoice in invoices" :key="invoice.id" class="px-4 pb-2.5 pt-4">
+            <button type="button" class="flex w-full items-center gap-3 rounded-small text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" @click="emit('edit', invoice)">
+                <ClientAvatar :name="invoice.recipient_name" />
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-[15px] font-bold text-gray-900">{{ invoice.recipient_name || '—' }}</span>
+                    <span class="block truncate text-[13px] text-gray-600">{{ invoice.number }}</span>
+                </span>
+                <span class="shrink-0 text-right">
+                    <span class="block text-[15px] font-bold text-gray-900">{{ formatAmount(invoice.total_price) }} {{ invoice.currency_symbol }}</span>
+                    <span v-if="daysLate(invoice)" class="block text-[13px] text-danger">{{ t('invoices.table.late', daysLate(invoice)) }}</span>
+                    <span v-else-if="invoice.due_date" class="block text-[13px] text-gray-600">{{ formatDate(invoice.due_date) }}</span>
+                </span>
+            </button>
+            <div class="mt-1.5 flex items-center justify-between gap-2">
+                <InvoiceStatusSelect :invoice="invoice" :statuses="invoice_statuses" />
+                <InvoiceRowActions :invoice="invoice" @edit="emit('edit', invoice)" />
             </div>
-
-            <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                <div>
-                    <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ t('invoices.table.created') }}</dt>
-                    <dd class="mt-0.5 text-gray-900">
-                        {{ invoice.created_at ? formatDate(invoice.created_at) : '—' }}
-                    </dd>
-                </div>
-                <div>
-                    <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ t('invoices.table.status') }}</dt>
-                    <dd class="mt-0.5">
-                        <AppSelect
-                            :model-value="invoice.invoice_status_id"
-                            :options="statusOptions"
-                            size="small"
-                            @update:model-value="(value: unknown) => updateStatus(invoice, value)"
-                        />
-                    </dd>
-                </div>
-            </dl>
-
-            <div class="mt-4 flex items-center justify-end gap-1 border-t border-gray-100 pt-3">
-                <a
-                    :href="route('invoices.pdf', invoice.id)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex"
-                    :title="t('invoices.table.downloadPdf')"
-                >
-                    <Button icon="pi pi-file-pdf" class="p-button-text p-button-sm" />
-                </a>
-                <Button
-                    icon="pi pi-pencil"
-                    class="p-button-text p-button-sm"
-                    :title="t('common.edit')"
-                    @click="emit('edit', invoice)"
-                />
-                <Button
-                    icon="pi pi-trash"
-                    class="p-button-text p-button-sm p-button-danger"
-                    :title="t('common.delete')"
-                    @click="confirmDeleteInvoice(invoice)"
-                />
-            </div>
-        </article>
-    </div>
+        </li>
+    </ul>
 </template>

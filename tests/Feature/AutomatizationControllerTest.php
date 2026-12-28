@@ -119,6 +119,15 @@ class AutomatizationControllerTest extends TestCase
         $this->actingAs($this->user)->post(route('automatizations.store'), $payload)->assertSessionHasNoErrors();
     }
 
+    public function test_user_can_have_only_one_report(): void
+    {
+        $payload = ['type' => AutomatizationType::InvoiceReport->value, 'date_trigger' => now()->addDay()->toDateString(), 'is_active' => true];
+
+        $this->actingAs($this->user)->post(route('automatizations.store'), $payload)->assertSessionHasNoErrors();
+        $this->actingAs($this->user)->post(route('automatizations.store'), $payload)
+            ->assertSessionHasErrors(['type' => __('messages.automatization_report_exists')]);
+    }
+
     public function test_store_rejects_other_users_recipient_id(): void
     {
         $otherUser = User::factory()->create();
@@ -210,5 +219,10 @@ class AutomatizationControllerTest extends TestCase
         $response = $this->actingAs($this->user)->delete(route('automatizations.destroy', $automatization));
 
         $response->assertForbidden();
+    }
+
+    public function test_old_automatizations_address_redirects_to_helpers(): void
+    {
+        $this->actingAs($this->user)->get('/automatizations')->assertStatus(301)->assertRedirect('/helpers');
     }
 }

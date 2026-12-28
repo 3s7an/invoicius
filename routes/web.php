@@ -41,8 +41,13 @@ Route::middleware(['auth', /*'verified'*/])->group(function (): void {
 });
 
 Route::middleware(['auth', /*'verified'*/])->group(function (): void {
-    Route::resource('automatizations', AutomatizationController::class)
+    // Users know automatizations as "helpers"; the code keeps the original name.
+    Route::resource('helpers', AutomatizationController::class)
+        ->names('automatizations')
+        ->parameters(['helpers' => 'automatization'])
         ->except(['show']);
+    // Already sent e-mails link to the old address.
+    Route::permanentRedirect('/automatizations', '/helpers');
 });
 
 Route::middleware('auth')->group(function (): void {

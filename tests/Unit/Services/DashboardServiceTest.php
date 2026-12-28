@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Enums\AutomatizationType;
 use App\Models\Automatization;
+use App\Models\Currency;
 use App\Models\Invoice;
-use App\Models\Recipient;
+use App\Models\InvoiceStatus;
 use App\Models\User;
 use App\Services\DashboardService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,52 +33,42 @@ class DashboardServiceTest extends TestCase
         $this->service = $this->app->make(DashboardService::class);
     }
 
-    public function test_get_counts_returns_zero_for_new_user(): void
+    public function test_get_todo_is_empty_for_new_user(): void
     {
-        $counts = $this->service->getCounts($this->user->id);
+        $empty = ['count' => 0, 'amounts' => []];
 
+        $this->assertSame(
+            ['overdue' => $empty, 'due_soon' => $empty, 'drafts' => $empty],
+            $this->service->getTodo($this->user->id),
+        );
+    }
+
+    public function test_get_todo_sorts_invoices_by_status_and_due_date(): void
+    {
+        $make = fn (string $status, int $dueInDays, ?User $user = null): Invoice => Invoice::factory()->create([
+            'user_id' => ($user ?? $this->user)->id,
+            'currency_id' => Currency::first()->id,
+            'invoice_status_id' => InvoiceStatus::where('code', $status)->firstOrFail()->id,
+            'due_date' => today()->addDays($dueInDays),
+            'total_price' => 100,
+        ]);
+
+        $make('sent', -1);
+        $make('overdue', -10);
+        $make('sent', 0);
+        $make('sent', 7);
+        $make('sent', 8);
+        $make('paid', -10);
+        $make('paid', 2);
+        $make('draft', -10);
+        $make('sent', -1, User::factory()->create());
+
+        $symbol = Currency::first()->symbol;
         $this->assertSame([
-            'invoices' => 0,
-            'clients' => 0,
-            'automatizations_active' => 0,
-        ], $counts);
-    }
-
-    public function test_get_count_only_includes_current_users_data(): void
-    {
-        $otherUser = User::factory()->create();
-        $currency = \App\Models\Currency::first();
-        $status = \App\Models\InvoiceStatus::first();
-
-        Invoice::factory()->create([
-            'user_id' => $otherUser->id,
-            'currency_id' => $currency->id,
-            'invoice_status_id' => $status->id,
-        ]);
-
-        Recipient::factory()->create([
-            'user_id' => $this->user->id,
-        ]);
-
-        $counts = $this->service->getCounts($this->user->id);
-
-        $this->assertSame(0, $counts['invoices']);
-        $this->assertSame(1, $counts['clients']);
-    }
-
-    public function test_get_counts_includes_active_automatizations(): void
-    {
-        Automatization::factory()->create([
-            'user_id' => $this->user->id,
-            'is_active' => true,
-        ]);
-        Automatization::factory()->inactive()->create([
-            'user_id' => $this->user->id,
-        ]);
-
-        $counts = $this->service->getCounts($this->user->id);
-
-        $this->assertSame(1, $counts['automatizations_active']);
+            'overdue' => ['count' => 2, 'amounts' => [['amount' => 200.0, 'symbol' => $symbol]]],
+            'due_soon' => ['count' => 2, 'amounts' => [['amount' => 200.0, 'symbol' => $symbol]]],
+            'drafts' => ['count' => 1, 'amounts' => [['amount' => 100.0, 'symbol' => $symbol]]],
+        ], $this->service->getTodo($this->user->id));
     }
 
     public function test_get_recent_invoices_returns_max_six_ordered_by_created_at(): void
@@ -100,60 +92,34 @@ class DashboardServiceTest extends TestCase
         $this->assertSame('INV-8', $recent[0]['number']);
     }
 
-    public function test_get_active_automatizations_returns_only_active_for_user(): void
+    public function test_get_automatization_overview_lists_every_type_even_when_turned_off(): void
     {
-        Automatization::factory()->create([
-            'user_id' => $this->user->id,
-            'is_active' => true,
-        ]);
-        Automatization::factory()->inactive()->create([
-            'user_id' => $this->user->id,
-        ]);
+        $overview = $this->service->getAutomatizationOverview($this->user->id);
+
+        $this->assertSame(
+            array_column(AutomatizationType::cases(), 'value'),
+            array_column($overview, 'type'),
+        );
+        $this->assertSame([0, 0, 0], array_column($overview, 'active_count'));
+    }
+
+    public function test_get_automatization_overview_counts_active_ones_of_the_user_and_finds_the_next_run(): void
+    {
+        $attributes = ['user_id' => $this->user->id, 'type' => AutomatizationType::InvoiceAutoGen];
+
+        Automatization::factory()->create([...$attributes, 'date_trigger' => today()->addDays(9)]);
+        Automatization::factory()->create([...$attributes, 'date_trigger' => today()->addDays(4)]);
+        Automatization::factory()->inactive()->create([...$attributes, 'date_trigger' => today()->addDay()]);
         Automatization::factory()->create([
             'user_id' => User::factory()->create()->id,
-            'is_active' => true,
+            'type' => AutomatizationType::InvoiceAutoGen,
+            'date_trigger' => today()->addDay(),
         ]);
 
-        $active = $this->service->getActiveAutomatizations($this->user->id, 6);
+        $overview = array_column($this->service->getAutomatizationOverview($this->user->id), null, 'type');
 
-        $this->assertCount(1, $active);
-        $this->assertSame(
-            \App\Enums\AutomatizationType::InvoiceReport->label(),
-            $active[0]['type_label'],
-        );
-    }
-
-    public function test_get_active_automatizations_limits_to_six(): void
-    {
-        for ($i = 1; $i <= 8; $i++) {
-            Automatization::factory()->create([
-                'user_id' => $this->user->id,
-                'is_active' => true,
-                'updated_at' => now()->subDays(8 - $i),
-            ]);
-        }
-
-        $active = $this->service->getActiveAutomatizations($this->user->id, 6);
-
-        $this->assertCount(6, $active);
-    }
-
-    public function test_get_active_automatizations_includes_recipient_label(): void
-    {
-        $recipient = Recipient::factory()->create([
-            'user_id' => $this->user->id,
-            'company_name' => 'ACME s.r.o.',
-            'name' => 'John',
-        ]);
-
-        Automatization::factory()->create([
-            'user_id' => $this->user->id,
-            'recipient_id' => $recipient->id,
-            'is_active' => true,
-        ]);
-
-        $active = $this->service->getActiveAutomatizations($this->user->id, 6);
-
-        $this->assertSame('ACME s.r.o.', $active[0]['recipient_label']);
+        $this->assertSame(2, $overview['invoice_auto_gen']['active_count']);
+        $this->assertSame(today()->addDays(4)->toDateString(), $overview['invoice_auto_gen']['next_run']);
+        $this->assertSame(0, $overview['invoice_report']['active_count']);
     }
 }

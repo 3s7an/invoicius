@@ -15,15 +15,6 @@ enum AutomatizationType: string
         return __("automatization.types.{$this->value}.label");
     }
 
-    public function icon(): string
-    {
-        return match ($this) {
-            self::InvoiceAutoGen => 'pi-file',
-            self::InvoiceReport => 'pi-chart-bar',
-            self::InvoiceDueReminder => 'pi-bell',
-        };
-    }
-
     public function description(): string
     {
         return __("automatization.types.{$this->value}.description");
@@ -56,7 +47,6 @@ enum AutomatizationType: string
      * @return list<array{
      *   value: string,
      *   label: string,
-     *   icon: string,
      *   description: string,
      *   requires_recipient: bool,
      *   requires_items: bool,
@@ -69,7 +59,6 @@ enum AutomatizationType: string
             fn (self $type): array => [
                 'value' => $type->value,
                 'label' => $type->label(),
-                'icon' => $type->icon(),
                 'description' => $type->description(),
                 'requires_recipient' => $type->requiresRecipient(),
                 'requires_items' => $type->requiresItems(),

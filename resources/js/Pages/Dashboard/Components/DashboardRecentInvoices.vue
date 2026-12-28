@@ -1,76 +1,52 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import EmptyState from '@/Components/EmptyState.vue';
+import ClientAvatar from '@/Components/ClientAvatar.vue';
+import InvoiceStatusBadge from '@/Components/InvoiceStatusBadge.vue';
 import DashboardPanel from '@/Pages/Dashboard/Components/DashboardPanel.vue';
+import { invoiceGroup } from '@/Pages/Invoices/Utils/invoiceFilters';
 import { formatAmount, formatDate } from '@/utils/formatters';
-import { invoiceStatusLabel } from '@/Pages/Invoices/Utils/helpers';
 import type { DashboardRecentInvoice } from '@/Pages/Dashboard/Utils/types';
 
 const { t } = useI18n();
 
 defineProps<{
     recent_invoices: DashboardRecentInvoice[]
-    currency_symbol: string
 }>();
-
-function statusBadge(code: string): { bg: string; text: string } {
-    if (code === 'paid') return { bg: 'var(--status-paid-soft)', text: 'var(--status-paid-text)' };
-    if (code === 'overdue') return { bg: 'var(--status-overdue-soft)', text: 'var(--status-overdue-text)' };
-    if (code === 'draft') return { bg: 'var(--status-draft-soft)', text: 'var(--status-draft-text)' };
-    if (code === 'sent') return { bg: 'var(--status-sent-soft)', text: 'var(--status-sent-text)' };
-    return { bg: 'var(--status-awaiting-soft)', text: 'var(--status-awaiting-text)' };
-}
 </script>
 
 <template>
     <DashboardPanel :title="t('dashboard.recentInvoices.title')">
         <template #actions>
-            <Link
-                :href="route('invoices')"
-                class="flex items-center gap-1 text-sm font-medium text-gray-500 hover:text-gray-700"
-            >
+            <Link :href="route('invoices')" class="btn-text text-sm">
                 {{ t('dashboard.recentInvoices.viewAll') }}
-                <i class="pi pi-arrow-right text-xs" aria-hidden="true" />
             </Link>
         </template>
 
-        <div
-            v-if="recent_invoices.length === 0"
-            class="flex flex-col items-center justify-center px-5 py-10 text-center"
-        >
-            <i class="pi pi-inbox mb-3 text-3xl text-gray-300" aria-hidden="true" />
-            <p class="text-sm text-gray-500">{{ t('dashboard.recentInvoices.empty') }}</p>
-        </div>
+        <EmptyState v-if="recent_invoices.length === 0" helper="invoice_auto_gen" :title="t('invoices.empty.title')" :text="t('invoices.empty.text')">
+            <Link :href="route('invoices', { new: 1 })" class="btn btn-primary">{{ t('invoices.empty.button') }}</Link>
+        </EmptyState>
 
-        <table v-else style="width:100%; border-collapse:collapse; font-size:14px;">
-            <tbody>
-                <tr
-                    v-for="invoice in recent_invoices"
-                    :key="invoice.id"
-                    style="border-bottom:1px solid var(--border-subtle);"
+        <ul v-else>
+            <li v-for="invoice in recent_invoices" :key="invoice.id">
+                <Link
+                    :href="route('invoices.edit', invoice.id)"
+                    class="flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:bg-gray-100"
                 >
-                    <td style="padding:12px 20px;">
-                        <div style="font-weight:600; color:var(--text-strong);">{{ invoice.number || '—' }}</div>
-                        <div style="font-size:12px; color:var(--text-muted);">
-                            {{ invoice.created_at ? formatDate(invoice.created_at) : '—' }}
-                        </div>
-                    </td>
-                    <td style="padding:12px 8px; color:var(--text-body);">{{ invoice.recipient_name || '—' }}</td>
-                    <td style="padding:12px 8px;">
-                        <span
-                            v-if="invoice.invoice_status"
-                            style="display:inline-flex; align-items:center; border-radius:9999px; padding:2px 8px; font-size:12px; font-weight:500; white-space:nowrap;"
-                            :style="{ background: statusBadge(invoice.invoice_status.code).bg, color: statusBadge(invoice.invoice_status.code).text }"
-                        >
-                            {{ invoiceStatusLabel(invoice.invoice_status.code, invoice.invoice_status.name) }}
+                    <ClientAvatar :name="invoice.recipient_name" />
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-[15px] font-semibold text-gray-900">{{ invoice.recipient_name || '—' }}</span>
+                        <span class="block truncate text-[13px] text-gray-600">
+                            {{ invoice.number || '—' }}<span v-if="invoice.created_at" class="hidden sm:inline"> · {{ formatDate(invoice.created_at) }}</span>
                         </span>
-                        <span v-else style="color:var(--text-muted);">—</span>
-                    </td>
-                    <td style="padding:12px 20px; text-align:right; font-weight:600; color:var(--text-strong); font-variant-numeric:tabular-nums; white-space:nowrap;">
-                        {{ formatAmount(invoice.total_price) }} {{ currency_symbol }}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+                    </span>
+                    <span class="flex shrink-0 flex-col items-end gap-1 sm:flex-row-reverse sm:items-center">
+                        <span class="text-right text-[15px] font-bold sm:tabular-nums text-gray-900 sm:w-36">{{ formatAmount(invoice.total_price) }} {{ invoice.currency_symbol }}</span>
+                        <span class="sm:w-32"><InvoiceStatusBadge :code="invoiceGroup(invoice)" /></span>
+                    </span>
+                </Link>
+            </li>
+        </ul>
     </DashboardPanel>
 </template>

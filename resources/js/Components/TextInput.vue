@@ -1,11 +1,20 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
+import { FORM_FIELD } from '@/utils/formField';
 
 const model = defineModel({
-    type: String,
+    type: [String, Number, null],
     required: true,
 });
 
+const props = defineProps({
+    invalid: {
+        type: Boolean,
+        default: false,
+    },
+});
+
+const field = inject(FORM_FIELD, null);
 const input = ref(null);
 
 onMounted(() => {
@@ -19,8 +28,10 @@ defineExpose({ focus: () => input.value.focus() });
 
 <template>
     <input
-        class="rounded-md border-gray-300 py-2 px-3 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
         v-model="model"
         ref="input"
+        class="form-control"
+        :aria-invalid="props.invalid || field?.invalid || undefined"
+        :aria-describedby="field?.invalid ? field.errorId : undefined"
     >
 </template>

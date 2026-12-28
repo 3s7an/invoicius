@@ -1,6 +1,6 @@
 <template>
     <form @submit.prevent="onSubmit">
-        <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8">
+        <div class="bg-white p-4 shadow sm:rounded-small sm:p-8">
             <h2 class="text-lg font-medium text-gray-900">{{ t('profile.invoiceSettings.title') }}</h2>
             <p class="mt-1 text-sm text-gray-600">{{ t('profile.invoiceSettings.description') }}</p>
 

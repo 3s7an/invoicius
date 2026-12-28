@@ -1,4 +1,4 @@
-import { FALLBACK_COUNTRY_LIST } from '@/utils/countries';
+import { COUNTRY_LIST } from '@/utils/countries';
 import { toDateString } from '@/utils/formatters';
 import { i18n } from '@/i18n';
 
@@ -26,20 +26,13 @@ export function nullIfBlank(value: string | number | null | undefined): string |
     return value === '' || value == null ? null : value;
 }
 
+/** Countries named in the language of the app. */
 export function getCountries(locale: string = 'sk'): { code: string; name: string }[] {
-    try {
-        if (typeof Intl.supportedValuesOf !== 'function') return FALLBACK_COUNTRY_LIST;
-        // 'region' is a valid non-standard key supported by modern engines but absent from TS typings
-        const codes = (Intl.supportedValuesOf as (key: string) => string[])('region').filter(
-            (c) => c.length === 2 && c !== 'FX'
-        );
-        const displayNames = new Intl.DisplayNames([locale], { type: 'region' });
-        return codes
-            .map((code) => ({ code, name: displayNames.of(code) ?? code }))
-            .sort((a, b) => a.name.localeCompare(b.name));
-    } catch {
-        return FALLBACK_COUNTRY_LIST;
-    }
+    const names = new Intl.DisplayNames([locale], { type: 'region' });
+
+    return COUNTRY_LIST
+        .map(({ code, name }) => ({ code, name: names.of(code) ?? name }))
+        .sort((a, b) => a.name.localeCompare(b.name, locale));
 }
 
 export function invoiceStatusLabel(code: string | null | undefined, fallback?: string | null): string {

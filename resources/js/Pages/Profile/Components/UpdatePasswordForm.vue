@@ -1,56 +1,18 @@
 <template>
-    <section>
-        <header>
-            <h2 class="text-lg font-medium text-gray-900">{{ t('profile.password.title') }}</h2>
-            <p class="mt-1 text-sm text-gray-600">{{ t('profile.password.description') }}</p>
-        </header>
+    <ProfileSection :title="t('profile.password.title')" :description="t('profile.password.description')">
+        <SecondaryButton v-if="!editing" @click="startEditing">{{ t('profile.password.change') }}</SecondaryButton>
 
-        <form @submit.prevent="updatePassword" class="mt-6 space-y-6">
-            <div>
-                <InputLabel for="current_password" :value="t('profile.password.current')" />
-                <div class="relative mt-1">
-                    <i class="pi pi-lock absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true" />
-                    <TextInput
-                        id="current_password"
-                        ref="currentPasswordInput"
-                        v-model="form.current_password"
-                        type="password"
-                        class="block w-full pl-9"
-                        autocomplete="current-password"
-                    />
-                </div>
-                <InputError :message="form.errors.current_password" class="mt-2" />
-            </div>
-
-            <div>
-                <InputLabel for="password" :value="t('profile.password.new')" />
-                <div class="relative mt-1">
-                    <i class="pi pi-lock absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true" />
-                    <TextInput
-                        id="password"
-                        ref="passwordInput"
-                        v-model="form.password"
-                        type="password"
-                        class="block w-full pl-9"
-                        autocomplete="new-password"
-                    />
-                </div>
-                <InputError :message="form.errors.password" class="mt-2" />
-            </div>
-
-            <div>
-                <InputLabel for="password_confirmation" :value="t('common.passwordConfirmation')" />
-                <div class="relative mt-1">
-                    <i class="pi pi-lock absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true" />
-                    <TextInput
-                        id="password_confirmation"
-                        v-model="form.password_confirmation"
-                        type="password"
-                        class="block w-full pl-9"
-                        autocomplete="new-password"
-                    />
-                </div>
-                <InputError :message="form.errors.password_confirmation" class="mt-2" />
+        <form v-else class="space-y-6" @submit.prevent="updatePassword">
+            <div class="grid gap-x-3 gap-y-4 sm:grid-cols-3">
+                <FormField id="current_password" :label="t('profile.password.current')" :error="form.errors.current_password">
+                    <TextInput id="current_password" ref="currentPasswordInput" v-model="form.current_password" type="password" autocomplete="current-password" />
+                </FormField>
+                <FormField id="password" :label="t('profile.password.new')" :error="form.errors.password">
+                    <TextInput id="password" ref="passwordInput" v-model="form.password" type="password" autocomplete="new-password" />
+                </FormField>
+                <FormField id="password_confirmation" :label="t('common.passwordConfirmation')" :error="form.errors.password_confirmation">
+                    <TextInput id="password_confirmation" v-model="form.password_confirmation" type="password" autocomplete="new-password" />
+                </FormField>
             </div>
 
             <div class="flex items-center gap-4">
@@ -65,21 +27,29 @@
                 </Transition>
             </div>
         </form>
-    </section>
+    </ProfileSection>
 </template>
 
 
 
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
+import ProfileSection from './ProfileSection.vue';
+import FormField from '@/Components/FormField.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
+
+const editing = ref(false);
+
+function startEditing(): void {
+    editing.value = true;
+    nextTick(() => currentPasswordInput.value?.focus());
+}
 
 const passwordInput = ref<{ focus: () => void } | null>(null);
 const currentPasswordInput = ref<{ focus: () => void } | null>(null);

@@ -4,20 +4,39 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Invoice;
 use App\Models\Recipient;
-use Illuminate\Support\Collection;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Validation\ValidationException;
 
 class RecipientService
 {
-    public function listForUser(int $userId): Collection
+    public function __construct(
+        private readonly CurrencyTotals $currencyTotals,
+    ) {
+    }
+
+    /**
+     * Clients with their invoiced and overdue amounts.
+     *
+     * @return EloquentCollection<int, Recipient>
+     */
+    public function listForUser(int $userId): EloquentCollection
     {
+        $user = User::find($userId);
+        $invoiced = $this->currencyTotals->sumByRecipient(Invoice::forUser($userId), $user);
+        $overdue = $this->currencyTotals->sumByRecipient(Invoice::forUser($userId)->pastDue(), $user);
+
         return Recipient::forUser($userId)
             ->withCount('invoices')
-            ->withSum('invoices', 'total_price')
             ->orderBy('company_name')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->each(function (Recipient $recipient) use ($invoiced, $overdue): void {
+                $recipient->invoicedAmounts = $invoiced->get($recipient->id, []);
+                $recipient->overdueAmounts = $overdue->get($recipient->id, []);
+            });
     }
 
     public function createForUser(int $userId, array $validated): Recipient

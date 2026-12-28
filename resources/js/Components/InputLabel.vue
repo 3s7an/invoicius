@@ -8,8 +8,8 @@ defineProps({
 </script>
 
 <template>
-    <label class="block text-sm font-medium text-gray-700">
-        <span v-if="value">{{ value }}</span>
-        <span v-else><slot /></span>
+    <label class="block text-[13px] font-semibold text-gray-900">
+        <template v-if="value">{{ value }}</template>
+        <slot v-else />
     </label>
 </template>

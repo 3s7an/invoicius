@@ -9,7 +9,9 @@ use App\Enums\InvoiceStatusCode;
 use App\Exceptions\DuplicateInvoiceNumberException;
 use App\Models\Invoice;
 use App\Models\InvoiceStatus;
+use App\Models\User;
 use App\Models\VatType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -28,17 +30,21 @@ class InvoiceService
     public function getInvoices(int $userId): EloquentCollection
     {
         return Invoice::forUser($userId)
-            ->with('invoiceStatus')->latest()
+            ->with(['invoiceStatus', 'currency'])->latest()
             ->get();
     }
 
     /**
+     * Totals in the user's main currency.
+     *
      * @return array{total_invoiced: float, paid: float, awaiting: float, overdue: float, draft: float}
      */
     public function getInvoiceStats(int $userId): array
     {
+        $currencyId = User::find($userId)?->mainCurrency()?->id;
+
         return $this->invoiceStatsCalculator->calculateForCollection(
-            $this->getInvoices($userId),
+            Invoice::forUser($userId)->inCurrency($currencyId)->with('invoiceStatus')->get(),
             today(),
         );
     }
@@ -120,8 +126,8 @@ class InvoiceService
         $itemRows = [];
 
         foreach ($data->items as $position => $item) {
-            $lineWoVat = round($item->quantity * $item->unitPrice, 2);
-            $lineVat = round($this->calculateLineVat($lineWoVat, $item->vatTypeId), 2);
+            $lineWoVat = $this->toCents($item->quantity * $item->unitPrice);
+            $lineVat = $this->toCents($this->calculateLineVat($lineWoVat, $item->vatTypeId));
             $lineTotalWithVat = round($lineWoVat + $lineVat, 2);
 
             $woVatTotal += $lineWoVat;
@@ -154,6 +160,7 @@ class InvoiceService
                 'recipient_street' => $data->recipient->recipientStreet,
                 'recipient_street_num' => $data->recipient->recipientStreetNum,
                 'recipient_city' => $data->recipient->recipientCity,
+                'recipient_zip' => $data->recipient->recipientZip,
                 'recipient_state' => $data->recipient->recipientState,
                 'recipient_ico' => $data->recipient->recipientIco,
                 'recipient_dic' => $data->recipient->recipientDic,
@@ -200,18 +207,32 @@ class InvoiceService
         $this->recipientService->findForUserOrFail($data->userId, $data->recipientId);
     }
 
+    /** Banks accept only digits here, at most ten. */
+    public static function variableSymbolFrom(string $number): string
+    {
+        return substr((string) preg_replace('/\D/', '', $number), -10);
+    }
+
+    /** round() alone gives 57.47 for 2.5 × 22.99, because the product is stored as 57.47499…; same as toCents() in invoiceTotals.ts. */
+    private function toCents(float $value): float
+    {
+        return round(round($value * 100, 6)) / 100;
+    }
+
+    /**
+     * Today's date, with a suffix from the second invoice of the day. Deleted invoices keep their numbers.
+     */
     public function getSuggestedNumber(int $userId): string
     {
         $today = now()->format('Ymd');
-        $existingCount = Invoice::forUser($userId)
-            ->where(function (\Illuminate\Contracts\Database\Query\Builder $q) use ($today): void {
-                $q->where('number', $today)
-                    ->orWhere('number', 'like', $today . '-%');
-            })
-            ->count();
 
-        return ($existingCount === 0)
-            ? $today
-            : $today . '-' . ($existingCount + 1);
+        $lastOfDay = Invoice::withTrashed()
+            ->forUser($userId)
+            ->where(fn (Builder $query) => $query->where('number', $today)->orWhere('number', 'like', $today . '-%'))
+            ->pluck('number')
+            ->map(fn (string $number): int => $number === $today ? 1 : (int) substr($number, strlen($today) + 1))
+            ->max();
+
+        return $lastOfDay === null ? $today : $today . '-' . ($lastOfDay + 1);
     }
 }

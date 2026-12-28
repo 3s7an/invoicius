@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-
-const { t } = useI18n();
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import CloseButton from '@/Components/CloseButton.vue';
 
 const props = defineProps<{
     show: boolean
@@ -18,16 +16,35 @@ function close() {
 }
 
 function handleEscape(e: KeyboardEvent) {
-    if (e.key === 'Escape' && props.show) {
+    // A list, a calendar or a dialog opened over the drawer closes first.
+    if (e.key === 'Escape' && props.show && !e.defaultPrevented && !document.querySelector('dialog[open]')) {
         e.preventDefault();
+        e.stopImmediatePropagation();
         close();
     }
 }
 
+const panel = ref<HTMLElement | null>(null);
+let opener: HTMLElement | null = null;
+
+/** While the drawer is open, the page behind it cannot be scrolled, clicked or reached with the keyboard. */
+function lockPage(locked: boolean) {
+    document.body.style.overflow = locked ? 'hidden' : '';
+    document.getElementById('app')?.toggleAttribute('inert', locked);
+}
+
 watch(
     () => props.show,
-    (show) => {
-        document.body.style.overflow = show ? 'hidden' : '';
+    async (show, wasShown) => {
+        if (show) {
+            opener = document.activeElement as HTMLElement | null;
+            await nextTick();
+            lockPage(true);
+            panel.value?.focus({ preventScroll: true });
+        } else if (wasShown) {
+            lockPage(false);
+            opener?.focus({ preventScroll: true });
+        }
     },
     { immediate: true },
 );
@@ -35,7 +52,7 @@ watch(
 onMounted(() => document.addEventListener('keydown', handleEscape));
 onUnmounted(() => {
     document.removeEventListener('keydown', handleEscape);
-    document.body.style.overflow = '';
+    if (props.show) lockPage(false);
 });
 </script>
 
@@ -51,7 +68,7 @@ onUnmounted(() => {
         >
             <div
                 v-if="show"
-                class="fixed inset-0 z-40 bg-gray-900/45"
+                class="fixed inset-0 z-40 bg-gray-950/60"
                 @click="close"
             />
         </Transition>
@@ -66,29 +83,27 @@ onUnmounted(() => {
         >
             <div
                 v-if="show"
-                class="fixed bottom-0 right-0 top-0 z-50 flex w-full transform flex-col bg-white sm:max-w-[920px]"
+                ref="panel"
+                tabindex="-1"
+                role="dialog"
+                aria-modal="true"
+                :aria-label="title"
+                class="fixed bottom-0 right-0 top-0 z-50 flex w-full transform flex-col bg-white focus:outline-none sm:max-w-[860px] sm:rounded-l-block"
                 style="box-shadow: -4px 0 24px rgba(0,0,0,.12);"
             >
-                <div class="flex shrink-0 items-center gap-3 border-b border-gray-200 px-7 py-4">
+                <div class="flex shrink-0 items-center gap-3 border-b border-gray-200 px-4 py-4 sm:px-7">
                     <div class="flex min-w-0 flex-1 items-center gap-2.5">
-                        <h2 class="text-xl font-semibold text-gray-900">{{ title }}</h2>
-                        <span v-if="badge" class="tabular-nums text-sm text-gray-400">{{ badge }}</span>
+                        <h2 class="text-xl font-bold text-gray-900">{{ title }}</h2>
+                        <span v-if="badge" class="text-sm text-gray-500">{{ badge }}</span>
                     </div>
-                    <button
-                        type="button"
-                        class="shrink-0 rounded p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
-                        @click="close"
-                    >
-                        <i class="pi pi-times text-xl" aria-hidden="true" />
-                        <span class="sr-only">{{ t('common.close') }}</span>
-                    </button>
+                    <CloseButton @click="close" />
                 </div>
 
-                <div class="flex-1 overflow-y-auto px-7 pb-7 pt-1">
+                <div class="flex-1 overflow-y-auto px-4 pb-7 sm:px-7 pt-1">
                     <slot />
                 </div>
 
-                <div v-if="$slots.footer" class="shrink-0 border-t border-gray-200 bg-gray-50 px-7 py-3.5">
+                <div v-if="$slots.footer" class="shrink-0 border-t border-gray-200 px-4 py-3.5 sm:px-7">
                     <slot name="footer" />
                 </div>
             </div>

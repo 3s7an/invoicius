@@ -7,9 +7,9 @@ namespace App\DTOs;
 use App\DTOs\Forms\InvoiceFormData;
 use App\DTOs\Forms\InvoiceItemData;
 use App\Models\Automatization;
-use App\Models\Currency;
 use App\Models\Recipient;
 use App\Models\User;
+use App\Services\InvoiceService;
 use Carbon\Carbon;
 
 final readonly class InvoiceDTO
@@ -34,12 +34,12 @@ final readonly class InvoiceDTO
         Recipient $recipient,
         string $suggestedNumber,
     ): self {
-        $defaultCurrencyId = $user->currency_id ?? Currency::orderBy('id')->value('id');
+        $defaultCurrencyId = $user->mainCurrency()?->id;
 
         return new self(
             userId: $automatization->user_id,
             number: $suggestedNumber,
-            variableSymbol: $suggestedNumber,
+            variableSymbol: InvoiceService::variableSymbolFrom($suggestedNumber),
             issueDate: \Illuminate\Support\Facades\Date::today(),
             dueDate: \Illuminate\Support\Facades\Date::today()->addDays(14),
             currencyId: $defaultCurrencyId,

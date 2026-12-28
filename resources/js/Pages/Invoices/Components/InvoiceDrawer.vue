@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import DatePicker from 'primevue/datepicker';
+import AppDatePicker from '@/Components/AppDatePicker.vue';
 import AppDrawer from '@/Components/AppDrawer.vue';
 import AppSelect from '@/Components/AppSelect.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
+import FormField from '@/Components/FormField.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InvoiceItemsTable from './InvoiceItemsTable.vue';
 import InvoiceRecipientSection from './InvoiceRecipientSection.vue';
+import MissingBillingNotice from './MissingBillingNotice.vue';
+import { useConfirm } from '@/composables/useConfirm';
+import { focusFirstError } from '@/utils/formErrors';
 import { useInvoiceForm } from '../Composables/useInvoiceForm';
 import { invoicePayload } from '../Utils/invoiceFormDefaults';
-import { currencyName, toYMD, ymdToDate } from '../Utils/helpers';
+import { itemsTotal } from '../Utils/invoiceTotals';
+import { formatAmount } from '@/utils/formatters';
+import { currencyName } from '../Utils/helpers';
 import type { AuthUser } from '@/types/inertia';
 import type { InvoiceResource, RecipientResource, CurrencyResource, VatTypeResource } from '@/types';
 
@@ -23,6 +27,7 @@ const { t } = useI18n();
 interface Props {
     show: boolean
     invoice?: InvoiceResource | null
+    createdRecipient?: RecipientResource | null
     recipients?: RecipientResource[]
     suggestedNumber?: string
     currencies?: CurrencyResource[]
@@ -32,6 +37,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
     invoice: null,
+    createdRecipient: null,
     recipients: () => [],
     suggestedNumber: '',
     currencies: () => [],
@@ -48,7 +54,6 @@ const {
     form,
     errors,
     heading,
-    recipientDescription,
     submitLabel,
     processingLabel,
     currencySymbol,
@@ -65,22 +70,32 @@ const {
     user,
 );
 
+const total = computed(() => itemsTotal(form.items, props.vatTypes));
+
 const currencyOptions = computed(() =>
     (props.currencies ?? []).map((c) => ({ value: c.id, label: `${currencyName(c.symbol, c.name)} (${c.symbol})` })),
 );
 
+const formElement = ref<HTMLFormElement | null>(null);
+
+const { confirmDiscard } = useConfirm();
+
+async function requestClose(): Promise<void> {
+    if (await confirmDiscard(form.isDirty)) emit('close');
+}
+
 function submitDrawer(): void {
     const request = form.transform(invoicePayload);
-    if (isEdit.value && props.invoice) {
-        request.put(route('invoices.update', props.invoice.id), {
-            preserveScroll: true,
-            onSuccess: () => emit('close'),
-        });
+    const options = {
+        preserveScroll: true,
+        onSuccess: () => emit('close'),
+        onError: () => focusFirstError(formElement.value),
+    };
+
+    if (props.invoice) {
+        request.put(route('invoices.update', props.invoice.id), options);
     } else {
-        request.post(route('invoices.store'), {
-            preserveScroll: true,
-            onSuccess: () => emit('close'),
-        });
+        request.post(route('invoices.store'), options);
     }
 }
 </script>
@@ -90,113 +105,56 @@ function submitDrawer(): void {
         :show="show"
         :title="heading"
         :badge="!isEdit ? form.number : undefined"
-        @close="emit('close')"
+        @close="requestClose"
     >
-        <form @submit.prevent="submitDrawer">
-            <!-- ── Základné údaje ─── -->
-            <div class="flex items-center gap-2.5 mb-4 mt-5">
-                <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-400 whitespace-nowrap">{{ t('invoices.sections.basicData') }}</span>
-                <span class="flex-1 h-px bg-gray-200" />
-            </div>
+        <form ref="formElement" class="space-y-7 pt-5" @submit.prevent="submitDrawer">
+            <MissingBillingNotice />
 
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <InputLabel for="drawer-number" :value="t('invoices.header.number')" />
-                    <TextInput
-                        id="drawer-number"
-                        v-model="form.number"
-                        type="text"
-                        class="mt-1 block w-full"
-                        autocomplete="off"
-                    />
-                    <InputError class="mt-1" :message="errors.number" />
+            <section>
+                <h3 class="mb-3 text-base font-bold text-gray-900">{{ t('invoices.sections.client') }}</h3>
+                <InvoiceRecipientSection
+                    v-model:recipient-id="form.recipient_id"
+                    v-model:recipient="form.recipient"
+                    :recipients="recipients"
+                    :created-recipient="createdRecipient"
+                    :errors="errors"
+                />
+            </section>
+
+            <section>
+                <h3 class="mb-3 text-base font-bold text-gray-900">{{ t('invoices.sections.basicData') }}</h3>
+                <div class="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-6">
+                    <FormField id="drawer-number" class="sm:col-span-2" :label="t('invoices.header.number')" :error="errors.number">
+                        <TextInput id="drawer-number" v-model="form.number" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="drawer-issue-date" class="sm:col-span-2" :label="t('invoices.header.issueDate')" :error="errors.issue_date">
+                        <AppDatePicker v-model="form.issue_date" input-id="drawer-issue-date" />
+                    </FormField>
+                    <FormField id="drawer-due-date" class="sm:col-span-2" :label="t('invoices.header.dueDate')" :error="errors.due_date">
+                        <AppDatePicker v-model="form.due_date" input-id="drawer-due-date" />
+                    </FormField>
+                    <FormField id="drawer-vs" class="sm:col-span-2" :label="t('invoices.header.variableSymbol')" :error="errors.variable_symbol">
+                        <TextInput id="drawer-vs" v-model="form.variable_symbol" type="text" inputmode="numeric" autocomplete="off" />
+                    </FormField>
+                    <FormField id="drawer-currency" class="col-span-2" :label="t('invoices.header.currency')" :error="errors.currency_id">
+                        <AppSelect v-model="form.currency_id" input-id="drawer-currency" :options="currencyOptions" />
+                    </FormField>
                 </div>
+            </section>
 
-                <div>
-                    <InputLabel for="drawer-vs" :value="t('invoices.header.variableSymbol')" />
-                    <TextInput
-                        id="drawer-vs"
-                        v-model="form.variable_symbol"
-                        type="text"
-                        class="mt-1 block w-full"
-                        autocomplete="off"
-                    />
-                    <InputError class="mt-1" :message="errors.variable_symbol" />
-                </div>
-
-                <div>
-                    <InputLabel for="drawer-issue-date" :value="t('invoices.header.issueDate')" />
-                    <DatePicker
-                        inputId="drawer-issue-date"
-                        :modelValue="ymdToDate(form.issue_date)"
-                        showIcon
-                        iconDisplay="input"
-                        fluid
-                        class="mt-1"
-                        @update:model-value="(d: unknown) => { Object.assign(form, { issue_date: (d instanceof Date) ? toYMD(d) : '' }) }"
-                    />
-                    <InputError class="mt-1" :message="errors.issue_date" />
-                </div>
-
-                <div>
-                    <InputLabel for="drawer-due-date" :value="t('invoices.header.dueDate')" />
-                    <DatePicker
-                        inputId="drawer-due-date"
-                        :modelValue="ymdToDate(form.due_date)"
-                        showIcon
-                        iconDisplay="input"
-                        fluid
-                        class="mt-1"
-                        @update:model-value="(d: unknown) => { Object.assign(form, { due_date: (d instanceof Date) ? toYMD(d) : '' }) }"
-                    />
-                    <InputError class="mt-1" :message="errors.due_date" />
-                </div>
-
-                <div class="col-span-2">
-                    <InputLabel for="drawer-currency" :value="t('invoices.header.currency')" />
-                    <AppSelect
-                        inputId="drawer-currency"
-                        v-model="form.currency_id"
-                        :options="currencyOptions"
-                        class="mt-1"
-                    />
-                    <InputError class="mt-1" :message="errors.currency_id" />
-                </div>
-            </div>
-
-            <!-- ── Klient ─── -->
-            <div class="flex items-center gap-2.5 mb-4 mt-6">
-                <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-400 whitespace-nowrap">{{ t('invoices.sections.client') }}</span>
-                <span class="flex-1 h-px bg-gray-200" />
-            </div>
-
-            <InvoiceRecipientSection
-                v-model:recipient-id="form.recipient_id"
-                v-model:recipient="form.recipient"
-                :recipients="recipients"
-                :description="recipientDescription"
-                :errors="errors"
-                :card="false"
-            />
-
-            <!-- ── Položky faktúry ─── -->
-            <div class="flex items-center gap-2.5 mb-4 mt-6">
-                <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-400 whitespace-nowrap">{{ t('invoices.sections.items') }}</span>
-                <span class="flex-1 h-px bg-gray-200" />
-            </div>
-
-            <InvoiceItemsTable
-                v-model="form.items"
-                :currency-symbol="currencySymbol"
-                :vat-types="vatTypes"
-                :error="errors.items"
-                :card="false"
-            />
+            <section>
+                <h3 class="mb-3 text-base font-bold text-gray-900">{{ t('invoices.sections.items') }}</h3>
+                <InvoiceItemsTable v-model="form.items" :currency-symbol="currencySymbol" :vat-types="vatTypes" :errors="errors" />
+            </section>
         </form>
 
         <template #footer>
-            <div class="flex justify-end gap-2">
-                <SecondaryButton type="button" @click="emit('close')">{{ t('common.cancel') }}</SecondaryButton>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <p class="mr-auto text-[13px] text-gray-600">
+                    {{ t('invoices.items.total') }}
+                    <span class="block whitespace-nowrap text-xl font-bold leading-tight text-gray-900 sm:text-2xl">{{ formatAmount(total) }} {{ currencySymbol }}</span>
+                </p>
+                <SecondaryButton type="button" @click="requestClose">{{ t('common.cancel') }}</SecondaryButton>
                 <PrimaryButton type="button" :disabled="form.processing" @click="submitDrawer">
                     {{ form.processing ? processingLabel : submitLabel }}
                 </PrimaryButton>

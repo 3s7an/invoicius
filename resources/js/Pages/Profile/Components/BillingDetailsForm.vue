@@ -1,99 +1,41 @@
 <template>
     <!-- eslint-disable vue/no-mutating-props -->
-    <div class="overflow-hidden rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200/50">
-        <header>
-            <h2 class="text-lg font-medium text-gray-900">{{ t('profile.billing.title') }}</h2>
-            <p class="mt-1 text-sm text-gray-600">
-                {{ t('profile.billing.description') }}
-            </p>
-        </header>
-
-        <div class="mt-6 space-y-6">
-            <div v-if="currencies.length" class="max-w-xl">
-                <InputLabel :for="id('currency_id')" :value="t('profile.billing.defaultCurrency')" />
-                <AppSelect
-                    :inputId="id('currency_id')"
-                    v-model="form.currency_id"
-                    :options="currencyOptions"
-                    placeholder="—"
-                    show-clear
-                    class="mt-1"
-                />
-                <InputError class="mt-2" :message="form.errors.currency_id" />
-            </div>
-
-            <div v-if="vatTypes.length" class="max-w-xl">
-                <InputLabel :for="id('default_vat_type_id')" :value="t('profile.billing.defaultVatType')" />
-                <AppSelect
-                    :inputId="id('default_vat_type_id')"
-                    v-model="form.default_vat_type_id"
-                    :options="vatTypeOptions"
-                    placeholder="—"
-                    show-clear
-                    class="mt-1"
-                />
-                <InputError class="mt-2" :message="form.errors.default_vat_type_id" />
-            </div>
-
-            <div class="grid gap-6 sm:grid-cols-2">
-                <div>
-                    <InputLabel :for="id('ico')" :value="t('invoices.issuer.companyRegNo')" />
-                    <TextInput :id="id('ico')" type="text" class="mt-1 block w-full" v-model="form.ico" autocomplete="off" />
-                    <InputError class="mt-2" :message="form.errors.ico" />
-                </div>
-                <div>
-                    <InputLabel :for="id('dic')" :value="t('invoices.issuer.taxId')" />
-                    <TextInput :id="id('dic')" type="text" class="mt-1 block w-full" v-model="form.dic" autocomplete="off" />
-                    <InputError class="mt-2" :message="form.errors.dic" />
-                </div>
-                <div class="sm:col-span-2">
-                    <InputLabel :for="id('ic_dph')" :value="t('invoices.issuer.vatId')" />
-                    <TextInput :id="id('ic_dph')" type="text" class="mt-1 block w-full" v-model="form.ic_dph" autocomplete="off" />
-                    <InputError class="mt-2" :message="form.errors.ic_dph" />
-                </div>
-                <div class="sm:col-span-2">
-                    <InputLabel :for="id('iban')" value="IBAN" />
-                    <div class="relative mt-1">
-                        <i class="pi pi-credit-card absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true" />
-                        <TextInput :id="id('iban')" type="text" class="block w-full pl-9" v-model="form.iban" autocomplete="off" />
-                    </div>
-                    <InputError class="mt-2" :message="form.errors.iban" />
-                </div>
-                <div>
-                    <InputLabel :for="id('street')" :value="t('invoices.issuer.street')" />
-                    <TextInput :id="id('street')" type="text" class="mt-1 block w-full" v-model="form.street" autocomplete="street-address" />
-                    <InputError class="mt-2" :message="form.errors.street" />
-                </div>
-                <div>
-                    <InputLabel :for="id('street_num')" :value="t('invoices.issuer.streetNum')" />
-                    <TextInput :id="id('street_num')" type="text" class="mt-1 block w-full" v-model="form.street_num" autocomplete="off" />
-                    <InputError class="mt-2" :message="form.errors.street_num" />
-                </div>
-                <div>
-                    <InputLabel :for="id('city')" :value="t('invoices.issuer.city')" />
-                    <TextInput :id="id('city')" type="text" class="mt-1 block w-full" v-model="form.city" autocomplete="address-level2" />
-                    <InputError class="mt-2" :message="form.errors.city" />
-                </div>
-                <div>
-                    <InputLabel :for="id('zip')" :value="t('invoices.issuer.zip')" />
-                    <TextInput :id="id('zip')" type="text" class="mt-1 block w-full" v-model="form.zip" autocomplete="postal-code" />
-                    <InputError class="mt-2" :message="form.errors.zip" />
-                </div>
-                <div class="sm:col-span-2">
-                    <InputLabel :for="id('state')" :value="t('invoices.issuer.country')" />
-                    <AppSelect
-                        :inputId="id('state')"
-                        v-model="form.state"
-                        :options="countries"
-                        option-label="name"
-                        option-value="code"
-                        :placeholder="t('invoices.issuer.selectCountry')"
-                        show-clear
-                        filter
-                        class="mt-1"
-                    />
-                    <InputError class="mt-2" :message="form.errors.state" />
-                </div>
+    <ProfileSection :title="t('profile.billing.title')" :description="t('profile.billing.description')">
+        <div class="space-y-6">
+            <div class="grid grid-cols-6 gap-x-3 gap-y-4">
+                <FormField :id="id('ico')" class="col-span-3 xl:col-span-2" :label="t('invoices.issuer.companyRegNo')" :error="form.errors.ico">
+                    <TextInput :id="id('ico')" v-model="form.ico" type="text" autocomplete="off" />
+                </FormField>
+                <FormField :id="id('dic')" class="col-span-3 xl:col-span-2" :label="t('invoices.issuer.taxId')" :error="form.errors.dic">
+                    <TextInput :id="id('dic')" v-model="form.dic" type="text" autocomplete="off" />
+                </FormField>
+                <FormField :id="id('ic_dph')" class="col-span-6 xl:col-span-2" :label="t('invoices.issuer.vatId')" optional :error="form.errors.ic_dph">
+                    <TextInput :id="id('ic_dph')" v-model="form.ic_dph" type="text" autocomplete="off" />
+                </FormField>
+                <FormField :id="id('street')" class="col-span-4" :label="t('invoices.issuer.street')" :error="form.errors.street">
+                    <TextInput :id="id('street')" v-model="form.street" type="text" autocomplete="street-address" />
+                </FormField>
+                <FormField :id="id('street_num')" class="col-span-2" :label="t('invoices.issuer.streetNum')" :error="form.errors.street_num">
+                    <TextInput :id="id('street_num')" v-model="form.street_num" type="text" autocomplete="off" />
+                </FormField>
+                <FormField :id="id('zip')" class="col-span-2" :label="t('invoices.issuer.zip')" :error="form.errors.zip">
+                    <TextInput :id="id('zip')" v-model="form.zip" type="text" autocomplete="postal-code" />
+                </FormField>
+                <FormField :id="id('city')" class="col-span-4 xl:col-span-2" :label="t('invoices.issuer.city')" :error="form.errors.city">
+                    <TextInput :id="id('city')" v-model="form.city" type="text" autocomplete="address-level2" />
+                </FormField>
+                <FormField :id="id('state')" class="col-span-6 xl:col-span-2" :label="t('invoices.issuer.country')" :error="form.errors.state">
+                    <AppSelect v-model="form.state" :input-id="id('state')" :options="countries" option-label="name" option-value="code" :placeholder="t('invoices.issuer.selectCountry')" filter />
+                </FormField>
+                <FormField :id="id('iban')" class="col-span-6" label="IBAN" :error="form.errors.iban">
+                    <TextInput :id="id('iban')" v-model="form.iban" type="text" autocomplete="off" />
+                </FormField>
+                <FormField :id="id('currency_id')" class="col-span-6 sm:col-span-3" :label="t('profile.billing.defaultCurrency')" :error="form.errors.currency_id">
+                    <AppSelect v-model="form.currency_id" :input-id="id('currency_id')" :options="currencyOptions" placeholder="—" />
+                </FormField>
+                <FormField :id="id('default_vat_type_id')" class="col-span-6 sm:col-span-3" :label="t('profile.billing.defaultVatType')" :error="form.errors.default_vat_type_id">
+                    <AppSelect v-model="form.default_vat_type_id" :input-id="id('default_vat_type_id')" :options="vatTypeOptions" placeholder="—" />
+                </FormField>
             </div>
 
             <div class="flex items-center gap-4">
@@ -108,16 +50,16 @@
                 </Transition>
             </div>
         </div>
-    </div>
+    </ProfileSection>
 </template>
 
 <script setup lang="ts">
+import ProfileSection from './ProfileSection.vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatVatTypeLabel } from '@/utils/vatTypes';
 import AppSelect from '@/Components/AppSelect.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
+import FormField from '@/Components/FormField.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { currencyName, getCountries } from '@/Pages/Invoices/Utils/helpers';
@@ -160,5 +102,3 @@ function id(name: string): string {
     return `${props.idPrefix}-${name}`;
 }
 </script>
-
-

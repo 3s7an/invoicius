@@ -3,16 +3,16 @@
 return [
     'types' => [
         'invoice_auto_gen' => [
-            'label' => 'Automatic invoice generation',
-            'description' => 'The invoice is created automatically every month on the chosen day, with the items and prices you set.',
+            'label' => 'Invoice Maker',
+            'description' => 'Prepares an invoice with your items and prices every month.',
         ],
         'invoice_report' => [
-            'label' => 'Monthly invoice report',
-            'description' => 'A summary of last month\'s billing sent by email.',
+            'label' => 'Reporter',
+            'description' => 'Sends you an e-mail summary of last month\'s invoicing.',
         ],
         'invoice_due_reminder' => [
-            'label' => 'Overdue invoice reminder',
-            'description' => 'An e-mail to you when a sent invoice passes its due date and is not marked as paid.',
+            'label' => 'Due Date Guard',
+            'description' => 'Watches your invoices and e-mails you when one is late.',
         ],
     ],
     'item_attributes' => [
@@ -22,12 +22,12 @@ return [
         'unit_price' => 'price',
     ],
     'mail' => [
-        'footer' => 'Invoicius sent you this e-mail automatically. You can change the settings in [Automatizations](:url).',
+        'footer' => 'Invoicius sent you this e-mail automatically. You can change the settings in [Helpers](:url).',
         'generated' => [
             'subject' => 'New invoice :number to review',
             'status' => 'Draft',
             'title' => 'Your new invoice is ready',
-            'body' => 'Hello, we created an invoice based on your automatization. Review it and send it to the recipient.',
+            'body' => 'Hello, your helper Invoice Maker prepared an invoice. Review it and send it to the recipient.',
             'number' => 'Invoice number',
             'recipient' => 'Recipient',
             'due_date' => 'Due date',

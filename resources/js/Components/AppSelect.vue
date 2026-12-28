@@ -43,10 +43,6 @@ defineProps({
         type: String,
         default: undefined,
     },
-    showClear: {
-        type: Boolean,
-        default: false,
-    },
     filter: {
         type: Boolean,
         default: false,
@@ -71,7 +67,6 @@ defineProps({
         :optionLabel="optionLabel"
         :optionValue="optionValue"
         :placeholder="placeholder"
-        :showClear="showClear"
         :filter="filter"
         :disabled="disabled"
         :size="size"

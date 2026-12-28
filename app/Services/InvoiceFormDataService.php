@@ -28,7 +28,8 @@ class InvoiceFormDataService
     {
         return [
             'invoices'         => InvoiceResource::collection(
-                $this->invoiceService->getInvoices($userId)
+                // The edit panel opens straight from the list, so it needs the items too.
+                $this->invoiceService->getInvoices($userId)->load('items')
             ),
             'invoice_stats'    => $this->invoiceService->getInvoiceStats($userId),
             'invoice_statuses' => InvoiceStatusResource::collection(
@@ -45,13 +46,12 @@ class InvoiceFormDataService
             ...$this->forIndex($userId),
             ...$this->sharedFormReferenceData($userId),
             'suggested_number'    => $this->invoiceService->getSuggestedNumber($userId),
-            'default_currency_id' => $user?->currency_id,
+            'default_currency_id' => $user?->mainCurrency()?->id,
         ];
     }
 
     public function forCreate(int $userId, ?int $createdRecipientId): array
     {
-        $user = User::find($userId);
         $preselectedRecipient = null;
 
         if ($createdRecipientId) {
@@ -59,18 +59,17 @@ class InvoiceFormDataService
         }
 
         return [
-            ...$this->sharedFormReferenceData($userId),
-            'suggested_number'      => $this->invoiceService->getSuggestedNumber($userId),
+            ...$this->forIndexWithFormDeps($userId),
+            'creating'              => true,
             'preselected_recipient' => $preselectedRecipient
                 ? RecipientResource::make($preselectedRecipient)
                 : null,
-            'default_currency_id'   => $user?->currency_id,
         ];
     }
 
     public function forEdit(Invoice $invoice, int $userId): array
     {
-        $invoice->load(['items', 'invoiceStatus']);
+        $invoice->load(['items', 'invoiceStatus', 'currency']);
 
         return [
             ...$this->sharedFormReferenceData($userId),
@@ -89,10 +88,10 @@ class InvoiceFormDataService
                 $this->recipientService->listForUser($userId)
             ),
             'currencies' => CurrencyResource::collection(
-                Currency::orderBy('name')->get()
+                Currency::mainFirst()->get()
             ),
             'vat_types'  => VatTypeResource::collection(
-                VatType::orderBy('code')->get()
+                VatType::standardFirst()->get()
             ),
         ];
     }

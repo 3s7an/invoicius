@@ -37,17 +37,14 @@ class InvoiceController extends Controller
     public function create(Request $request): Response
     {
         $userId = $request->user()->id;
-        $createdRecipientId = $request->query('created_recipient_id') ?? session('created_recipient_id');
-        if ($createdRecipientId) {
-            session()->forget('created_recipient_id');
-        }
+        $createdRecipientId = $request->query('created_recipient_id');
 
         $data = $this->invoiceFormDataService->forCreate(
             $userId,
             $createdRecipientId ? (int) $createdRecipientId : null
         );
 
-        return Inertia::render('Invoices/Create', $data);
+        return Inertia::render('Invoices/Index', $data);
     }
 
     public function store(StoreInvoiceRequest $request): RedirectResponse

@@ -1,5 +1,10 @@
+<script>
+/** Open dialogs, the last one is on top and is the only one that reacts to Escape. */
+const openDialogs = [];
+</script>
+
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps({
     show: {
@@ -14,23 +19,41 @@ const props = defineProps({
         type: Boolean,
         default: true,
     },
+    /** Name of the dialog for screen readers. */
+    label: {
+        type: String,
+        default: undefined,
+    },
 });
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'closed']);
 const dialog = ref();
 const showSlot = ref(props.show);
+// A drawer under the modal may already lock the page, so the previous value is put back.
+let previousOverflow = '';
 
 function openDialog() {
+    previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     showSlot.value = true;
     dialog.value?.showModal();
+    openDialogs.push(dialog.value);
+    // The content is rendered only now, too late for the browser's own autofocus.
+    nextTick(() => dialog.value?.querySelector('[autofocus]')?.focus());
+}
+
+function leaveStack() {
+    const index = openDialogs.indexOf(dialog.value);
+    if (index !== -1) openDialogs.splice(index, 1);
 }
 
 function closeDialog() {
-    document.body.style.overflow = '';
+    leaveStack();
+    document.body.style.overflow = previousOverflow;
     setTimeout(() => {
         dialog.value?.close();
         showSlot.value = false;
+        emit('closed');
     }, 200);
 }
 
@@ -52,13 +75,12 @@ const close = () => {
 };
 
 const closeOnEscape = (e) => {
-    if (e.key === 'Escape') {
-        e.preventDefault();
+    // An open list or calendar inside the dialog has already used the key.
+    if (e.key !== 'Escape' || e.defaultPrevented || openDialogs.at(-1) !== dialog.value) return;
 
-        if (props.show) {
-            close();
-        }
-    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    close();
 };
 
 onMounted(() => {
@@ -68,10 +90,16 @@ onMounted(() => {
     }
 });
 
+onBeforeUnmount(() => {
+    leaveStack();
+    // Returns the focus to where it was before.
+    dialog.value?.close();
+});
+
 onUnmounted(() => {
     document.removeEventListener('keydown', closeOnEscape);
 
-    document.body.style.overflow = '';
+    if (props.show) document.body.style.overflow = previousOverflow;
 });
 
 const maxWidthClass = computed(() => {
@@ -90,9 +118,11 @@ const maxWidthClass = computed(() => {
     <dialog
         class="z-50 m-0 min-h-full min-w-full overflow-y-auto bg-transparent backdrop:bg-transparent"
         ref="dialog"
+        @cancel.prevent
+        :aria-label="label"
     >
         <div
-            class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:px-0"
+            class="fixed inset-0 z-50 flex overflow-y-auto px-4 py-6 sm:px-6"
             scroll-region
         >
             <Transition
@@ -109,7 +139,7 @@ const maxWidthClass = computed(() => {
                     @click="close"
                 >
                     <div
-                        class="absolute inset-0 bg-gray-900/45"
+                        class="absolute inset-0 bg-gray-950/60"
                     />
                 </div>
             </Transition>
@@ -124,7 +154,7 @@ const maxWidthClass = computed(() => {
             >
                 <div
                     v-show="show"
-                    class="mb-6 transform overflow-hidden rounded-lg bg-white shadow-xl transition-all sm:mx-auto sm:w-full"
+                    class="m-auto w-full transform overflow-hidden rounded-card bg-white shadow-xl transition-all"
                     :class="maxWidthClass"
                 >
                     <slot v-if="showSlot" />

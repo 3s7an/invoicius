@@ -33,15 +33,13 @@ class AutomatizationTypeTest extends TestCase
         );
 
         foreach ($options as $option) {
-            $this->assertNotEmpty($option['icon']);
             $this->assertNotEmpty($option['description']);
         }
     }
 
-    public function test_icon_and_description_are_defined_for_every_case(): void
+    public function test_description_is_defined_for_every_case(): void
     {
         foreach (AutomatizationType::cases() as $type) {
-            $this->assertNotEmpty($type->icon());
             $this->assertNotEmpty($type->description());
         }
     }

@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Modal from '@/Components/Modal.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
+import CloseButton from '@/Components/CloseButton.vue';
+import FormField from '@/Components/FormField.vue';
 import TextInput from '@/Components/TextInput.vue';
 import AppSelect from '@/Components/AppSelect.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import { useConfirm } from '@/composables/useConfirm';
+import { focusFirstError } from '@/utils/formErrors';
 import { getCountries } from '@/Pages/Invoices/Utils/helpers';
 import { useRecipientForm } from '../Composables/useRecipientForm';
 import { recipientPayload } from '../Utils/recipientFormDefaults';
@@ -18,9 +20,12 @@ const { t, locale } = useI18n();
 interface Props {
     show: boolean
     recipient?: RecipientResource | null
+    /** Opened over the invoice panel, which then picks the new client. */
+    fromInvoice?: boolean
+    fromFirstSteps?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), { recipient: null });
+const props = withDefaults(defineProps<Props>(), { recipient: null, fromInvoice: false, fromFirstSteps: false });
 const emit = defineEmits<{ close: [] }>();
 
 const isEdit = computed(() => props.recipient != null);
@@ -28,10 +33,19 @@ const isEdit = computed(() => props.recipient != null);
 const { form, submitLabel, processingLabel } = useRecipientForm({
     mode: isEdit.value ? 'edit' : 'create',
     recipient: props.recipient,
+    fromInvoice: props.fromInvoice,
+    fromFirstSteps: props.fromFirstSteps,
 });
 
 const heading = computed(() => (isEdit.value ? t('recipients.modal.editTitle') : t('recipients.modal.newTitle')));
 const countries = computed(() => getCountries(locale.value));
+
+const formElement = ref<HTMLFormElement | null>(null);
+const { confirmDiscard } = useConfirm();
+
+async function requestClose(): Promise<void> {
+    if (await confirmDiscard(form.isDirty)) emit('close');
+}
 
 function submitModal() {
     const request = form.transform(recipientPayload);
@@ -39,160 +53,88 @@ function submitModal() {
         request.put(route('recipients.update', props.recipient.id), {
             preserveScroll: true,
             onSuccess: () => emit('close'),
+            onError: () => focusFirstError(formElement.value),
         });
     } else {
         request.post(route('recipients.store'), {
             preserveScroll: true,
             onSuccess: () => emit('close'),
+            onError: () => focusFirstError(formElement.value),
         });
     }
 }
 </script>
 
 <template>
-    <Modal :show="show" max-width="xl" @close="emit('close')">
-        <!-- Header -->
-        <div class="flex shrink-0 items-start gap-3 border-b border-gray-200 px-6 py-4">
-            <div class="flex-1">
-                <h2 class="text-xl font-semibold text-gray-900">{{ heading }}</h2>
-                <p class="mt-0.5 text-[13px] text-gray-500">{{ t('recipients.modal.description') }}</p>
+    <Modal :show="show" max-width="2xl" :label="heading" @close="requestClose()">
+        <div class="flex items-start gap-3 border-b border-gray-200 px-4 py-4 sm:px-6">
+            <div class="min-w-0 flex-1">
+                <h2 class="text-xl font-bold text-gray-900">{{ heading }}</h2>
+                <p class="mt-0.5 text-sm text-gray-600">{{ t('recipients.modal.description') }}</p>
             </div>
-            <button
-                type="button"
-                class="mt-0.5 shrink-0 rounded p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
-                @click="emit('close')"
-            >
-                <i class="pi pi-times text-xl" aria-hidden="true" />
-                <span class="sr-only">{{ t('common.close') }}</span>
-            </button>
+            <CloseButton @click="requestClose()" />
         </div>
 
-        <!-- Body -->
-        <form class="overflow-y-auto px-6 pb-5 pt-1" @submit.prevent="submitModal">
-            <!-- ── Firemné údaje ── -->
-            <div class="flex items-center gap-2.5 mb-3.5 mt-[22px]">
-                <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-400 whitespace-nowrap">{{ t('recipients.modal.companyDetails') }}</span>
-                <span class="flex-1 h-px bg-gray-200" />
-            </div>
+        <form ref="formElement" class="space-y-6 px-4 py-5 sm:px-6" @submit.prevent="submitModal">
+            <section>
+                <h3 class="mb-3 text-base font-bold text-gray-900">{{ t('recipients.modal.companyDetails') }}</h3>
+                <div class="grid grid-cols-6 gap-x-3 gap-y-4">
+                    <FormField id="modal-name" class="col-span-6 sm:col-span-3" :label="t('recipients.modal.companyName')" :error="form.errors.company_name || form.errors.name">
+                        <TextInput id="modal-name" v-model="form.company_name" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-email" class="col-span-6 sm:col-span-3" :label="t('recipients.modal.email')" optional :error="form.errors.email">
+                        <TextInput id="modal-email" v-model="form.email" type="email" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-ico" class="col-span-3 sm:col-span-2" :label="t('recipients.details.ico')" optional :error="form.errors.ico">
+                        <TextInput id="modal-ico" v-model="form.ico" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-dic" class="col-span-3 sm:col-span-2" :label="t('recipients.details.dic')" optional :error="form.errors.dic">
+                        <TextInput id="modal-dic" v-model="form.dic" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-ic_dph" class="col-span-6 sm:col-span-2" :label="t('recipients.details.icDph')" optional :error="form.errors.ic_dph">
+                        <TextInput id="modal-ic_dph" v-model="form.ic_dph" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-iban" class="col-span-6" :label="t('recipients.details.iban')" optional :error="form.errors.iban">
+                        <TextInput id="modal-iban" v-model="form.iban" type="text" autocomplete="off" />
+                    </FormField>
+                </div>
+            </section>
 
-            <div class="flex flex-col gap-3.5">
-                <div>
-                    <InputLabel for="modal-name" :value="t('recipients.modal.companyName')" />
-                    <div class="relative mt-1">
-                        <i class="pi pi-building absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-                        <TextInput
-                            id="modal-name"
-                            v-model="form.company_name"
-                            type="text"
-                            class="block w-full pl-9"
+            <section>
+                <h3 class="mb-3 text-base font-bold text-gray-900">{{ t('recipients.modal.address') }}</h3>
+                <div class="grid grid-cols-6 gap-x-3 gap-y-4">
+                    <FormField id="modal-street" class="col-span-4" :label="t('recipients.details.street')" :error="form.errors.street">
+                        <TextInput id="modal-street" v-model="form.street" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-street_num" class="col-span-2" :label="t('recipients.details.streetNum')" :error="form.errors.street_num">
+                        <TextInput id="modal-street_num" v-model="form.street_num" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-zip" class="col-span-2" :label="t('recipients.details.zip')" :error="form.errors.zip">
+                        <TextInput id="modal-zip" v-model="form.zip" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-city" class="col-span-4 sm:col-span-2" :label="t('recipients.details.city')" :error="form.errors.city">
+                        <TextInput id="modal-city" v-model="form.city" type="text" autocomplete="off" />
+                    </FormField>
+                    <FormField id="modal-state" class="col-span-6 sm:col-span-2" :label="t('recipients.details.country')" :error="form.errors.state">
+                        <AppSelect
+                            v-model="form.state"
+                            input-id="modal-state"
+                            :options="countries"
+                            option-label="name"
+                            option-value="code"
+                            :placeholder="t('recipients.details.selectCountry')"
+                            filter
                         />
-                    </div>
-                    <InputError class="mt-1" :message="form.errors.company_name || form.errors.name" />
+                    </FormField>
                 </div>
+            </section>
 
-                <div>
-                    <InputLabel for="modal-email" :value="t('recipients.modal.email')" />
-                    <div class="relative mt-1">
-                        <i class="pi pi-envelope absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-                        <TextInput
-                            id="modal-email"
-                            v-model="form.email"
-                            type="email"
-                            class="block w-full pl-9"
-                        />
-                    </div>
-                    <InputError class="mt-1" :message="form.errors.email" />
-                </div>
-
-                <div class="grid grid-cols-2 gap-3.5">
-                    <div>
-                        <InputLabel for="modal-ico" :value="t('recipients.details.ico')" />
-                        <TextInput id="modal-ico" v-model="form.ico" type="text" class="mt-1 block w-full" />
-                        <InputError class="mt-1" :message="form.errors.ico" />
-                    </div>
-                    <div>
-                        <InputLabel for="modal-dic" :value="t('recipients.details.dic')" />
-                        <TextInput id="modal-dic" v-model="form.dic" type="text" class="mt-1 block w-full" />
-                        <InputError class="mt-1" :message="form.errors.dic" />
-                    </div>
-                </div>
-
-                <div>
-                    <InputLabel for="modal-ic_dph" :value="t('recipients.details.icDph')" />
-                    <TextInput id="modal-ic_dph" v-model="form.ic_dph" type="text" class="mt-1 block w-full" />
-                    <p class="mt-1 text-xs text-gray-500">{{ t('recipients.modal.icDphHint') }}</p>
-                    <InputError class="mt-1" :message="form.errors.ic_dph" />
-                </div>
-
-                <div>
-                    <InputLabel for="modal-iban" :value="t('recipients.details.iban')" />
-                    <TextInput id="modal-iban" v-model="form.iban" type="text" class="mt-1 block w-full" />
-                    <InputError class="mt-1" :message="form.errors.iban" />
-                </div>
-            </div>
-
-            <!-- ── Adresa ── -->
-            <div class="flex items-center gap-2.5 mb-3.5 mt-[22px]">
-                <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-400 whitespace-nowrap">{{ t('recipients.modal.address') }}</span>
-                <span class="flex-1 h-px bg-gray-200" />
-            </div>
-
-            <div class="flex flex-col gap-3.5">
-                <div class="grid grid-cols-[2fr_1fr] gap-3.5">
-                    <div>
-                        <InputLabel for="modal-street" :value="t('recipients.details.street')" />
-                        <div class="relative mt-1">
-                            <i class="pi pi-map-marker absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-                            <TextInput
-                                id="modal-street"
-                                v-model="form.street"
-                                type="text"
-                                class="block w-full pl-9"
-                            />
-                        </div>
-                        <InputError class="mt-1" :message="form.errors.street" />
-                    </div>
-                    <div>
-                        <InputLabel for="modal-street_num" :value="t('recipients.details.streetNum')" />
-                        <TextInput id="modal-street_num" v-model="form.street_num" type="text" class="mt-1 block w-full" />
-                        <InputError class="mt-1" :message="form.errors.street_num" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-[2fr_1fr] gap-3.5">
-                    <div>
-                        <InputLabel for="modal-city" :value="t('recipients.details.city')" />
-                        <TextInput id="modal-city" v-model="form.city" type="text" class="mt-1 block w-full" />
-                        <InputError class="mt-1" :message="form.errors.city" />
-                    </div>
-                    <div>
-                        <InputLabel for="modal-zip" :value="t('recipients.details.zip')" />
-                        <TextInput id="modal-zip" v-model="form.zip" type="text" class="mt-1 block w-full" />
-                        <InputError class="mt-1" :message="form.errors.zip" />
-                    </div>
-                </div>
-
-                <div>
-                    <InputLabel for="modal-state" :value="t('recipients.details.country')" />
-                    <AppSelect
-                        inputId="modal-state"
-                        v-model="form.state"
-                        :options="countries"
-                        option-label="name"
-                        option-value="code"
-                        :placeholder="t('recipients.details.selectCountry')"
-                        show-clear
-                        filter
-                        class="mt-1"
-                    />
-                    <InputError class="mt-1" :message="form.errors.state" />
-                </div>
-            </div>
+            <!-- Lets Enter submit the form; the visible button is in the footer. -->
+            <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />
         </form>
 
-        <!-- Footer -->
-        <div class="flex shrink-0 items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-3.5">
-            <SecondaryButton type="button" @click="emit('close')">{{ t('common.cancel') }}</SecondaryButton>
+        <div class="flex items-center justify-end gap-2 border-t border-gray-200 px-4 py-3.5 sm:px-6">
+            <SecondaryButton type="button" @click="requestClose()">{{ t('common.cancel') }}</SecondaryButton>
             <PrimaryButton type="button" :disabled="form.processing" @click="submitModal">
                 {{ form.processing ? processingLabel : submitLabel }}
             </PrimaryButton>

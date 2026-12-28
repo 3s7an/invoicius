@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,6 +22,13 @@ class VatType extends Model
         'code',
         'rate',
     ];
+
+    /** Standard rate first, because the first rate is the default one. */
+    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    protected function standardFirst(Builder $query): Builder
+    {
+        return $query->orderByDesc('rate')->orderBy('code');
+    }
 
     protected function casts(): array
     {

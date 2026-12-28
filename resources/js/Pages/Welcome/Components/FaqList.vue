@@ -3,33 +3,25 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-const QUESTIONS = ['vat', 'payment', 'look', 'overdue', 'languages'] as const;
+const QUESTIONS = ['vat', 'content', 'overdue', 'languages'] as const;
 </script>
 
 <template>
-    <section id="faq" class="g-section guest-wrap" aria-labelledby="faq-title">
-        <div class="faq-grid">
-            <div data-head>
-                <span class="g-eyebrow"><span class="g-dot" />{{ t('welcome.faq.eyebrow') }}</span>
-                <h2 id="faq-title" class="g-h2" data-reveal="lines">{{ t('welcome.faq.title') }}</h2>
-                <p class="faq-intro" data-head-lead>{{ t('welcome.faq.description') }}</p>
-            </div>
+    <section id="faq" class="guest-wrap g-section faq-grid" aria-labelledby="faq-title">
+        <div data-head>
+            <h2 id="faq-title" class="g-h2" data-reveal="lines">{{ t('welcome.faq.title') }}</h2>
+            <p class="g-lead faq-intro" data-head-lead>{{ t('welcome.faq.description') }}</p>
+        </div>
 
-            <div class="faq">
-                <details
-                    v-for="(key, index) in QUESTIONS"
-                    :key="key"
-                    :open="index === 0"
-                    data-aos="fade-up"
-                    :data-aos-delay="index * 100"
-                >
-                    <summary>
-                        {{ t(`welcome.faq.items.${key}.q`) }}
-                        <span class="toggle"><i class="pi pi-plus" /></span>
-                    </summary>
-                    <p>{{ t(`welcome.faq.items.${key}.a`) }}</p>
-                </details>
-            </div>
+        <div class="faq" data-aos="fade-up">
+            <details v-for="(key, index) in QUESTIONS" :key="key" :open="index === 0">
+                <summary>
+                    {{ t(`welcome.faq.items.${key}.q`) }}
+                    <i class="pi pi-plus" aria-hidden="true" />
+                    <i class="pi pi-minus" aria-hidden="true" />
+                </summary>
+                <p>{{ t(`welcome.faq.items.${key}.a`) }}</p>
+            </details>
         </div>
     </section>
 </template>
@@ -37,58 +29,54 @@ const QUESTIONS = ['vat', 'payment', 'look', 'overdue', 'languages'] as const;
 <style scoped>
 .faq-grid {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 480fr) minmax(0, 760fr);
+    gap: clamp(40px, 7.2vw, 104px);
 }
 .faq-intro {
+    max-width: 360px;
     margin-top: 18px;
-    max-width: 32ch;
-    color: var(--g-muted);
 }
-.faq {
-    display: grid;
-    gap: 8px;
-}
-.faq details {
-    border: 1px solid var(--g-line);
-    border-radius: var(--g-r-card);
-    background: var(--g-surface);
-}
-.faq summary {
+.faq { border-bottom: 2px dashed var(--g-dash); }
+details { border-top: 2px dashed var(--g-dash); }
+summary {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 16px;
-    padding: 20px 22px;
+    min-height: 84px;
+    padding-block: 14px;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
     list-style: none;
-    font-weight: 500;
-    font-size: 16.5px;
-    letter-spacing: -0.01em;
     cursor: pointer;
 }
-.faq summary::-webkit-details-marker { display: none; }
-.toggle {
-    flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    display: grid;
-    place-items: center;
-    background: var(--g-tray);
-    font-size: 11px;
-    transition: transform 0.25s ease, background-color 0.2s ease;
-}
-.faq details[open] .toggle {
-    transform: rotate(45deg);
-    background: var(--g-accent-soft);
-    color: var(--g-accent);
-}
-.faq details p {
-    max-width: 62ch;
-    padding: 0 22px 22px;
+summary::-webkit-details-marker { display: none; }
+summary:hover { color: var(--g-accent); }
+summary i { font-size: 18px; }
+details[open] .pi-plus,
+details:not([open]) .pi-minus { display: none; }
+details p {
+    padding: 0 60px 28px 0;
     color: var(--g-muted);
+    font-size: 18px;
+    line-height: 1.55;
 }
-@media (max-width: 820px) {
-    .faq-grid { grid-template-columns: 1fr; }
+@media (max-width: 960px) {
+    .faq-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+    }
+}
+@media (max-width: 640px) {
+    summary {
+        min-height: 68px;
+        font-size: 18px;
+    }
+    details p {
+        padding-right: 0;
+        font-size: 16px;
+    }
 }
 </style>

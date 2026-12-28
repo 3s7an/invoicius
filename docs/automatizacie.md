@@ -1,12 +1,14 @@
 # Automatizácie
 
-Každý používateľ si automatizácie nastavuje sám v sekcii **Automatizácie**. Spracúvajú sa raz denne o 8:00 (`Europe/Bratislava`).
+V appke sa automatizácie volajú **Pomocníci** (anglicky Helpers, adresa `/helpers`). V kóde a databáze ostáva názov `automatization`.
 
-| Automatizácia | Typ v kóde | Opakovanie |
-|---|---|---|
-| [Automatické generovanie faktúr](#1-automatické-generovanie-faktúr) | `invoice_auto_gen` | mesačne |
-| [Mesačný report faktúr](#2-mesačný-report-faktúr) | `invoice_report` | mesačne |
-| [Upozornenie na faktúry po splatnosti](#3-upozornenie-na-faktúry-po-splatnosti) | `invoice_due_reminder` | denne |
+Každý používateľ si ich nastavuje sám v sekcii **Pomocníci**. Spracúvajú sa raz denne o 8:00 (`Europe/Bratislava`).
+
+| Automatizácia | Pomocník v appke | Typ v kóde | Opakovanie |
+|---|---|---|---|
+| [Automatické generovanie faktúr](#1-automatické-generovanie-faktúr) | Fakturant | `invoice_auto_gen` | mesačne |
+| [Mesačný report faktúr](#2-mesačný-report-faktúr) | Reportér | `invoice_report` | mesačne |
+| [Upozornenie na faktúry po splatnosti](#3-upozornenie-na-faktúry-po-splatnosti) | Strážca splatnosti | `invoice_due_reminder` | denne |
 
 Všetky posielajú e-mail **používateľovi aplikácie**, nie jeho klientovi.
 
@@ -59,6 +61,7 @@ scheduler (denne 8:00) → automatizations:process → AutomatizationProcessor �
 | Zoznam typov | `app/Enums/AutomatizationType.php` |
 | E-maily | `app/Mail/`, `resources/views/mail/automatization/`, vzhľad `resources/views/vendor/mail/` |
 | Texty | `lang/{sk,en}/automatization.php` |
+| Postavičky pomocníkov | `resources/js/assets/helpers/`, `resources/js/Components/HelperAvatar.vue` |
 | Testy | `tests/Feature/Automatizations/` |
 
 ### Spustenie

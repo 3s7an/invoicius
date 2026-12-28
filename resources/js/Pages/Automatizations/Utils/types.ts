@@ -2,9 +2,8 @@ import type { AutomatizationTypeValue, RecipientResource } from '@/types'
 import type { InvoiceItemFormData } from '@/Pages/Invoices/Utils/invoiceFormDefaults'
 
 export interface AutomatizationTypeOption {
-    value: string
+    value: AutomatizationTypeValue
     label: string
-    icon: string
     description: string
     requires_recipient: boolean
     requires_items: boolean

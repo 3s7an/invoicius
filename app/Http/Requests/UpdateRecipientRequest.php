@@ -17,7 +17,7 @@ class UpdateRecipientRequest extends FormRequest
     {
         return [
             'name' => ['nullable', 'string', 'max:255'],
-            'company_name' => ['nullable', 'string', 'max:255'],
+            'company_name' => ['nullable', 'required_without:name', 'string', 'max:255'],
             'street' => ['required', 'string', 'max:255'],
             'street_num' => ['required', 'string', 'max:50'],
             'city' => ['required', 'string', 'max:255'],

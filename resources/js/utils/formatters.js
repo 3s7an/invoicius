@@ -1,9 +1,20 @@
+const amountFormat = new Intl.NumberFormat('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 /**
- * Format a numeric value as amount (2 decimal places).
+ * Format a numeric value as amount for display (sk-SK: 1 250,00).
+ * Uses the narrow no-break space, so aligned digits do not look torn apart.
  */
 export function formatAmount(value) {
     const num = Number(value ?? 0);
-    return Number.isNaN(num) ? '0.00' : num.toFixed(2);
+    return amountFormat.format(Number.isNaN(num) ? 0 : num).replace(/\u00a0/g, '\u202f');
+}
+
+/**
+ * Amounts in several currencies: "1 230,00 € + 119,00 $". Without any amount it is a zero in the main currency.
+ */
+export function formatAmounts(amounts, mainSymbol) {
+    const shown = amounts.length ? amounts : [{ amount: 0, symbol: mainSymbol }];
+    return shown.map(({ amount, symbol }) => `${formatAmount(amount)}\u00a0${symbol}`).join(' + ');
 }
 
 /**

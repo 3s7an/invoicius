@@ -2,66 +2,96 @@
     <Head :title="t('invoices.pageTitle')" />
 
     <AuthenticatedLayout>
-        <div class="space-y-6">
-            <PageHeader :title="t('invoices.pageTitle')">
-                <template #actions>
-                    <Button :label="t('invoices.newInvoice')" icon="pi pi-plus" class="p-button-raised p-button-sm" @click="openCreate" />
-                </template>
-            </PageHeader>
-            <InvoiceCardList
-                class="lg:hidden"
-                :invoices="invoices"
-                :invoice_statuses="invoice_statuses"
-                @edit="openEdit"
-            />
+        <PageHeader :title="t('invoices.pageTitle')">
+            <template #subtitle>{{ t('invoices.totalCount', invoices.length) }}</template>
+            <template #actions>
+                <button type="button" class="btn btn-primary" @click="openCreate">
+                    <i class="pi pi-plus text-xs" aria-hidden="true" />
+                    {{ t('invoices.newInvoice') }}
+                </button>
+            </template>
+        </PageHeader>
 
-            <div class="hidden lg:block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm overflow-x-auto">
-                <table class="w-full border-collapse text-sm" style="min-width:660px">
-                    <thead>
-                        <tr class="border-b border-gray-200">
-                            <th v-for="h in headers" :key="h"
-                                class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.05em] text-gray-500 whitespace-nowrap"
-                                :class="h === t('invoices.table.amount') ? 'text-right' : ''"
->
-                                {{ h }}
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="invoice in invoices" :key="invoice.id" class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
-                            <td class="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">{{ invoice.number }}</td>
-                            <td class="px-4 py-3 text-gray-700">{{ invoice.recipient_name || '—' }}</td>
-                            <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ invoice.created_at ? formatDate(invoice.created_at) : '—' }}</td>
-                            <td class="px-4 py-3 text-right font-semibold tabular-nums text-gray-900 whitespace-nowrap">{{ formatAmount(invoice.total_price) }} €</td>
-                            <td class="px-4 py-3" style="width:180px">
-                                <AppSelect
-                                    :model-value="invoice.invoice_status_id"
-                                    :options="statusOptions"
-                                    size="small"
-                                    @update:model-value="(value: unknown) => updateStatus(invoice, value)"
-                                />
-                            </td>
-                            <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <a :href="route('invoices.pdf', invoice.id)" target="_blank" rel="noopener noreferrer" class="inline-flex" :title="t('invoices.table.downloadPdf')">
-                                    <Button icon="pi pi-file-pdf" class="p-button-text p-button-sm" />
-                                </a>
-                                <Button icon="pi pi-pencil" class="p-button-text p-button-sm" :title="t('common.edit')" @click="openEdit(invoice)" />
-                                <Button icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" :title="t('common.delete')" @click="confirmDeleteInvoice(invoice)" />
-                            </td>
-                        </tr>
-                        <tr v-if="invoices.length === 0">
-                            <td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">{{ t('invoices.table.empty') }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <div class="space-y-4">
+            <InvoiceFilters v-if="invoices.length" v-model="filter" :invoices="invoices" :currency-symbol="currencySymbol" />
+
+            <SearchInput v-if="invoices.length" v-model="search" :placeholder="t('invoices.searchPlaceholder')" />
+
+            <div class="card overflow-hidden">
+                <EmptyState
+                    v-if="invoices.length === 0"
+                    helper="invoice_auto_gen"
+                    :title="t('invoices.empty.title')"
+                    :text="t('invoices.empty.text')"
+                >
+                    <button type="button" class="btn btn-primary" @click="openCreate">{{ t('invoices.empty.button') }}</button>
+                </EmptyState>
+
+                <EmptyState
+                    v-else-if="filtered.length === 0"
+                    :title="search ? t('common.nothingFound', { query: search }) : t('invoices.table.noResults')"
+                >
+                    <button type="button" class="btn btn-secondary" @click="resetFilters">{{ t('invoices.table.showAll') }}</button>
+                </EmptyState>
+
+                <template v-else>
+                    <InvoiceCardList
+                        class="lg:hidden"
+                        :invoices="filtered"
+                        :invoice_statuses="invoice_statuses"
+                        @edit="openEdit"
+                    />
+
+                    <table class="app-table hidden table-fixed lg:table">
+                        <thead>
+                            <tr>
+                                <th>{{ t('invoices.table.clientAndNumber') }}</th>
+                                <th class="hidden w-[13%] xl:table-cell">{{ t('invoices.table.issued') }}</th>
+                                <th class="w-[108px] xl:w-[13%]">{{ t('invoices.table.due') }}</th>
+                                <th class="w-[122px] !text-right xl:w-[15%]">{{ t('invoices.table.amount') }}</th>
+                                <th class="w-[172px] !pl-5 xl:w-[18%] xl:!pl-8">{{ t('invoices.table.status') }}</th>
+                                <th class="w-[104px] xl:w-[116px]"><span class="sr-only">{{ t('common.actions') }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="invoice in filtered" :key="invoice.id" class="cursor-pointer" @click="openEdit(invoice)">
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <ClientAvatar :name="invoice.recipient_name" />
+                                        <div class="min-w-0">
+                                            <button
+                                                type="button"
+                                                class="block max-w-full truncate rounded-check text-left font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                                :title="invoice.recipient_name ?? undefined"
+                                                @click.stop="openEdit(invoice)"
+                                            >
+                                                {{ invoice.recipient_name || '—' }}
+                                            </button>
+                                            <p class="truncate text-[13px] text-gray-600">{{ invoice.number }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="hidden whitespace-nowrap xl:table-cell">{{ formatDate(invoice.issue_date) }}</td>
+                                <td class="whitespace-nowrap">
+                                    {{ formatDate(invoice.due_date) }}
+                                    <p v-if="daysLate(invoice)" class="text-[13px] text-danger">{{ t('invoices.table.late', daysLate(invoice)) }}</p>
+                                </td>
+                                <td class="whitespace-nowrap text-right font-bold tabular-nums text-gray-900">{{ formatAmount(invoice.total_price) }} {{ invoice.currency_symbol }}</td>
+                                <td class="!pl-5 xl:!pl-8"><InvoiceStatusSelect :invoice="invoice" :statuses="invoice_statuses" /></td>
+                                <td><InvoiceRowActions :invoice="invoice" @edit="openEdit(invoice)" /></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </template>
             </div>
         </div>
     </AuthenticatedLayout>
 
     <InvoiceDrawer
-        :key="editingInvoice?.id ?? 'create'"
+        :key="drawerKey"
         :show="showDrawer"
         :invoice="editingInvoice"
+        :created-recipient="createdRecipient"
         :recipients="recipients"
         :suggested-number="suggested_number"
         :currencies="currencies"
@@ -72,32 +102,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import AppSelect from '@/Components/AppSelect.vue';
+import { computed, ref, watch } from 'vue';
+import { Head } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import EmptyState from '@/Components/EmptyState.vue';
+import ClientAvatar from '@/Components/ClientAvatar.vue';
 import PageHeader from '@/Components/PageHeader.vue';
+import SearchInput from '@/Components/SearchInput.vue';
 import InvoiceCardList from '@/Pages/Invoices/Components/InvoiceCardList.vue';
 import InvoiceDrawer from '@/Pages/Invoices/Components/InvoiceDrawer.vue';
-import { Head, router } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import { useI18n } from 'vue-i18n';
+import InvoiceFilters from '@/Pages/Invoices/Components/InvoiceFilters.vue';
+import InvoiceRowActions from '@/Pages/Invoices/Components/InvoiceRowActions.vue';
+import InvoiceStatusSelect from '@/Pages/Invoices/Components/InvoiceStatusSelect.vue';
+import { INVOICE_FILTERS, daysLate, invoiceGroup, matchesSearch, type InvoiceFilter } from '@/Pages/Invoices/Utils/invoiceFilters';
 import { formatAmount, formatDate } from '@/utils/formatters';
-import { invoiceStatusLabel } from '@/Pages/Invoices/Utils/helpers';
 import type { InvoiceResource, InvoiceStatusResource, RecipientResource, CurrencyResource, VatTypeResource } from '@/types';
 
 const { t } = useI18n();
 
-interface InvoiceStats {
-    total_invoiced: number
-    paid: number
-    awaiting: number
-    overdue: number
-    draft: number
-}
-
 const props = defineProps<{
     invoices: InvoiceResource[]
-    invoice_stats: InvoiceStats
     invoice_statuses: InvoiceStatusResource[]
     recipients: RecipientResource[]
     currencies: CurrencyResource[]
@@ -105,45 +130,52 @@ const props = defineProps<{
     suggested_number: string
     default_currency_id?: number | null
     editing_invoice?: InvoiceResource | null
+    creating?: boolean
+    /** Client just created from the invoice panel. */
+    preselected_recipient?: RecipientResource | null
 }>();
 
-const showDrawer = ref(!!props.editing_invoice);
+// The dashboard links here with ?status=overdue or ?new=1.
+const query = new URLSearchParams(window.location.search);
+const requestedFilter = query.get('status') as InvoiceFilter | null;
+
+const filter = ref<InvoiceFilter>(requestedFilter && INVOICE_FILTERS.includes(requestedFilter) ? requestedFilter : 'all');
+const search = ref('');
+
+const filtered = computed(() =>
+    props.invoices.filter((invoice) =>
+        (filter.value === 'all' || invoiceGroup(invoice) === filter.value)
+        && matchesSearch(search.value, [invoice.number, invoice.recipient_name]),
+    ),
+);
+
+const currencySymbol = computed(() => props.currencies.find(({ id }) => id === props.default_currency_id)?.symbol ?? '€');
+
+const showDrawer = ref(!!props.editing_invoice || !!props.creating || query.has('new'));
 const editingInvoice = ref<InvoiceResource | null>(props.editing_invoice ?? null);
 
-const headers = computed(() => [
-    t('invoices.table.number'),
-    t('invoices.table.client'),
-    t('invoices.table.created'),
-    t('invoices.table.amount'),
-    t('invoices.table.status'),
-    '',
-]);
+// Remounts the form on every opening, so it never shows values from the previous one.
+const drawerKey = ref(0);
+
+const createdRecipient = ref<RecipientResource | null>(props.preselected_recipient ?? null);
+watch(() => props.preselected_recipient, (recipient) => { createdRecipient.value = recipient ?? null; });
 
 function openCreate() {
+    createdRecipient.value = null;
     editingInvoice.value = null;
+    drawerKey.value++;
     showDrawer.value = true;
 }
 
 function openEdit(invoice: InvoiceResource) {
+    createdRecipient.value = null;
     editingInvoice.value = invoice;
+    drawerKey.value++;
     showDrawer.value = true;
 }
 
-const statusOptions = computed(() =>
-    (props.invoice_statuses || []).map((s) => ({
-        value: s.id,
-        label: invoiceStatusLabel(s.code, s.name),
-    }))
-);
-
-function updateStatus(invoice: InvoiceResource, newStatusId: unknown): void {
-    const id = newStatusId != null ? Number(newStatusId) : null;
-    if (id === invoice.invoice_status_id) return;
-    router.patch(route('invoices.update-status', invoice.id), { invoice_status_id: id });
-}
-
-function confirmDeleteInvoice(invoice: InvoiceResource): void {
-    if (!confirm(t('invoices.table.deleteConfirm', { number: invoice.number }))) return;
-    router.delete(route('invoices.destroy', invoice.id));
+function resetFilters() {
+    filter.value = 'all';
+    search.value = '';
 }
 </script>

@@ -60,6 +60,23 @@ class InvoiceServiceTest extends TestCase
         $this->assertEquals($today . '-2', $number);
     }
 
+    public function test_suggested_number_skips_numbers_of_deleted_invoices(): void
+    {
+        $today = now()->format('Ymd');
+
+        foreach ([$today, $today . '-2', $today . '-3'] as $number) {
+            Invoice::factory()->create([
+                'user_id' => $this->user->id,
+                'number' => $number,
+                'currency_id' => Currency::first()->id,
+                'invoice_status_id' => InvoiceStatus::getByCode(InvoiceStatusCode::Draft)->id,
+            ]);
+        }
+        Invoice::whereIn('number', [$today, $today . '-3'])->delete();
+
+        $this->assertSame($today . '-4', $this->service->getSuggestedNumber($this->user->id));
+    }
+
     public function test_create_invoice_calculates_vat_correctly(): void
     {
         $currency = Currency::first();
@@ -78,6 +95,7 @@ class InvoiceServiceTest extends TestCase
                 recipientStreet: 'Test Street',
                 recipientStreetNum: '1',
                 recipientCity: 'Test City',
+                recipientZip: null,
                 recipientState: 'SK',
                 recipientIco: null,
                 recipientDic: null,
@@ -103,6 +121,49 @@ class InvoiceServiceTest extends TestCase
         $this->assertCount(1, $invoice->items);
     }
 
+    public function test_create_invoice_rounds_half_cents_up(): void
+    {
+        $currency = Currency::first();
+        $vat23 = VatType::where('code', '23')->first();
+
+        $data = new InvoiceDTO(
+            userId: $this->user->id,
+            number: 'TEST-001',
+            variableSymbol: 'VS-001',
+            issueDate: now(),
+            dueDate: now()->addDays(14),
+            currencyId: $currency->id,
+            recipientId: null,
+            recipient: new InvoiceRecipientDTO(
+                recipientName: 'Test Recipient',
+                recipientStreet: 'Test Street',
+                recipientStreetNum: '1',
+                recipientCity: 'Test City',
+                recipientZip: null,
+                recipientState: 'SK',
+                recipientIco: null,
+                recipientDic: null,
+                recipientIcDph: null,
+                recipientIban: null,
+            ),
+            items: [
+                new InvoiceItemDTO(
+                    name: 'Service A',
+                    quantity: 2.5,
+                    unitPrice: 22.99,
+                    unit: 'hrs',
+                    vatTypeId: $vat23->id,
+                ),
+            ],
+        );
+
+        $invoice = $this->service->createInvoice($data);
+
+        $this->assertEquals(57.48, (float) $invoice->wo_vat_price);
+        $this->assertEquals(13.22, (float) $invoice->vat_price);
+        $this->assertEquals(70.70, (float) $invoice->total_price);
+    }
+
     public function test_create_invoice_with_exempt_vat(): void
     {
         $currency = Currency::first();
@@ -121,6 +182,7 @@ class InvoiceServiceTest extends TestCase
                 recipientStreet: null,
                 recipientStreetNum: null,
                 recipientCity: null,
+                recipientZip: null,
                 recipientState: null,
                 recipientIco: null,
                 recipientDic: null,
@@ -196,6 +258,7 @@ class InvoiceServiceTest extends TestCase
                 recipientStreet: null,
                 recipientStreetNum: null,
                 recipientCity: null,
+                recipientZip: null,
                 recipientState: null,
                 recipientIco: null,
                 recipientDic: null,

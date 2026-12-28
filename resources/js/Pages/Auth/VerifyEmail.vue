@@ -21,7 +21,7 @@ const verificationLinkSent = computed(
 
 <template>
     <GuestLayout
-        :eyebrow="t('auth.verifyEmail.eyebrow')"
+        :card-title="t('auth.verifyEmail.cardTitle')"
         :title="t('auth.verifyEmail.title')"
         :lead="t('auth.verifyEmail.description')"
     >
@@ -34,7 +34,6 @@ const verificationLinkSent = computed(
         <form class="g-form" @submit.prevent="submit">
             <button type="submit" class="g-pill g-pill--block" :disabled="form.processing">
                 {{ t('auth.verifyEmail.submit') }}
-                <span class="g-knob"><i class="pi pi-arrow-right" /></span>
             </button>
         </form>
 

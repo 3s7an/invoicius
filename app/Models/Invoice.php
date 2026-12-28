@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\InvoiceStatusCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $recipient_street
  * @property string|null $recipient_street_num
  * @property string|null $recipient_city
+ * @property string|null $recipient_zip
  * @property string|null $recipient_state
  * @property string|null $recipient_ico
  * @property string|null $recipient_dic
@@ -43,6 +45,39 @@ class Invoice extends Model
     /** @use HasFactory<\Database\Factories\InvoiceFactory> */
     use HasFactory, SoftDeletes;
 
+    /**
+     * Unpaid invoices past their due date, also those not yet marked as overdue.
+     */
+    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    protected function pastDue(Builder $query): Builder
+    {
+        return $query->whereDate('due_date', '<', today())
+            ->whereHas('invoiceStatus', fn (Builder $status) => $status->whereIn('code', [
+                InvoiceStatusCode::Sent->value,
+                InvoiceStatusCode::Overdue->value,
+            ]));
+    }
+
+    /**
+     * Unpaid invoices due today or in the next days.
+     */
+    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    protected function dueWithin(Builder $query, int $days): Builder
+    {
+        return $query->whereDate('due_date', '>=', today())
+            ->whereDate('due_date', '<=', today()->addDays($days))
+            ->whereRelation('invoiceStatus', 'code', InvoiceStatusCode::Sent->value);
+    }
+
+    /**
+     * Amounts in different currencies must not be added up.
+     */
+    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    protected function inCurrency(Builder $query, ?int $currencyId): Builder
+    {
+        return $query->when($currencyId, fn (Builder $q) => $q->where('currency_id', $currencyId));
+    }
+
     #[\Illuminate\Database\Eloquent\Attributes\Scope]
     protected function forUser(Builder $query, int $userId): Builder
     {
@@ -59,6 +94,7 @@ class Invoice extends Model
         'recipient_street',
         'recipient_street_num',
         'recipient_city',
+        'recipient_zip',
         'recipient_state',
         'recipient_ico',
         'recipient_dic',

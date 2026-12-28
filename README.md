@@ -13,7 +13,7 @@ Invoicing web application – invoice and client management, PDF export, schedul
   </tr>
   <tr>
     <td><img src="readme-photos/invoicius3.png" alt="Clients" /></td>
-    <td><img src="readme-photos/invoicius4.png" alt="Automations" /></td>
+    <td><img src="readme-photos/invoicius4.png" alt="Helpers" /></td>
   </tr>
 </table>
 
@@ -29,11 +29,11 @@ Invoicing web application – invoice and client management, PDF export, schedul
 
 ## Features
 
-- **Dashboard** – KPI stats, invoice status chart, recent invoices, active automations
-- **Invoices** – list, create/edit (line items, VAT, recipient), status changes, PDF export with IBAN payment details
+- **Dashboard** – invoiced amount by status, overdue amount, recent invoices, helpers
+- **Invoices** – list with status filters and search, create/edit (line items, VAT, recipient), status changes, PDF export with IBAN payment details in one of six designs
 - **Clients** – CRUD, linked to invoices
-- **Automations** – monthly report, automatic invoice generation, due-date reminders
-- **Profile** – billing details, logo and invoice color
+- **Helpers** – scheduled automations: automatic invoice generation, monthly report, due-date reminders (`automatization` in the code)
+- **Profile** – billing details, invoice PDF design
 
 ## Architecture
 
