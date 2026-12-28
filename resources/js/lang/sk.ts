@@ -367,6 +367,18 @@ export default {
             defaultCurrency: 'Predvolená mena',
             defaultVatType: 'Predvolený typ DPH',
         },
+        invoiceDesign: {
+            title: 'Vzhľad faktúry',
+            description: 'Podľa neho sa vytvorí PDF každej faktúry, aj tých starších.',
+            options: {
+                clean: 'Čistá',
+                header: 'Zelená hlavička',
+                receipt: 'Bloček',
+                panel: 'Bočný panel',
+                classic: 'Klasika',
+                big_total: 'Veľká suma',
+            },
+        },
         invoiceSettings: {
             title: 'Nastavenia faktúry',
             description: 'Logo zobrazené na PDF faktúrach.',

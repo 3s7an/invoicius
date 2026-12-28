@@ -367,6 +367,18 @@ export default {
             defaultCurrency: 'Default currency',
             defaultVatType: 'Default VAT type',
         },
+        invoiceDesign: {
+            title: 'Invoice design',
+            description: 'Used for the PDF of every invoice, including older ones.',
+            options: {
+                clean: 'Clean',
+                header: 'Green header',
+                receipt: 'Receipt',
+                panel: 'Side panel',
+                classic: 'Classic',
+                big_total: 'Big total',
+            },
+        },
         invoiceSettings: {
             title: 'Invoice settings',
             description: 'Logo shown on PDF invoices.',

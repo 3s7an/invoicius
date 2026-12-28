@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 import DeleteUserForm from './Components/DeleteUserForm.vue';
 import BillingDetailsForm from './Components/BillingDetailsForm.vue';
 import ProfileInvoiceSettingsSection from './Components/ProfileInvoiceSettingsSection.vue';
+import InvoiceDesignForm from './Components/InvoiceDesignForm.vue';
 import UpdatePasswordForm from './Components/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Components/UpdateProfileInformationForm.vue';
 import { useProfileForms } from './Composables/useProfileForms';
@@ -56,6 +57,8 @@ const {
                     :vat-types="vat_types"
                 />
             </form>
+
+            <InvoiceDesignForm />
 
             <UpdatePasswordForm />
 

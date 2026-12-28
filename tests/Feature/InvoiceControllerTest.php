@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\InvoiceDesign;
 use App\Enums\InvoiceStatusCode;
 use App\Models\Currency;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\InvoiceStatus;
 use App\Models\User;
+use App\Models\VatType;
 use App\Services\InvoicePdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
@@ -79,15 +82,51 @@ class InvoiceControllerTest extends TestCase
         $invoice = Invoice::firstOrFail();
         $this->assertSame('010 01', $invoice->recipient_zip);
 
-        $html = view('pdf.invoice', [
-            'invoice' => $invoice,
-            'issuer' => $this->user,
-            'currencySymbol' => '€',
-            'logoDataUrl' => null,
-            'paymentIban' => null,
-            'unitLabels' => __('invoice.units'),
-        ])->render();
-        $this->assertStringContainsString('010 01 Žilina', $html);
+        $data = app(InvoicePdfService::class)->viewData($invoice);
+        foreach (InvoiceDesign::cases() as $design) {
+            $this->assertStringContainsString('010 01 Žilina', view($design->view(), $data)->render(), $design->value);
+        }
+    }
+
+    public function test_pdf_uses_the_design_chosen_by_the_user(): void
+    {
+        $invoice = $this->makeInvoice();
+
+        foreach (InvoiceDesign::cases() as $design) {
+            $this->user->update(['invoice_design' => $design]);
+
+            $pdf = app(InvoicePdfService::class)->getPdfDownloadResponse($invoice->fresh());
+
+            $this->assertSame($design->view(), $pdf->viewName);
+            $this->assertStringStartsWith('%PDF', (string) base64_decode($pdf->base64()));
+        }
+    }
+
+    public function test_pdf_splits_vat_by_rate(): void
+    {
+        $invoice = $this->makeInvoice(['wo_vat_price' => 300, 'vat_price' => 42, 'total_price' => 342]);
+        foreach (['23' => 23, '19' => 19, 'OSVO' => 0] as $code => $vat) {
+            InvoiceItem::create([
+                'invoice_id' => $invoice->id,
+                'vat_type_id' => VatType::where('code', (string) $code)->firstOrFail()->id,
+                'name' => 'Item',
+                'quantity' => 1,
+                'unit_price' => 100,
+                'line_wo_vat' => 100,
+                'line_total' => 100 + $vat,
+            ]);
+        }
+
+        $service = app(InvoicePdfService::class);
+        $data = $service->viewData($invoice->fresh());
+        $this->assertCount(3, $data['vatRecap']);
+        $this->assertCount(5, $data['sums']);
+
+        // Totals that the items do not add up to are printed as they were issued.
+        $invoice->update(['vat_price' => 50, 'total_price' => 350]);
+        $data = $service->viewData($invoice->fresh());
+        $this->assertSame([], $data['vatRecap']);
+        $this->assertCount(2, $data['sums']);
     }
 
     public function test_user_can_create_invoice(): void

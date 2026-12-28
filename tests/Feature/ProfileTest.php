@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\InvoiceDesign;
 use App\Models\Currency;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -191,5 +192,25 @@ class ProfileTest extends TestCase
         $user->refresh();
 
         $this->assertNotNull($user->companyLogo);
+    }
+
+    public function test_user_can_choose_the_invoice_design(): void
+    {
+        $user = User::factory()->create();
+        $this->assertSame(InvoiceDesign::Clean, $user->fresh()->invoice_design);
+
+        $this->actingAs($user)
+            ->patch(route('profile.invoice-settings.update'), ['invoice_design' => 'receipt'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+        $this->assertSame(InvoiceDesign::Receipt, $user->fresh()->invoice_design);
+
+        $this->actingAs($user)
+            ->patch(route('profile.invoice-settings.update'), ['invoice_design' => 'unknown'])
+            ->assertSessionHasErrors('invoice_design');
+        $this->assertSame(InvoiceDesign::Receipt, $user->fresh()->invoice_design);
+
+        $this->actingAs($user)->get('/profile')
+            ->assertInertia(fn ($page) => $page->where('auth.user.invoice_design', 'receipt'));
     }
 }

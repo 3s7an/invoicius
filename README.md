@@ -30,10 +30,10 @@ Invoicing web application – invoice and client management, PDF export, schedul
 ## Features
 
 - **Dashboard** – invoiced amount by status, overdue amount, recent invoices, helpers
-- **Invoices** – list with status filters and search, create/edit (line items, VAT, recipient), status changes, PDF export with IBAN payment details
+- **Invoices** – list with status filters and search, create/edit (line items, VAT, recipient), status changes, PDF export with IBAN payment details in one of six designs
 - **Clients** – CRUD, linked to invoices
 - **Helpers** – scheduled automations: automatic invoice generation, monthly report, due-date reminders (`automatization` in the code)
-- **Profile** – billing details, logo and invoice color
+- **Profile** – billing details, invoice PDF design
 
 ## Architecture
 

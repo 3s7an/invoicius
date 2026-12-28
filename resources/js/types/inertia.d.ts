@@ -1,5 +1,6 @@
 import type { PageProps as InertiaPageProps } from '@inertiajs/core'
 import type { route as Ziggy } from 'ziggy-js'
+import type { InvoiceDesign } from '@/Pages/Profile/Utils/invoiceDesigns'
 
 declare global {
     const route: typeof Ziggy
@@ -30,6 +31,7 @@ export interface AuthUser {
     iban: string | null
     currency_id: number | null
     default_vat_type_id: number | null
+    invoice_design: InvoiceDesign
 }
 
 export type AppLocale = 'sk' | 'en'

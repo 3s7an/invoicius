@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\InvoiceDesign;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,7 @@ use Illuminate\Notifications\Notifiable;
  * @property int|null $currency_id
  * @property int|null $company_logo_id
  * @property int|null $default_vat_type_id
+ * @property InvoiceDesign $invoice_design
  * @property string|null $street
  * @property string|null $city
  * @property \Illuminate\Support\Carbon|null $email_verified_at
@@ -54,7 +56,13 @@ class User extends Authenticatable implements MustVerifyEmail
         'currency_id',
         'company_logo_id',
         'invoice_color_id',
+        'invoice_design',
         'default_vat_type_id',
+    ];
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'invoice_design' => InvoiceDesign::Clean->value,
     ];
 
     /**
@@ -77,6 +85,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'invoice_design' => InvoiceDesign::class,
         ];
     }
 
