@@ -21,7 +21,7 @@ const verificationLinkSent = computed(
 
 <template>
     <GuestLayout
-        :eyebrow="t('auth.verifyEmail.eyebrow')"
+        :card-title="t('auth.verifyEmail.cardTitle')"
         :title="t('auth.verifyEmail.title')"
         :lead="t('auth.verifyEmail.description')"
     >

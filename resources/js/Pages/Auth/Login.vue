@@ -29,9 +29,10 @@ const submit = () => {
 
 <template>
     <GuestLayout
-        :eyebrow="t('auth.login.title')"
+        :card-title="t('auth.login.title')"
         :title="t('auth.login.heading')"
         :lead="t('auth.login.lead')"
+        split-title
     >
         <Head :title="t('auth.login.title')" />
 

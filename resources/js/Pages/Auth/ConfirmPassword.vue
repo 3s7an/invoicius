@@ -19,7 +19,7 @@ const submit = () => {
 
 <template>
     <GuestLayout
-        :eyebrow="t('auth.confirmPassword.eyebrow')"
+        :card-title="t('auth.confirmPassword.cardTitle')"
         :title="t('auth.confirmPassword.title')"
         :lead="t('auth.confirmPassword.description')"
     >
