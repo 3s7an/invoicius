@@ -42,6 +42,7 @@ const year = new Date().getFullYear();
             <div class="legal" data-stagger-item>
                 <span>Invoicius · {{ year }}</span>
                 <span>invoicius.online</span>
+                <span>Developed by <a href="https://www.tristanprekop.com" target="_blank" rel="noopener">tristanprekop.com</a></span>
             </div>
         </div>
     </footer>
@@ -90,6 +91,7 @@ const year = new Date().getFullYear();
     color: var(--g-tray);
     white-space: nowrap;
     user-select: none;
+    pointer-events: none; /* overlaps the row with links below */
     text-align: center;
     transform: translateY(6%);
 }
@@ -102,6 +104,14 @@ const year = new Date().getFullYear();
     border-top: 1px solid var(--g-line);
     font: 400 12.5px/1.4 var(--g-font-data);
     color: var(--g-faint);
+}
+.legal a {
+    color: var(--g-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.legal a:hover {
+    color: var(--g-accent);
 }
 @media (max-width: 720px) {
     .foot { grid-template-columns: 1fr 1fr; }
