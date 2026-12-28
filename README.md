@@ -100,7 +100,7 @@ npm run docker:rector        # Rector refactors — apply
 
 ## Deploy
 
-Push to `main` → GitHub Actions: BE tests + FE tests (parallel) → Docker image → GHCR → SSH deploy → `php artisan migrate --force`.
+Push to `main` → GitHub Actions: BE tests + FE tests (parallel) → Docker image → GHCR → SSH deploy. Migrations run when the web container starts (`docker/entrypoint.sh`).
 
 The server must also run `php artisan schedule:work` and `php artisan queue:work` (see the `scheduler` and `queue` services in `docker-compose.yml`), and `MAIL_*` must point to a real SMTP server.
 
