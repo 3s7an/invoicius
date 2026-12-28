@@ -15,16 +15,22 @@ export interface RecipientFormData {
     ic_dph: string
     iban: string
     from_invoice: boolean
+    from_first_steps: boolean
 }
+
+/** Most clients are from Slovakia, so the country does not have to be picked. */
+const DEFAULT_COUNTRY = 'SK';
 
 export function createRecipientFormDefaults({
     mode,
     recipient,
     fromInvoice,
+    fromFirstSteps,
 }: {
     mode?: 'create' | 'edit'
     recipient?: RecipientResource | null
     fromInvoice?: boolean
+    fromFirstSteps?: boolean
 }): RecipientFormData {
     const isEdit = mode === 'edit';
     const source = recipient ?? null;
@@ -37,12 +43,13 @@ export function createRecipientFormDefaults({
         street_num: isEdit ? (source?.street_num ?? '') : '',
         city: isEdit ? (source?.city ?? '') : '',
         zip: isEdit ? (source?.zip ?? '') : '',
-        state: isEdit ? (source?.state ?? '') : '',
+        state: isEdit ? (source?.state ?? '') : DEFAULT_COUNTRY,
         ico: isEdit ? (source?.ico ?? '') : '',
         dic: isEdit ? (source?.dic ?? '') : '',
         ic_dph: isEdit ? (source?.ic_dph ?? '') : '',
         iban: isEdit ? (source?.iban ?? '') : '',
         from_invoice: Boolean(fromInvoice),
+        from_first_steps: Boolean(fromFirstSteps),
     };
 }
 
@@ -61,5 +68,6 @@ export function recipientPayload(data: RecipientFormData) {
         ic_dph: nullIfBlank(data.ic_dph),
         iban: nullIfBlank(data.iban),
         from_invoice: Boolean(data.from_invoice),
+        from_first_steps: Boolean(data.from_first_steps),
     };
 }

@@ -1,55 +1,28 @@
 <template>
-    <section class="space-y-6">
-        <header>
-            <h2 class="text-lg font-medium text-gray-900">{{ t('profile.deleteAccount.title') }}</h2>
-            <p class="mt-1 text-sm text-gray-600">
-                {{ t('profile.deleteAccount.description') }}
-            </p>
-        </header>
+    <ProfileSection :title="t('profile.deleteAccount.title')" :description="t('profile.deleteAccount.description')">
+        <SecondaryButton class="!text-danger" @click="confirmUserDeletion">{{ t('profile.deleteAccount.button') }}</SecondaryButton>
 
-        <DangerButton @click="confirmUserDeletion">{{ t('profile.deleteAccount.button') }}</DangerButton>
+        <Modal :show="confirmingUserDeletion" max-width="lg" :label="t('profile.deleteAccount.confirmTitle')" @close="closeModal">
+            <div class="p-5 sm:p-6">
+                <h2 class="text-lg font-bold text-gray-900">{{ t('profile.deleteAccount.confirmTitle') }}</h2>
+                <p class="mt-1 text-[15px] text-gray-600">{{ t('profile.deleteAccount.confirmDescription') }}</p>
 
-        <Modal :show="confirmingUserDeletion" @close="closeModal">
-            <div class="p-6">
-                <h2 class="text-lg font-medium text-gray-900">{{ t('profile.deleteAccount.confirmTitle') }}</h2>
-                <p class="mt-1 text-sm text-gray-600">
-                    {{ t('profile.deleteAccount.confirmDescription') }}
-                </p>
-
-                <div class="mt-6">
-                    <InputLabel for="password" :value="t('common.password')" class="sr-only" />
-                    <TextInput
-                        id="password"
-                        ref="passwordInput"
-                        v-model="form.password"
-                        type="password"
-                        class="mt-1 block w-3/4"
-                        :placeholder="t('profile.deleteAccount.passwordPlaceholder')"
-                        @keyup.enter="deleteUser"
-                    />
-                    <InputError :message="form.errors.password" class="mt-2" />
-                </div>
-
-                <div class="mt-6 flex justify-end">
-                    <SecondaryButton @click="closeModal">{{ t('common.cancel') }}</SecondaryButton>
-                    <DangerButton
-                        class="ms-3"
-                        :class="{ 'opacity-25': form.processing }"
-                        :disabled="form.processing"
-                        @click="deleteUser"
-                    >
-                        {{ t('profile.deleteAccount.button') }}
-                    </DangerButton>
-                </div>
+                <FormField id="delete-password" class="mt-5" :label="t('common.password')" :error="form.errors.password">
+                    <TextInput id="delete-password" ref="passwordInput" v-model="form.password" type="password" autocomplete="current-password" @keyup.enter="deleteUser" />
+                </FormField>
+            </div>
+            <div class="flex justify-end gap-2 border-t border-gray-200 px-5 py-3.5 sm:px-6">
+                <SecondaryButton @click="closeModal">{{ t('common.cancel') }}</SecondaryButton>
+                <DangerButton type="button" :disabled="form.processing" @click="deleteUser">{{ t('profile.deleteAccount.button') }}</DangerButton>
             </div>
         </Modal>
-    </section>
+    </ProfileSection>
 </template>
 
 <script setup lang="ts">
+import ProfileSection from './ProfileSection.vue';
 import DangerButton from '@/Components/DangerButton.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
+import FormField from '@/Components/FormField.vue';
 import Modal from '@/Components/Modal.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -86,5 +59,3 @@ const closeModal = (): void => {
     form.reset();
 };
 </script>
-
-

@@ -1,29 +1,18 @@
-<script setup>
-defineProps({
-    title: {
-        type: String,
-        required: true,
-    },
-});
+<script setup lang="ts">
+defineProps<{ title: string }>();
 </script>
 
 <template>
-    <div class="mb-4">
-        <div class="flex items-start justify-between gap-3">
-            <h1 class="min-w-0 flex-1 text-2xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-3xl">
-                {{ title }}
-            </h1>
-
-            <div
-                v-if="$slots.actions"
-                class="flex shrink-0 flex-wrap items-center justify-end gap-2"
-            >
-                <slot name="actions" />
-            </div>
+    <div class="mb-5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-bold leading-tight text-gray-900 sm:text-3xl">{{ title }}</h1>
+            <p v-if="$slots.subtitle" class="mt-0.5 text-[15px] text-gray-600">
+                <slot name="subtitle" />
+            </p>
         </div>
 
-        <p v-if="$slots.subtitle" class="mt-1 text-sm text-gray-600">
-            <slot name="subtitle" />
-        </p>
+        <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <slot name="actions" />
+        </div>
     </div>
 </template>

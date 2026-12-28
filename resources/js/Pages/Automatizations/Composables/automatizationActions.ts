@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import type { FormDataConvertible } from '@inertiajs/core';
+import { useConfirm } from '@/composables/useConfirm';
 import { i18n } from '@/i18n';
 import { AutomatizationType } from '@/Pages/Automatizations/Utils/automatizationTypes';
 import { toDateString } from '@/utils/formatters';
@@ -8,6 +9,9 @@ import type { Automatization } from '../Utils/types';
 type Payload = Record<string, FormDataConvertible>;
 
 export function useAutomatizationActions() {
+    const { t } = i18n.global;
+    const { confirm } = useConfirm();
+
     function buildUpdatePayload(automatization: Automatization, overrides: Payload = {}): Payload {
         const payload: Payload = {
             type: automatization.type,
@@ -32,12 +36,14 @@ export function useAutomatizationActions() {
         );
     }
 
-    function confirmDelete(automatization: Automatization): void {
-        if (!confirm(i18n.global.t('automatizations.deleteConfirm', { label: automatization.type_label }))) return;
-
-        router.delete(route('automatizations.destroy', automatization.id), {
-            preserveScroll: true,
+    async function confirmDelete(automatization: Automatization): Promise<void> {
+        const confirmed = await confirm({
+            title: t('automatizations.deleteTitle', { label: automatization.type_label }),
+            message: t('automatizations.deleteMessage'),
+            confirmLabel: t('automatizations.deleteButton'),
         });
+
+        if (confirmed) router.delete(route('automatizations.destroy', automatization.id), { preserveScroll: true });
     }
 
     return { toggleActive, confirmDelete };

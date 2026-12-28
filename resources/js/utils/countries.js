@@ -1,8 +1,5 @@
-/**
- * Fallback list when Intl.supportedValuesOf('region') is not available (e.g. older browsers).
- * ISO 3166-1 alpha-2 code -> English name.
- */
-const FALLBACK_COUNTRIES = [
+/** ISO 3166-1 alpha-2 codes with English names; the app shows them translated by Intl.DisplayNames. */
+export const COUNTRY_LIST = [
     { code: 'AF', name: 'Afghanistan' },
     { code: 'AX', name: 'Åland Islands' },
     { code: 'AL', name: 'Albania' },
@@ -253,20 +250,3 @@ const FALLBACK_COUNTRIES = [
     { code: 'ZM', name: 'Zambia' },
     { code: 'ZW', name: 'Zimbabwe' },
 ];
-
-function localizeCountryList(entries) {
-    try {
-        const displayNames = new Intl.DisplayNames(['sk'], { type: 'region' });
-        return entries
-            .map(({ code }) => ({
-                code,
-                name: displayNames.of(code) || code,
-            }))
-            .sort((a, b) => a.name.localeCompare(b.name, 'sk'));
-    } catch {
-        return [...entries].sort((a, b) => a.name.localeCompare(b.name));
-    }
-}
-
-/** Sorted by name for display (Slovak labels when Intl is available). */
-export const FALLBACK_COUNTRY_LIST = localizeCountryList(FALLBACK_COUNTRIES);

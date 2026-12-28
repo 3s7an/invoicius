@@ -1,201 +1,124 @@
-/* ============================================================
-   Invoicius — Design Tokens
-   ============================================================ */
-:root {
-    /* --- Brand · Emerald --------------------------------- */
-    --emerald-50:  #ecfdf5;
-    --emerald-100: #d1fae5;
-    --emerald-200: #a7f3d0;
-    --emerald-300: #6ee7b7;
-    --emerald-400: #34d399;
-    --emerald-500: #10b981;
-    --emerald-600: #059669;
-    --emerald-700: #047857;
-    --emerald-800: #065f46;
-    --emerald-900: #064e3b;
-    --emerald-950: #022c22;
-
-    --primary:          var(--emerald-500);
-    --primary-hover:    var(--emerald-600);
-    --primary-active:   var(--emerald-700);
-    --primary-soft:     var(--emerald-50);
-    --primary-contrast: #ffffff;
-
-    /* --- Neutrals · Gray --------------------------------- */
-    --gray-50:  #f9fafb;
-    --gray-100: #f3f4f6;
-    --gray-200: #e5e7eb;
-    --gray-300: #d1d5db;
-    --gray-400: #9ca3af;
-    --gray-500: #6b7280;
-    --gray-600: #4b5563;
-    --gray-700: #374151;
-    --gray-800: #1f2937;
-    --gray-900: #111827;
-    --gray-950: #030712;
-
-    /* --- Invoice status palette -------------------------- */
-    --status-paid:          #06b6d4;
-    --status-paid-soft:     #ecfeff;
-    --status-paid-text:     #0e7490;
-    --status-awaiting:      #f59e0b;
-    --status-awaiting-soft: #fffbeb;
-    --status-awaiting-text: #b45309;
-    --status-overdue:       #ef4444;
-    --status-overdue-soft:  #fef2f2;
-    --status-overdue-text:  #b91c1c;
-    --status-draft:         #94a3b8;
-    --status-draft-soft:    #f1f5f9;
-    --status-draft-text:    #475569;
-    --status-sent:          #0ea5e9;
-    --status-sent-soft:     #f0f9ff;
-    --status-sent-text:     #0369a1;
-
-    /* --- Semantic ---------------------------------------- */
-    --success:      var(--emerald-600);
-    --success-soft: var(--emerald-100);
-    --success-text: var(--emerald-700);
-    --danger:       var(--status-overdue);
-    --danger-soft:  var(--status-overdue-soft);
-    --danger-text:  var(--status-overdue-text);
-    --warn:         var(--status-awaiting);
-    --info:         var(--status-sent);
-
-    /* --- Dashboard KPI accents -------------------------- */
-    --accent-sky:         #0284c7;
-    --accent-sky-soft:    #f0f9ff;
-    --accent-violet:      #7c3aed;
-    --accent-violet-soft: #f5f3ff;
-    --accent-amber:       #d97706;
-    --accent-amber-soft:  #fffbeb;
-    --accent-indigo:      #6366f1;
-
-    /* --- Surfaces & borders ----------------------------- */
-    --surface-app:   var(--gray-100);
-    --surface-card:  #ffffff;
-    --surface-muted: var(--gray-50);
-    --surface-nav:   var(--emerald-500);
-    --border:        var(--gray-200);
-    --border-subtle: var(--gray-100);
-    --border-strong: var(--gray-300);
-
-    /* --- Text ------------------------------------------- */
-    --text-strong:      var(--gray-900);
-    --text-body:        var(--gray-700);
-    --text-muted:       var(--gray-500);
-    --text-faint:       var(--gray-400);
-    --text-on-primary:  #ffffff;
-    --text-link:        var(--gray-600);
-
-    /* --- Focus ------------------------------------------ */
-    --focus-ring: color-mix(in srgb, var(--primary) 45%, transparent);
-
-    /* --- Typography ------------------------------------- */
-    --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system,
-        "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-    --text-xs:   0.75rem;
-    --text-sm:   0.875rem;
-    --text-base: 1rem;
-    --text-lg:   1.125rem;
-    --text-xl:   1.25rem;
-    --text-2xl:  1.5rem;
-    --text-3xl:  1.875rem;
-    --text-4xl:  2.25rem;
-
-    --weight-normal:   400;
-    --weight-medium:   500;
-    --weight-semibold: 600;
-    --weight-bold:     700;
-
-    --leading-tight:  1.2;
-    --leading-snug:   1.35;
-    --leading-normal: 1.5;
-
-    --tracking-tight:   -0.02em;
-    --tracking-normal:  0;
-    --tracking-wide:    0.05em;
-    --tracking-widest:  0.1em;
-
-    /* --- Spacing ---------------------------------------- */
-    --space-1:  0.25rem;
-    --space-2:  0.5rem;
-    --space-3:  0.75rem;
-    --space-4:  1rem;
-    --space-5:  1.25rem;
-    --space-6:  1.5rem;
-    --space-8:  2rem;
-    --space-10: 2.5rem;
-    --space-12: 3rem;
-
-    /* --- Radius ----------------------------------------- */
-    --radius-sm:   0.375rem;
-    --radius-md:   0.5rem;
-    --radius-lg:   0.75rem;
-    --radius-xl:   1rem;
-    --radius-full: 9999px;
-
-    /* --- Shadows ---------------------------------------- */
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow:    0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-
-    /* --- Layout ----------------------------------------- */
-    --container-max: 80rem;
-    --nav-height:    4rem;
-
-    /* --- Motion ----------------------------------------- */
-    --ease:          cubic-bezier(0.4, 0, 0.2, 1);
-    --duration-fast: 150ms;
-    --duration:      200ms;
-}
+@import './base/_theme.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer components {
-    .flat-th {
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-muted);
-        display: block;
-        padding-bottom: 6px;
+@layer base {
+    /* The arrows only add noise; the keyboard still changes the value. */
+    input[type='number'] {
+        appearance: textfield;
+        -moz-appearance: textfield;
     }
-
-    .flat-select-chevron {
-        position: absolute;
-        right: 0.75rem;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 0.75rem;
-        color: var(--text-faint);
-        pointer-events: none;
-    }
-
-    /* Compact native select matching design system Select primitive */
-    .flat-select {
-        width: 100%;
-        box-sizing: border-box;
-        appearance: none;
-        padding: 0.5rem 2.25rem 0.5rem 0.75rem;
-        font-family: var(--font-sans);
-        font-size: var(--text-sm);
-        color: var(--text-strong);
-        background: var(--surface-card);
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-sm);
-        outline: none;
-        cursor: pointer;
-        box-shadow: var(--shadow-sm);
-        transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
-    }
-    .flat-select:focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px var(--focus-ring);
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
     }
 }
+
+@layer components {
+    /* ── Buttons: 44 px high, small ones 36 px ── */
+    .btn {
+        @apply inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-btn border border-transparent px-4 text-[15px] font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .btn-sm {
+        @apply h-9 px-3 text-sm;
+    }
+    .btn-primary {
+        @apply bg-primary text-white hover:bg-primary-hover active:bg-primary-active;
+    }
+    .btn-secondary {
+        @apply border-gray-300 bg-white text-gray-900 hover:border-gray-400 hover:bg-gray-50;
+    }
+    .btn-danger {
+        @apply bg-danger text-white hover:bg-danger-hover focus-visible:ring-danger;
+    }
+    .btn-text {
+        @apply rounded-small text-[15px] font-semibold text-primary underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+    }
+
+    /* ── Surfaces ── */
+    .card {
+        @apply rounded-card border border-line bg-white;
+        box-shadow: var(--shadow-card);
+    }
+
+    /* ── Form controls. PrimeVue inputs get the same look from the preset in app.js. ── */
+    .form-control {
+        @apply block h-11 w-full rounded-field border border-gray-400 bg-white px-3 text-base text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-500 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/20 sm:text-[15px];
+    }
+    .form-control[aria-invalid='true'] {
+        @apply border-danger focus:ring-danger/20;
+    }
+    .form-field--icon .form-control {
+        @apply pl-10;
+    }
+    select.form-control {
+        @apply appearance-none bg-none pr-8;
+    }
+
+    .icon-button {
+        @apply inline-flex h-10 w-10 items-center justify-center rounded-field text-gray-600 transition-colors hover:bg-primary-tint hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+    }
+    .icon-button--danger {
+        @apply hover:bg-danger-soft hover:text-danger;
+    }
+
+    .app-table {
+        @apply w-full border-collapse text-[15px] text-gray-700;
+    }
+    .app-table th {
+        @apply whitespace-nowrap px-3 pb-2.5 pt-3.5 text-left text-[13px] font-medium text-gray-600;
+    }
+    .app-table td {
+        @apply border-t border-gray-200 px-3 py-3;
+    }
+    .app-table th:first-child,
+    .app-table td:first-child {
+        @apply pl-5;
+    }
+    .app-table th:last-child,
+    .app-table td:last-child {
+        @apply pr-4;
+    }
+    .app-table tbody tr:hover {
+        @apply bg-gray-50;
+    }
+}
+
+/* Invoice status colours, shared by badges and the status select.
+   Outside @layer, because Tailwind drops layered classes whose names are put together in templates. */
+.invoice-status          { background-color: var(--status-draft-soft); color: var(--status-draft-text); }
+.invoice-status--sent    { background-color: var(--status-sent-soft); color: var(--status-sent-text); }
+.invoice-status--paid    { background-color: var(--status-paid-soft); color: var(--status-paid-text); }
+.invoice-status--overdue { background-color: var(--status-overdue-soft); color: var(--status-overdue-text); }
+
+/* ── PrimeVue ─────────────────────────────────────────────── */
+/* Same height and text size as .form-control. PrimeVue adds its styles later, hence :root. */
+:root :is(.p-inputtext, .p-select) {
+    min-height: 2.75rem;
+    font-size: 1rem;
+}
+:root .p-select-label {
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+}
+@media (min-width: 640px) {
+    :root :is(.p-inputtext, .p-select, .p-select-label, .p-select-option, .p-autocomplete-option, .p-datepicker-panel) { font-size: 0.9375rem; }
+}
+.form-field--invalid :is(.p-inputtext, .p-select) { border-color: var(--color-danger) !important; }
+
+.app-menu.p-menu { min-width: 11.5rem; }
+.app-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-gray-900);
+    cursor: pointer;
+}
+.app-menu__item--danger { color: var(--color-danger); }

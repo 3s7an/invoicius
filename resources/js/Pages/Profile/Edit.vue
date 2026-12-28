@@ -33,46 +33,33 @@ const {
     <Head :title="t('profile.pageTitle')" />
 
     <AuthenticatedLayout>
-        <div class="space-y-6">
-            <PageHeader :title="t('profile.pageTitle')" />
-                <div
-                    class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-8"
-                >
-                    <UpdateProfileInformationForm
-                        :must-verify-email="mustVerifyEmail"
-                        :status="status"
-                        class="max-w-xl"
-                    />
-                </div>
+        <PageHeader :title="t('profile.pageTitle')">
+            <template v-if="user" #subtitle>{{ user.email }}</template>
+        </PageHeader>
 
-                <!-- TODO: re-enable when ready
-                <ProfileInvoiceSettingsSection
-                    :form="invoiceSettingsForm"
-                    :user="user"
-                    :on-submit="submitInvoiceSettings"
+        <div class="space-y-4">
+            <UpdateProfileInformationForm :must-verify-email="mustVerifyEmail" :status="status" />
+
+            <!-- TODO: re-enable when ready
+            <ProfileInvoiceSettingsSection
+                :form="invoiceSettingsForm"
+                :user="user"
+                :on-submit="submitInvoiceSettings"
+            />
+            -->
+
+            <form @submit.prevent="submitBillingDetails">
+                <BillingDetailsForm
+                    :form="billingDetailsForm"
+                    id-prefix="profile-billing"
+                    :currencies="currencies"
+                    :vat-types="vat_types"
                 />
-                -->
+            </form>
 
-                <form @submit.prevent="submitBillingDetails">
-                    <BillingDetailsForm
-                        :form="billingDetailsForm"
-                        id-prefix="profile-billing"
-                        :currencies="currencies"
-                        :vat-types="vat_types"
-                    />
-                </form>
+            <UpdatePasswordForm />
 
-                <div
-                    class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-8"
-                >
-                    <UpdatePasswordForm class="max-w-xl" />
-                </div>
-
-                <div
-                    class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-8"
-                >
-                    <DeleteUserForm class="max-w-xl" />
-                </div>
+            <DeleteUserForm />
         </div>
     </AuthenticatedLayout>
 </template>

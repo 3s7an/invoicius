@@ -54,11 +54,11 @@ const id = (name: string): string => prefixedId(props.idPrefix, name);
         <div class="flex items-center gap-5">
             <label :for="id('company_logo')" class="cursor-pointer shrink-0">
                 <div
-                    class="flex items-center justify-center overflow-hidden rounded-xl transition-colors"
+                    class="flex items-center justify-center overflow-hidden rounded-field transition-colors"
                     style="width:100px; height:76px; border-width:2px; border-style:dashed;"
                     :style="hasLogo
-                        ? 'border-color:var(--primary); background:transparent;'
-                        : 'border-color:var(--border-strong); background:var(--surface-muted);'"
+                        ? 'border-color:var(--color-primary); background:transparent;'
+                        : 'border-color:var(--color-gray-300); background:var(--color-gray-50);'"
                 >
                     <img
                         v-if="companyLogoPreviewUrl"
@@ -66,7 +66,7 @@ const id = (name: string): string => prefixedId(props.idPrefix, name);
                         :alt="t('invoices.settings.companyLogoAlt')"
                         style="width:100%; height:100%; object-fit:contain;"
                     >
-                    <i v-else class="pi pi-image" style="font-size:28px; color:var(--text-faint);" aria-hidden="true" />
+                    <i v-else class="pi pi-image" style="font-size:28px; color:var(--color-gray-400);" aria-hidden="true" />
                 </div>
                 <input
                     :id="id('company_logo')"
@@ -78,16 +78,16 @@ const id = (name: string): string => prefixedId(props.idPrefix, name);
             </label>
 
             <div>
-                <p style="margin:0; font-size:14px; font-weight:500; color:var(--text-strong);">
+                <p style="margin:0; font-size:14px; font-weight:500; color:var(--color-gray-900);">
                     {{ hasLogo ? t('invoices.settings.logoUploaded') : t('invoices.settings.noLogo') }}
                 </p>
-                <p style="margin:4px 0 8px; font-size:13px; color:var(--text-muted);">
+                <p style="margin:4px 0 8px; font-size:13px; color:var(--color-gray-500);">
                     {{ t('invoices.settings.uploadHint') }}
                 </p>
                 <button
                     v-if="hasLogo && form?.company_logo"
                     type="button"
-                    style="background:none; border:none; cursor:pointer; font-size:13px; color:var(--danger); padding:0;"
+                    style="background:none; border:none; cursor:pointer; font-size:13px; color:var(--color-danger); padding:0;"
                     @click="clearLogo"
                 >
                     {{ t('invoices.settings.removeLogo') }}
@@ -104,7 +104,7 @@ const id = (name: string): string => prefixedId(props.idPrefix, name);
                 v-if="companyLogoPreviewUrl"
                 :src="companyLogoPreviewUrl"
                 :alt="t('invoices.settings.companyLogoAlt')"
-                class="h-16 w-16 rounded border border-gray-200 object-contain bg-gray-50"
+                class="h-16 w-16 rounded-check border border-gray-200 object-contain bg-gray-50"
             >
             <p v-else class="text-sm text-gray-500">
                 {{ t('invoices.settings.noLogoInvoiceHint') }}

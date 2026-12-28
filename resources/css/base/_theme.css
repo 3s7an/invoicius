@@ -1,0 +1,78 @@
+/* The look of the whole app in one place. Tailwind (tailwind.config.js), PrimeVue (app.js)
+   and guest.css read these variables, so a change here shows everywhere.
+   E-mails and the PDF cannot use CSS variables: see views/vendor/mail/html/themes/default.css
+   and views/pdf/invoice.blade.php. */
+:root {
+    /* Brand */
+    --color-primary:            #047857;
+    --color-primary-hover:      #065f46;
+    --color-primary-active:     #064e3b;
+    --color-primary-soft:       #ecfdf5;
+    --color-primary-tint:       #d1fae5;
+
+    /* Bright green for dark surfaces */
+    --color-accent:             #34d399;
+    --color-accent-hover:       #6ee7b7;
+    --color-accent-contrast:    #052e22;
+
+    /* Surfaces */
+    --color-page:               #f1faf4;
+    --color-sidebar:            #063d2f;
+    --color-sidebar-active:     #0f5743;
+    --color-sidebar-text:       #bcdccf;
+    --color-line:               #cfe2d7;
+
+    /* Neutrals with a green tint */
+    --color-gray-50:            #f4faf6;
+    --color-gray-100:           #e8f3ec;
+    --color-gray-200:           #dcebe2;
+    --color-gray-300:           #bccdc5;
+    --color-gray-400:           #7f958b;
+    --color-gray-500:           #566c62;
+    --color-gray-600:           #4d645a;
+    --color-gray-700:           #2c4a3f;
+    --color-gray-800:           #163d30;
+    --color-gray-900:           #0b3327;
+    --color-gray-950:           #062019;
+
+    /* State colors */
+    --color-success:            #10b981;
+    --color-danger:             #be123c;
+    --color-danger-hover:       #9f1239;
+    --color-danger-soft:        #ffe4e6;
+
+    /* Invoice statuses */
+    --status-paid:              #0f8b8d;
+    --status-paid-soft:         #cfeceb;
+    --status-paid-text:         #0b5557;
+    --status-awaiting:          #facc15;
+    --status-awaiting-soft:     #fef0b3;
+    --status-awaiting-text:     #6b4a00;
+    --status-overdue:           #e11d48;
+    --status-overdue-soft:      #ffe0e6;
+    --status-overdue-text:      #9f1239;
+    --status-draft:             #b4c2c4;
+    --status-draft-soft:        #e6ecec;
+    --status-draft-text:        #41575b;
+    --status-sent:              var(--status-awaiting);
+    --status-sent-soft:         var(--status-awaiting-soft);
+    --status-sent-text:         var(--status-awaiting-text);
+
+    /* Font */
+    --font-sans:                'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    /* Radius */
+    --radius-check:             4px;
+    --radius-small:             8px;  /* menu items, small controls inside a field */
+    --radius-field:             12px;
+    --radius-card:              20px;
+    --radius-block:             clamp(26px, 2.2vw, 32px);  /* sidebar, drawer, large landing blocks */
+    --radius-btn:               9999px;
+
+    /* Shadows */
+    --shadow-card:              0 1px 2px 0 rgb(6 61 47 / 0.05);
+
+    /* Layout */
+    --sidebar-width:            232px;
+    --sidebar-gap:              12px;
+}

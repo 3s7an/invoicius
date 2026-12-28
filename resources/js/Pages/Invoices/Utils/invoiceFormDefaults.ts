@@ -9,38 +9,6 @@ export interface InvoiceItemFormData {
     vat_type_id: number | string | null
 }
 
-export interface InvoiceHeaderFormData {
-    number: string
-    variable_symbol: string
-    issue_date: string
-    due_date: string
-    currency_id: number | string
-}
-
-export interface RecipientSectionData {
-    recipient_name: string | null
-    recipient_street: string | null
-    recipient_street_num: string | null
-    recipient_city: string | null
-    recipient_state: string | null
-    recipient_ico: string | null
-    recipient_dic: string | null
-    recipient_ic_dph: string | null
-    recipient_iban: string | null
-}
-
-export function defaultInvoiceHeader({ currencies }: { currencies?: CurrencyResource[] } = {}) {
-    const today = todayYMD();
-
-    return {
-        number: '',
-        variable_symbol: '',
-        issue_date: today,
-        due_date: defaultDueYMD(),
-        currency_id: currencies?.[0]?.id ?? '',
-    };
-}
-
 export function recipientOptionLabel(recipient: RecipientResource | null | undefined): string {
     return (recipient?.company_name || recipient?.name || '').trim() || '-';
 }
@@ -71,6 +39,7 @@ export function recipientDetailsFromRecipient(recipient: RecipientResource | nul
         recipient_street: recipient?.street ?? '',
         recipient_street_num: recipient?.street_num ?? '',
         recipient_city: recipient?.city ?? '',
+        recipient_zip: recipient?.zip ?? '',
         recipient_state: recipient?.state ?? '',
         recipient_ico: recipient?.ico ?? '',
         recipient_dic: recipient?.dic ?? '',
@@ -85,6 +54,7 @@ function recipientDetailsFromInvoice(invoice: InvoiceResource | null | undefined
         recipient_street: invoice?.recipient_street ?? '',
         recipient_street_num: invoice?.recipient_street_num ?? '',
         recipient_city: invoice?.recipient_city ?? '',
+        recipient_zip: invoice?.recipient_zip ?? '',
         recipient_state: invoice?.recipient_state ?? '',
         recipient_ico: invoice?.recipient_ico ?? '',
         recipient_dic: invoice?.recipient_dic ?? '',
@@ -112,11 +82,15 @@ function invoiceItemsFromInvoice(
     }));
 }
 
+/** Banks accept only digits here, at most ten. */
+function variableSymbolFrom(number: string): string {
+    return number.replace(/\D/g, '').slice(-10);
+}
+
 export function createInvoiceFormDefaults({
     mode,
     invoice,
     suggestedNumber,
-    preselectedRecipient,
     currencies,
     defaultCurrencyId,
     vatTypes,
@@ -125,7 +99,6 @@ export function createInvoiceFormDefaults({
     mode?: 'create' | 'edit'
     invoice?: InvoiceResource | null
     suggestedNumber?: string
-    preselectedRecipient?: RecipientResource | null
     currencies?: CurrencyResource[]
     defaultCurrencyId?: number | null
     vatTypes?: VatTypeResource[]
@@ -138,11 +111,11 @@ export function createInvoiceFormDefaults({
 
     return {
         number: isEdit ? (sourceInvoice?.number ?? '') : (suggestedNumber || today),
-        variable_symbol: isEdit ? (sourceInvoice?.variable_symbol ?? '') : (suggestedNumber || today),
+        variable_symbol: isEdit ? (sourceInvoice?.variable_symbol ?? '') : variableSymbolFrom(suggestedNumber || today),
         issue_date: isEdit ? formatDate(sourceInvoice?.issue_date) : today,
         due_date: isEdit ? formatDate(sourceInvoice?.due_date) : defaultDue,
         currency_id: sourceInvoice?.currency_id ?? defaultCurrencyId ?? (currencies?.[0]?.id ?? 0),
-        recipient_id: preselectedRecipient?.id ?? sourceInvoice?.recipient_id ?? null,
+        recipient_id: sourceInvoice?.recipient_id ?? null,
         issuer: {
             name: user?.name ?? '',
             street: user?.street ?? '',
@@ -154,9 +127,7 @@ export function createInvoiceFormDefaults({
             dic: user?.dic ?? '',
             ic_dph: user?.ic_dph ?? '',
         },
-        recipient: preselectedRecipient
-            ? recipientDetailsFromRecipient(preselectedRecipient)
-            : recipientDetailsFromInvoice(sourceInvoice),
+        recipient: recipientDetailsFromInvoice(sourceInvoice),
         items: invoiceItemsFromInvoice(
             isEdit ? sourceInvoice : null,
             vatTypes ?? [],
