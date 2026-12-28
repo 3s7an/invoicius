@@ -17,6 +17,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $company_name
  * @property string $email
  * @property string|null $iban
+ * @property string|null $ico
  * @property int|null $currency_id
  * @property int|null $company_logo_id
  * @property int|null $default_vat_type_id
@@ -83,6 +84,18 @@ class User extends Authenticatable implements MustVerifyEmail
     public function currency(): BelongsTo
     {
         return $this->belongsTo(Currency::class);
+    }
+
+    /** Currency of new invoices and of all totals: the one from the profile, otherwise euro. */
+    public function mainCurrency(): ?Currency
+    {
+        return $this->currency ?? Currency::mainFirst()->first();
+    }
+
+    /** Whether the user's invoices carry everything a supplier has to state, and the account to pay to. */
+    public function hasBillingDetails(): bool
+    {
+        return filled($this->ico) && filled($this->street) && filled($this->city) && filled($this->iban);
     }
 
     /** @return BelongsTo<UserCompanyLogo, $this> */

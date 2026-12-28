@@ -18,8 +18,8 @@ class ProfileService
     public function getEditData(): array
     {
         return [
-            'currencies' => Currency::orderBy('name')->get(['id', 'name', 'symbol']),
-            'vat_types' => VatType::orderBy('code')->get(['id', 'code', 'rate']),
+            'currencies' => Currency::mainFirst()->get(['id', 'name', 'symbol']),
+            'vat_types' => VatType::standardFirst()->get(['id', 'code', 'rate']),
         ];
     }
 

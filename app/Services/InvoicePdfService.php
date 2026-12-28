@@ -16,7 +16,7 @@ class InvoicePdfService
 
     public function getPdfDownloadResponse(Invoice $invoice): \Spatie\LaravelPdf\PdfBuilder
     {
-        $invoice->load(['items', 'currency', 'recipient', 'user.companyLogo']);
+        $invoice->load(['items.vatType', 'currency', 'recipient', 'user.companyLogo']);
         $issuer = $invoice->user;
         $currencySymbol = $invoice->currency !== null ? $invoice->currency->symbol : '€';
 

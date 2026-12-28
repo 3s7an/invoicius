@@ -9,6 +9,7 @@ use App\Services\RecipientService;
 use App\Http\Requests\StoreRecipientRequest;
 use App\Http\Requests\UpdateRecipientRequest;
 use App\Models\Recipient;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,17 +24,26 @@ class RecipientController extends Controller
 
     public function index(Request $request): Response
     {
-        $recipients = $this->recipientService->listForUser($request->user()->id);
+        return Inertia::render('Recipients/Index', $this->indexProps($request->user()));
+    }
 
-        return Inertia::render('Recipients/Index', [
-            'recipients' => RecipientResource::collection($recipients),
-        ]);
+    /**
+     * @return array<string, mixed>
+     */
+    private function indexProps(User $user): array
+    {
+        return [
+            'recipients'      => RecipientResource::collection($this->recipientService->listForUser($user->id)),
+            'currency_symbol' => $user->mainCurrency()->symbol ?? '€',
+        ];
     }
 
     public function create(Request $request): Response
     {
-        return Inertia::render('Recipients/Create', [
-            'from_invoice' => $request->boolean('from_invoice'),
+        return Inertia::render('Recipients/Index', [
+            ...$this->indexProps($request->user()),
+            'creating' => true,
+            'from_first_steps' => $request->boolean('from_first_steps'),
         ]);
     }
 
@@ -49,7 +59,8 @@ class RecipientController extends Controller
                 ->with('success', __('messages.recipient_created'));
         }
 
-        return to_route('recipients.index')
+        // One of the first steps on the dashboard, which continue there.
+        return to_route($request->boolean('from_first_steps') ? 'dashboard' : 'recipients.index')
             ->with('success', __('messages.recipient_created'));
     }
 
@@ -58,7 +69,7 @@ class RecipientController extends Controller
         $this->authorize('update', $recipient);
 
         return Inertia::render('Recipients/Index', [
-            'recipients'        => RecipientResource::collection($this->recipientService->listForUser($request->user()->id)),
+            ...$this->indexProps($request->user()),
             'editing_recipient' => RecipientResource::make($recipient),
         ]);
     }

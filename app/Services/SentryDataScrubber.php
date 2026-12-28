@@ -29,6 +29,7 @@ class SentryDataScrubber
         'recipient_street',
         'recipient_street_num',
         'recipient_city',
+        'recipient_zip',
         'recipient_state',
         'total_price',
         'vat_price',

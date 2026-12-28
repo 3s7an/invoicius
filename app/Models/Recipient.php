@@ -28,12 +28,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $email
  * @property-read User|null $user
  * @property int|null $invoices_count
- * @property float|null $invoices_sum_total_price
  */
 class Recipient extends Model
 {
     /** @use HasFactory<\Database\Factories\RecipientFactory> */
     use HasFactory, SoftDeletes;
+
+    /** @var list<array{amount: float, symbol: string}> filled in by RecipientService::listForUser() */
+    public array $invoicedAmounts = [];
+
+    /** @var list<array{amount: float, symbol: string}> filled in by RecipientService::listForUser() */
+    public array $overdueAmounts = [];
 
     #[\Illuminate\Database\Eloquent\Attributes\Scope]
     protected function forUser(Builder $query, int $userId): Builder

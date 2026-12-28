@@ -39,10 +39,49 @@ class DashboardControllerTest extends TestCase {
         $response->assertInertia(fn ($page) => $page
             ->component('Dashboard/Dashboard')
             ->has('invoice_stats')
-            ->has('counts')
+            ->has('todo')
             ->has('recent_invoices')
-            ->has('active_automatizations')
+            ->has('automatizations', 3)
+        );
+    }
+
+    public function test_new_account_gets_first_steps_until_the_first_invoice(): void {
+        $this->seed(\Database\Seeders\CurrencySeeder::class);
+        $this->seed(\Database\Seeders\InvoiceStatusSeeder::class);
+
+        $user = User::factory()->create(['iban' => null]);
+
+        $this->actingAs($user)->get(route('dashboard'))->assertInertia(fn ($page) => $page
+            ->where('currency_symbol', '€')
+            ->where('first_steps', ['billing' => false, 'client' => false])
+        );
+
+        \App\Models\Invoice::factory()->create(['user_id' => $user->id]);
+
+        $this->actingAs($user)->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('first_steps', null));
+    }
+
+    public function test_totals_leave_out_other_currencies(): void {
+        $this->seed(\Database\Seeders\CurrencySeeder::class);
+        $this->seed(\Database\Seeders\InvoiceStatusSeeder::class);
+
+        $user = User::factory()->create();
+        $status = \App\Models\InvoiceStatus::where('code', 'draft')->value('id');
+
+        foreach (['€' => 100, '$' => 40] as $symbol => $total) {
+            \App\Models\Invoice::factory()->create([
+                'user_id' => $user->id,
+                'currency_id' => \App\Models\Currency::where('symbol', $symbol)->value('id'),
+                'invoice_status_id' => $status,
+                'total_price' => $total,
+            ]);
+        }
+
+        $this->actingAs($user)->get(route('dashboard'))->assertInertia(fn ($page) => $page
+            ->where('other_currency_count', 1)
+            ->where('todo.drafts.count', 2)
+            ->where('todo.drafts.amounts', fn ($amounts) => collect($amounts)->pluck('amount', 'symbol')->map(fn ($amount) => (float) $amount)->all() === ['€' => 100.0, '$' => 40.0])
+            ->where('invoice_stats.draft', fn ($amount) => (float) $amount === 100.0)
         );
     }
 }
-

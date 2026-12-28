@@ -179,8 +179,14 @@ return [
     */
 
     'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
+        'company_name' => [
+            'required_without' => 'Enter the company name.',
+        ],
+        'recipient.recipient_name' => [
+            'required' => 'Pick a client or fill in the details.',
+        ],
+        'variable_symbol' => [
+            'digits_between' => 'The variable symbol can only have digits, at most :max.',
         ],
     ],
 

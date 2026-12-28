@@ -26,7 +26,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
     'ic_dph'         => 'string | null',
     'iban'           => 'string | null',
     'invoice_count'  => 'number',
-    'total_invoiced' => 'number',
+    'invoiced'       => '{ amount: number, symbol: string }[]',
+    'overdue'        => '{ amount: number, symbol: string }[]',
 ])]
 class RecipientResource extends JsonResource
 {
@@ -47,7 +48,8 @@ class RecipientResource extends JsonResource
             'ic_dph'         => $this->ic_dph,
             'iban'           => $this->iban,
             'invoice_count'  => (int) ($this->invoices_count ?? 0),
-            'total_invoiced' => (float) ($this->invoices_sum_total_price ?? 0),
+            'invoiced'       => $this->invoicedAmounts,
+            'overdue'        => $this->overdueAmounts,
         ];
     }
 }

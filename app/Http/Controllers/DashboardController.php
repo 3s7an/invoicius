@@ -25,20 +25,21 @@ class DashboardController extends Controller
         $invoiceStats = $this->invoiceService->getInvoiceStats($user->id);
         $userId = $user->id;
 
-        $counts = $this->dashboardService->getCounts($userId);
+        $todo = $this->dashboardService->getTodo($userId);
 
         $recentInvoices = $this->dashboardService->getRecentInvoices($userId, 6);
-        $activeAutomatizations = $this->dashboardService->getActiveAutomatizations($userId, 6);
+        $automatizations = $this->dashboardService->getAutomatizationOverview($userId);
 
-        $user->loadMissing('currency');
-        $currencySymbol = $user->currency !== null ? $user->currency->symbol : '€';
+        $currencySymbol = $user->mainCurrency()->symbol ?? '€';
 
         return Inertia::render('Dashboard/Dashboard', [
             'invoice_stats' => $invoiceStats,
             'currency_symbol' => $currencySymbol,
-            'counts' => $counts,
+            'first_steps' => $this->dashboardService->getFirstSteps($user),
+            'other_currency_count' => $this->dashboardService->countInOtherCurrencies($user),
+            'todo' => $todo,
             'recent_invoices' => $recentInvoices,
-            'active_automatizations' => $activeAutomatizations,
+            'automatizations' => $automatizations,
         ]);
     }
 }

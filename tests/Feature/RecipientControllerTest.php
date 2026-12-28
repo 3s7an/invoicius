@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\Currency;
+use App\Models\Invoice;
+use App\Models\InvoiceStatus;
 use App\Models\Recipient;
 use App\Models\User;
+use Database\Seeders\CurrencySeeder;
+use Database\Seeders\InvoiceStatusSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -33,14 +38,35 @@ class RecipientControllerTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_recipient_list_includes_the_overdue_amount(): void
+    {
+        $this->seed(CurrencySeeder::class);
+        $this->seed(InvoiceStatusSeeder::class);
+        $recipient = Recipient::factory()->create(['user_id' => $this->user->id]);
+
+        foreach (['sent' => 100, 'overdue' => 50, 'paid' => 900] as $status => $total) {
+            Invoice::factory()->create([
+                'user_id' => $this->user->id,
+                'recipient_id' => $recipient->id,
+                'currency_id' => Currency::first()->id,
+                'invoice_status_id' => InvoiceStatus::where('code', $status)->firstOrFail()->id,
+                'due_date' => today()->subDay(),
+                'total_price' => $total,
+            ]);
+        }
+
+        $this->actingAs($this->user)->get(route('recipients.index'))
+            ->assertInertia(fn ($page) => $page->where('recipients.0.overdue.0.amount', 150));
+    }
+
     public function test_user_can_view_create_recipient_page(): void
     {
         $response = $this->actingAs($this->user)->get(route('recipients.create'));
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
-            ->component('Recipients/Create')
-            ->where('from_invoice', false));
+            ->component('Recipients/Index')
+            ->where('creating', true));
     }
 
     public function test_user_can_create_recipient(): void
@@ -80,6 +106,25 @@ class RecipientControllerTest extends TestCase
         $recipient = Recipient::query()->where('user_id', $this->user->id)->first();
 
         $response->assertRedirect(route('invoices.create', ['created_recipient_id' => $recipient->id]));
+    }
+
+    public function test_store_from_first_steps_returns_to_the_dashboard(): void
+    {
+        $this->actingAs($this->user)->post(route('recipients.store'), [
+            'from_first_steps' => true,
+            'company_name' => 'Client Corp',
+            'street' => 'Main Street',
+            'street_num' => '42',
+            'city' => 'Bratislava',
+            'zip' => '81101',
+            'state' => 'SK',
+        ])->assertRedirect(route('dashboard'));
+    }
+
+    public function test_store_rejects_client_without_any_name(): void
+    {
+        $this->actingAs($this->user)->post(route('recipients.store'), [])
+            ->assertSessionHasErrors('company_name');
     }
 
     public function test_store_rejects_missing_required_address_fields(): void
