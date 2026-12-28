@@ -10,23 +10,23 @@ const year = new Date().getFullYear();
 </script>
 
 <template>
-    <footer class="footer" data-stagger>
+    <footer class="footer">
         <div class="guest-wrap">
             <div class="foot">
-                <div data-stagger-item>
+                <div>
                     <GuestBrand />
                     <p>{{ t('welcome.footer.tagline') }}</p>
                 </div>
-                <div data-stagger-item>
-                    <h4>{{ t('welcome.footer.product') }}</h4>
+                <div>
+                    <h3>{{ t('welcome.footer.product') }}</h3>
                     <ul>
                         <li v-for="id in SECTIONS" :key="id">
                             <a :href="`${route('home')}#${id}`">{{ t(`welcome.nav.${id}`) }}</a>
                         </li>
                     </ul>
                 </div>
-                <div data-stagger-item>
-                    <h4>{{ t('welcome.footer.account') }}</h4>
+                <div>
+                    <h3>{{ t('welcome.footer.account') }}</h3>
                     <ul>
                         <li><Link :href="route('login')">{{ t('welcome.nav.login') }}</Link></li>
                         <li><Link :href="route('register')">{{ t('welcome.footer.register') }}</Link></li>
@@ -34,12 +34,10 @@ const year = new Date().getFullYear();
                     </ul>
                 </div>
             </div>
-        </div>
 
-        <div class="wordmark" aria-hidden="true" data-stagger-item>Invoicius</div>
+            <div class="wordmark" aria-hidden="true">Invoicius</div>
 
-        <div class="guest-wrap">
-            <div class="legal" data-stagger-item>
+            <div class="legal">
                 <span>Invoicius · {{ year }}</span>
                 <span>invoicius.online</span>
                 <span>Developed by <a href="https://www.tristanprekop.com" target="_blank" rel="noopener">tristanprekop.com</a></span>
@@ -50,71 +48,91 @@ const year = new Date().getFullYear();
 
 <style scoped>
 .footer {
-    padding-block: 72px 0;
+    --brand-color: var(--g-green);
+    --brand-letter: var(--g-dark);
+    --brand-text: #ffffff;
+    --g-focus: var(--g-green);
+    padding-block: 176px 24px; /* the paper of the block above hangs into the footer */
+    background: var(--g-dark);
+    color: var(--g-on-dark);
     overflow: hidden;
 }
 .foot {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr) 260px 260px;
+    gap: 48px;
 }
 .foot p {
-    color: var(--g-muted);
-    max-width: 36ch;
-    margin-top: 14px;
-    font-size: 15px;
+    max-width: 400px;
+    margin-top: 10px;
 }
-.foot h4 {
-    margin: 0 0 14px;
-    font: 600 14px/1.2 var(--g-font);
-    color: var(--g-muted);
+.foot h3 {
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 500;
 }
 .foot ul {
-    list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 10px;
+    list-style: none;
 }
-.foot ul a {
+.foot li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #ffffff;
     text-decoration: none;
-    color: var(--g-ink);
-    font-size: 15px;
 }
-.foot ul a:hover {
-    color: var(--g-accent);
-}
+.foot li a:hover { color: var(--g-green); }
 .wordmark {
-    margin-top: 56px;
-    font: 700 clamp(4.5rem, 21vw, 18.5rem)/0.78 var(--g-font);
-    letter-spacing: -0.015em;
-    color: var(--g-tray);
+    margin: 40px 0 28px -0.07em;
+    color: var(--g-green);
+    font-size: min(25.13vw, 362px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.055em;
     white-space: nowrap;
     user-select: none;
-    pointer-events: none; /* overlaps the row with links below */
-    text-align: center;
-    transform: translateY(6%);
+    pointer-events: none; /* wider than the text, must not cover the links */
 }
 .legal {
     display: flex;
-    justify-content: space-between;
-    gap: 16px;
     flex-wrap: wrap;
-    padding-block: 18px 22px;
-    border-top: 1px solid var(--g-line);
-    font: 400 12.5px/1.4 var(--g-font-data);
-    color: var(--g-faint);
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 16px;
+    padding-top: 14px;
+    border-top: 2px dashed #3f7362;
+    font-size: 15px;
 }
 .legal a {
-    color: var(--g-ink);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #ffffff;
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-.legal a:hover {
-    color: var(--g-accent);
+.legal a:hover { color: var(--g-green); }
+
+@media (max-width: 960px) {
+    .foot {
+        grid-template-columns: minmax(0, 1fr) 150px 150px;
+        gap: 24px;
+    }
 }
-@media (max-width: 720px) {
+@media (max-width: 640px) {
+    .footer { padding-block: 140px 20px; }
     .foot { grid-template-columns: 1fr 1fr; }
     .foot > div:first-child { grid-column: 1 / -1; }
+    .wordmark {
+        margin-block: 40px 16px;
+        font-size: 24.1vw;
+    }
+    .legal {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }
 </style>

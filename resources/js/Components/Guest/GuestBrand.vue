@@ -12,17 +12,18 @@ import BrandMark from '@/Components/BrandMark.vue';
 
 <style scoped>
 .brand {
+    --brand-mark: var(--brand-color, var(--g-dark));
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
+    min-height: 44px;
     text-decoration: none;
-    color: var(--g-ink);
-    font: 700 19px/1 var(--g-font);
-    letter-spacing: -0.015em;
+    color: var(--brand-text, var(--g-dark));
+    font: 700 21px/1 var(--g-font);
+    letter-spacing: -0.02em;
 }
 .brand-mark {
-    --brand-mark: var(--g-accent);
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
 }
 </style>

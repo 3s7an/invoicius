@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  *
  * AOS handles blocks and cards (`data-aos`), GSAP handles what AOS cannot:
  *  - `data-reveal="lines"`   heading lines slide up from a mask (add `data-reveal-instant` above the fold)
- *  - `data-head`             section head: `.g-eyebrow` slides in from the left, `[data-head-lead]` from the right
+ *  - `data-head`             section head: `[data-head-lead]` slides in from the right
  *  - `data-count="24"`       number counts up from zero
  *  - `data-stagger`          children with `data-stagger-item` rise in one after another
  *  - `data-intro` / `data-intro-fade`  hero sequence on page load
@@ -101,19 +101,22 @@ function revealLines(root: HTMLElement, motion: Motion, start: string): void {
 
 function revealHeads(root: HTMLElement, motion: Motion, start: string): void {
     root.querySelectorAll<HTMLElement>('[data-head]').forEach((head) => {
-        const label = head.querySelector('.g-eyebrow');
         const lead = head.querySelector('[data-head-lead]');
-        const timeline = gsap.timeline({ scrollTrigger: { trigger: head, start, once: true } });
 
-        const slideIn = (target: Element, from: number) => timeline.fromTo(
-            target,
-            { autoAlpha: 0, x: from },
-            { autoAlpha: 1, x: 0, duration: seconds(motion.duration), ease: 'power3.out', clearProps: 'transform' },
-            0,
+        if (!lead) return;
+
+        gsap.fromTo(
+            lead,
+            { autoAlpha: 0, x: motion.shift },
+            {
+                autoAlpha: 1,
+                x: 0,
+                duration: seconds(motion.duration),
+                ease: 'power3.out',
+                clearProps: 'transform',
+                scrollTrigger: { trigger: head, start, once: true },
+            },
         );
-
-        if (label) slideIn(label, -motion.shift);
-        if (lead) slideIn(lead, motion.shift);
     });
 }
 

@@ -60,8 +60,8 @@ function setLocale(lang: AppLocale) {
     background: transparent;
     color: var(--g-muted, #4b5563);
     cursor: pointer;
-    font: 500 12px/1 var(--g-font-data, var(--font-sans));
-    padding: 7px 10px;
+    font: var(--lang-font, 500 12px/1 var(--font-sans));
+    padding: var(--lang-padding, 7px 10px);
     border-radius: 999px;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
