@@ -215,4 +215,31 @@ class LookupCompanyToolTest extends TestCase
             $this->lookup($arguments)->assertHasErrors();
         }
     }
+
+    public function test_found_companies_are_remembered_but_failures_are_not(): void
+    {
+        Http::fake([self::REGISTER => Http::sequence()
+            ->push(null, 503)
+            ->push(['results' => [$this->company('Firma', '12345678')]])]);
+        $this->fakeTaxNumbers([['ico' => '12345678', 'dic' => '2020202020']], 'VALID');
+
+        $this->lookup(['ico' => '12345678'])->assertHasErrors();
+        $this->lookup(['ico' => '12345678'])->assertOk()->assertSee('SK2020202020');
+        $sent = count(Http::recorded());
+
+        $this->lookup(['ico' => '12345678'])->assertOk()->assertSee('SK2020202020');
+        Http::assertSentCount($sent);
+    }
+
+    public function test_tax_numbers_are_left_out_when_the_time_is_up(): void
+    {
+        Http::fake([self::REGISTER => function () {
+            $this->travel(16)->seconds();
+
+            return Http::response(['results' => [$this->company('Firma', '12345678')]]);
+        }]);
+
+        $this->lookup(['ico' => '12345678'])->assertOk()->assertStructuredContentPath('companies.0.tax_checked', false);
+        Http::assertSentCount(1);
+    }
 }

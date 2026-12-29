@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -42,15 +43,29 @@ class CompanyLookupService
      */
     private function search(array $query): array
     {
+        $cacheKey = 'company-lookup:' . md5((string) json_encode($query));
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
         $results = Http::acceptJson()
             ->withOptions(['verify' => config('invoicius.company_register_ca_bundle') ?: true])
             ->connectTimeout(3)
-            ->timeout(10)
+            ->timeout(8)
             ->get(self::URL, $query)
             ->throw()
             ->json('results');
 
-        return array_map($this->company(...), array_values($results ?? []));
+        $companies = array_map($this->company(...), array_values($results ?? []));
+
+        // A company that is not there yet can be added any time.
+        if ($companies !== []) {
+            Cache::put($cacheKey, $companies, now()->addDay());
+        }
+
+        return $companies;
     }
 
     /**

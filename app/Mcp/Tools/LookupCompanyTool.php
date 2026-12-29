@@ -30,6 +30,9 @@ class LookupCompanyTool extends Tool
     /** Tax numbers take several requests per company, so only the best matches get them. */
     private const TAX_LIMIT = 3;
 
+    /** A slow register must not keep the web server busy. Then "tax_checked" stays false. */
+    private const MAX_SECONDS = 15;
+
     public function handle(
         Request $request,
         CompanyLookupService $lookup,
@@ -46,6 +49,8 @@ class LookupCompanyTool extends Tool
         ], [
             'ico.regex' => 'The company ID (IČO) must have 6 to 8 digits.',
         ]);
+
+        $deadline = now()->addSeconds(self::MAX_SECONDS);
 
         try {
             $companies = filled($validated['ico'] ?? null)
@@ -69,7 +74,7 @@ class LookupCompanyTool extends Tool
                 fn (array $company, int $position): array => [
                     ...$company,
                     ...($position < self::TAX_LIMIT && $company['ico'] !== null
-                        ? $taxLookup->findByCompanyId($company['ico'])
+                        ? $taxLookup->findByCompanyId($company['ico'], $deadline)
                         : CompanyTaxLookupService::NOT_CHECKED),
                     'client_id' => $clientIds[$company['ico']] ?? null,
                 ],

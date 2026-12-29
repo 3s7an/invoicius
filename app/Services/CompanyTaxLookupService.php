@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Carbon\CarbonInterface;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -26,20 +29,44 @@ class CompanyTaxLookupService
     /** One company can have several records, usually deleted duplicates. */
     private const MAX_RECORDS = 5;
 
+    private const TIMEOUT = 5;
+
     /**
-     * Never throws when a source is unavailable; returns what was found until then.
+     * Never throws when a source is unavailable or the deadline passes; returns what was found until then.
      *
      * @return TaxNumbers
      */
-    public function findByCompanyId(string $companyId): array
+    public function findByCompanyId(string $companyId, ?CarbonInterface $deadline = null): array
+    {
+        $companyId = str_pad($companyId, 8, '0', STR_PAD_LEFT);
+        $cacheKey = 'company-tax-lookup:' . $companyId;
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $numbers = $this->lookUp($companyId, $deadline);
+
+        if ($numbers['tax_checked']) {
+            Cache::put($cacheKey, $numbers, now()->addDay());
+        }
+
+        return $numbers;
+    }
+
+    /**
+     * @return TaxNumbers
+     */
+    private function lookUp(string $companyId, ?CarbonInterface $deadline): array
     {
         $numbers = self::NOT_CHECKED;
 
         try {
-            $numbers['dic'] = $this->taxId(str_pad($companyId, 8, '0', STR_PAD_LEFT));
+            $numbers['dic'] = $this->taxId($companyId, $deadline);
 
             if ($numbers['dic'] !== null) {
-                $valid = $this->isValidVatId($numbers['dic']);
+                $valid = $this->isValidVatId($numbers['dic'], $deadline);
 
                 if ($valid === null) {
                     return $numbers;
@@ -56,9 +83,9 @@ class CompanyTaxLookupService
         return $numbers;
     }
 
-    private function taxId(string $companyId): ?string
+    private function taxId(string $companyId, ?CarbonInterface $deadline): ?string
     {
-        $ids = $this->http()
+        $ids = $this->http($deadline)
             ->get(self::STATEMENTS_URL.'/uctovne-jednotky', ['zmenene-od' => '2000-01-01', 'ico' => $companyId])
             ->throw()
             ->json('id');
@@ -66,7 +93,7 @@ class CompanyTaxLookupService
         $taxIds = [];
 
         foreach (array_slice($ids ?? [], 0, self::MAX_RECORDS) as $id) {
-            $record = $this->http()->get(self::STATEMENTS_URL.'/uctovna-jednotka', ['id' => $id])->throw()->json();
+            $record = $this->http($deadline)->get(self::STATEMENTS_URL.'/uctovna-jednotka', ['id' => $id])->throw()->json();
 
             // Deleted records have neither of the numbers.
             if (($record['ico'] ?? null) === $companyId && filled($record['dic'] ?? null)) {
@@ -83,21 +110,30 @@ class CompanyTaxLookupService
     /**
      * @return bool|null null if VIES could not verify the number
      */
-    private function isValidVatId(string $taxId): ?bool
+    private function isValidVatId(string $taxId, ?CarbonInterface $deadline): ?bool
     {
         // VIES reports its outages with the status 200 too.
-        return match ($this->http()->get(self::VIES_URL.'/'.$taxId)->throw()->json('userError')) {
+        return match ($this->http($deadline)->get(self::VIES_URL.'/'.$taxId)->throw()->json('userError')) {
             'VALID' => true,
             'INVALID' => false,
             default => null,
         };
     }
 
-    private function http(): PendingRequest
+    /**
+     * @throws ConnectionException
+     */
+    private function http(?CarbonInterface $deadline): PendingRequest
     {
+        $secondsLeft = $deadline === null ? self::TIMEOUT : (int) ceil(now()->diffInSeconds($deadline));
+
+        if ($secondsLeft <= 0) {
+            throw new ConnectionException('No time was left for the lookup.');
+        }
+
         return Http::acceptJson()
             ->withOptions(['verify' => config('invoicius.company_register_ca_bundle') ?: true])
             ->connectTimeout(2)
-            ->timeout(5);
+            ->timeout(min(self::TIMEOUT, $secondsLeft));
     }
 }
