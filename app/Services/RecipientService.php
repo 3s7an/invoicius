@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Recipient;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RecipientService
@@ -57,6 +58,21 @@ class RecipientService
         }
 
         return $recipient;
+    }
+
+    /**
+     * Clients the user already has, whether or not their company ID was typed with spaces.
+     *
+     * @param list<string> $companyIds without spaces
+     * @return array<string, int> client ids by company ID
+     */
+    public function idsByCompanyId(int $userId, array $companyIds): array
+    {
+        return Recipient::forUser($userId)
+            ->whereIn(DB::raw("REPLACE(ico, ' ', '')"), $companyIds)
+            ->get(['id', 'ico'])
+            ->mapWithKeys(fn (Recipient $recipient): array => [str_replace(' ', '', (string) $recipient->ico) => $recipient->id])
+            ->all();
     }
 
     public function update(Recipient $recipient, array $validated): Recipient
