@@ -80,6 +80,22 @@ export default {
             description: 'Ide o zabezpečenú časť aplikácie. Pred pokračovaním prosím zadajte heslo.',
             submit: 'Potvrdiť',
         },
+        connectApp: {
+            title: 'Pripojenie aplikácie',
+            lead: 'Povoľte ju, len ak ste pripojenie práve sami spustili.',
+            wants: '{app} chce pracovať s vaším účtom',
+            account: 'Prihlásený účet',
+            returnsTo: 'Po povolení sa vrátite na',
+            thisComputer: 'tento počítač ({host})',
+            allows: 'Aplikácia bude môcť:',
+            can: {
+                read: 'čítať vašich klientov, faktúry a prehľady,',
+                write: 'pridávať a upravovať klientov, vytvárať faktúry a meniť ich stav a vzhľad.',
+            },
+            password: 'Vaše heslo neuvidí. Odpojiť ju môžete kedykoľvek v profile.',
+            allow: 'Povoliť',
+            deny: 'Zrušiť',
+        },
         verifyEmail: {
             cardTitle: 'Posledný krok',
             title: 'Overenie e-mailu',
@@ -379,6 +395,19 @@ export default {
         invoiceSettings: {
             title: 'Nastavenia faktúry',
             description: 'Logo zobrazené na PDF faktúrach.',
+        },
+        connectedApps: {
+            title: 'Pripojené aplikácie',
+            description: 'Aplikácie, napríklad Claude, ktoré môžu pracovať s vašimi klientmi a faktúrami. Po zmene hesla sa odpoja všetky.',
+            address: 'Adresa pre pripojenie',
+            addressHint: 'V Claude ju pridajte ako vlastný konektor a prihláste sa svojím účtom.',
+            copy: 'Kopírovať',
+            copied: 'Skopírované',
+            empty: 'Zatiaľ nemáte pripojenú žiadnu aplikáciu.',
+            lastActive: 'Posledná aktivita {date}',
+            disconnect: 'Odpojiť',
+            confirmTitle: 'Odpojiť aplikáciu {app}?',
+            confirmText: 'Hneď stratí prístup k vášmu účtu. Neskôr ju môžete pripojiť znova.',
         },
         deleteAccount: {
             title: 'Zmazať účet',

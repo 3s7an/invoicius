@@ -6,7 +6,7 @@ namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\CreateInvoiceTool;
 use App\Mcp\Tools\CreateRecipientTool;
-use App\Mcp\Tools\GetInvoicePdfTool;
+use App\Mcp\Tools\GetInvoicePdfLinkTool;
 use App\Mcp\Tools\GetInvoiceStatsTool;
 use App\Mcp\Tools\GetInvoiceTool;
 use App\Mcp\Tools\ListInvoicesTool;
@@ -42,7 +42,7 @@ class InvoiciusServer extends Server
         GetInvoiceTool::class,
         GetInvoiceStatsTool::class,
         CreateInvoiceTool::class,
-        GetInvoicePdfTool::class,
+        GetInvoicePdfLinkTool::class,
         UpdateInvoiceStatusTool::class,
         SetInvoiceDesignTool::class,
     ];

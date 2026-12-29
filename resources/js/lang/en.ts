@@ -80,6 +80,22 @@ export default {
             description: 'This is a secure area of the application. Please confirm your password before continuing.',
             submit: 'Confirm',
         },
+        connectApp: {
+            title: 'Connect an app',
+            lead: 'Allow it only if you have just started connecting it yourself.',
+            wants: '{app} wants to work with your account',
+            account: 'Signed in as',
+            returnsTo: 'Afterwards you will return to',
+            thisComputer: 'this computer ({host})',
+            allows: 'The app will be able to:',
+            can: {
+                read: 'read your clients, invoices and summaries,',
+                write: 'add and edit clients, create invoices and change their status and design.',
+            },
+            password: 'It will not see your password. You can disconnect it in your profile at any time.',
+            allow: 'Allow',
+            deny: 'Cancel',
+        },
         verifyEmail: {
             cardTitle: 'One last step',
             title: 'Verify email',
@@ -379,6 +395,19 @@ export default {
         invoiceSettings: {
             title: 'Invoice settings',
             description: 'Logo shown on PDF invoices.',
+        },
+        connectedApps: {
+            title: 'Connected apps',
+            description: 'Apps, such as Claude, that can work with your clients and invoices. Changing your password disconnects all of them.',
+            address: 'Address for connecting',
+            addressHint: 'Add it in Claude as a custom connector and sign in with your account.',
+            copy: 'Copy',
+            copied: 'Copied',
+            empty: 'You have no connected apps yet.',
+            lastActive: 'Last active {date}',
+            disconnect: 'Disconnect',
+            confirmTitle: 'Disconnect {app}?',
+            confirmText: 'It will lose access to your account right away. You can connect it again later.',
         },
         deleteAccount: {
             title: 'Delete account',

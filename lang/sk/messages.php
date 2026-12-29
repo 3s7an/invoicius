@@ -8,6 +8,7 @@ return [
     'invoice_number_taken' => 'Faktúra s týmto číslom už existuje. Skúste to znova.',
     'invoice_number_exists' => 'Číslo faktúry už existuje.',
     'invoice_vat_rate_missing' => 'Položka „:item“ nemá sadzbu DPH a v profile nie je nastavená predvolená. Zadajte sadzbu.',
+    'app_disconnected' => 'Aplikácia bola odpojená.',
     'duplicate_invoice_number' => 'Číslo faktúry [:number] je už použité.',
 
     'recipient_created' => 'Klient bol vytvorený.',

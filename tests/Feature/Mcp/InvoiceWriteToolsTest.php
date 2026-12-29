@@ -6,7 +6,9 @@ namespace Tests\Feature\Mcp;
 
 use App\Enums\InvoiceDesign;
 use App\Mcp\Servers\InvoiciusServer;
+use App\Mcp\Servers\LocalInvoiciusServer;
 use App\Mcp\Tools\CreateInvoiceTool;
+use App\Mcp\Tools\GetInvoicePdfLinkTool;
 use App\Mcp\Tools\GetInvoicePdfTool;
 use App\Mcp\Tools\SetInvoiceDesignTool;
 use App\Mcp\Tools\UpdateInvoiceStatusTool;
@@ -146,12 +148,12 @@ class InvoiceWriteToolsTest extends TestCase
         $this->assertDatabaseCount('invoices', 0);
     }
 
-    public function test_get_invoice_pdf_saves_the_file(): void
+    public function test_local_get_invoice_pdf_saves_the_file(): void
     {
         Storage::fake('local');
+        config(['invoicius.mcp_local_user' => $this->user->email]);
 
-        InvoiciusServer::actingAs($this->user)
-            ->tool(GetInvoicePdfTool::class, ['id' => $this->invoice()->id])
+        LocalInvoiciusServer::tool(GetInvoicePdfTool::class, ['id' => $this->invoice()->id])
             ->assertOk()
             ->assertSee('invoice-2026-1.pdf');
 
@@ -210,7 +212,7 @@ class InvoiceWriteToolsTest extends TestCase
         $invoice = $this->invoice();
         $stranger = InvoiciusServer::actingAs(User::factory()->create());
 
-        $stranger->tool(GetInvoicePdfTool::class, ['id' => $invoice->id])->assertHasErrors(['Invoice not found']);
+        $stranger->tool(GetInvoicePdfLinkTool::class, ['id' => $invoice->id])->assertHasErrors(['Invoice not found']);
         $stranger->tool(UpdateInvoiceStatusTool::class, ['id' => $invoice->id, 'status' => 'paid'])->assertHasErrors(['Invoice not found']);
 
         $this->assertSame('draft', $invoice->fresh()->invoiceStatus->code);

@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 /**
- * Returns a path on this computer, so it is useful only while the server runs locally.
+ * Returns a path on this computer, so only the local server has it. The public one has GetInvoicePdfLinkTool.
  */
 #[Name('get-invoice-pdf')]
 #[IsDestructive(false)]
