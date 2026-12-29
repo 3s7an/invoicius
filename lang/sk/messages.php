@@ -7,6 +7,7 @@ return [
     'invoice_deleted' => 'Faktúra bola zmazaná.',
     'invoice_number_taken' => 'Faktúra s týmto číslom už existuje. Skúste to znova.',
     'invoice_number_exists' => 'Číslo faktúry už existuje.',
+    'invoice_vat_rate_missing' => 'Položka „:item“ nemá sadzbu DPH a v profile nie je nastavená predvolená. Zadajte sadzbu.',
     'duplicate_invoice_number' => 'Číslo faktúry [:number] je už použité.',
 
     'recipient_created' => 'Klient bol vytvorený.',

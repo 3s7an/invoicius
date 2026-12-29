@@ -22,11 +22,33 @@ class InvoicePdfService
 
     public function getPdfDownloadResponse(Invoice $invoice): PdfBuilder
     {
+        return $this->pdf($invoice)->name($this->fileName($invoice))->download();
+    }
+
+    /**
+     * Saves the PDF to the private storage and returns its full path. An older PDF of the invoice is replaced.
+     */
+    public function saveToDisk(Invoice $invoice, string $directory): string
+    {
+        $disk = Storage::disk('local');
+        $disk->makeDirectory($directory);
+        $path = $disk->path($directory . '/' . $this->fileName($invoice));
+
+        $this->pdf($invoice)->save($path);
+
+        return $path;
+    }
+
+    private function pdf(Invoice $invoice): PdfBuilder
+    {
         $data = $this->viewData($invoice);
 
-        return Pdf::view($invoice->user->invoice_design->view(), $data)
-            ->name('invoice-' . preg_replace('/[^a-z0-9-]/i', '-', $invoice->number) . '.pdf')
-            ->download();
+        return Pdf::view($invoice->user->invoice_design->view(), $data);
+    }
+
+    private function fileName(Invoice $invoice): string
+    {
+        return 'invoice-' . preg_replace('/[^a-z0-9-]/i', '-', $invoice->number) . '.pdf';
     }
 
     /**
