@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileService
 {
+    public function __construct(
+        private readonly ConnectedAppService $connectedApps,
+    ) {
+    }
+
     public function getEditData(): array
     {
         return [
@@ -71,6 +76,7 @@ class ProfileService
     public function deleteAccount(User $user): void
     {
         DB::transaction(function () use ($user): void {
+            $this->connectedApps->disconnect($user);
             $user->delete();
             Auth::logout();
         });

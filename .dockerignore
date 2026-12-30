@@ -9,6 +9,7 @@ public/build
 public/hot
 public/storage
 storage/logs/*
+storage/*.key
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*

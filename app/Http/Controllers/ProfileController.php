@@ -8,6 +8,7 @@ use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Http\Requests\UpdateInvoiceSettingsRequest;
 use App\Http\Requests\UpdateProfileDetailsRequest;
+use App\Services\ConnectedAppService;
 use App\Services\ProfileService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +20,7 @@ class ProfileController extends Controller
 {
     public function __construct(
         private readonly ProfileService $profileService,
+        private readonly ConnectedAppService $connectedApps,
     ) {
     }
 
@@ -31,6 +33,10 @@ class ProfileController extends Controller
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
             ...$this->profileService->getEditData(),
+            'mcp' => config('invoicius.mcp_web_enabled') ? [
+                'url' => route('mcp'),
+                'apps' => $this->connectedApps->list($request->user()),
+            ] : null,
         ]);
     }
 

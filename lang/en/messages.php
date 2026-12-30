@@ -7,6 +7,8 @@ return [
     'invoice_deleted' => 'Invoice was deleted.',
     'invoice_number_taken' => 'An invoice with this number already exists. Please try again.',
     'invoice_number_exists' => 'Invoice number already exists.',
+    'invoice_vat_rate_missing' => 'The item ":item" has no VAT rate and the profile has no default one. Enter the rate.',
+    'app_disconnected' => 'The app was disconnected.',
     'duplicate_invoice_number' => 'Invoice number [:number] is already in use.',
 
     'recipient_created' => 'Client was created.',

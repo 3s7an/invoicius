@@ -10,16 +10,25 @@ use App\Automatizations\Handlers\InvoiceReportHandler;
 use App\Models\Automatization;
 use App\Models\Invoice;
 use App\Models\Recipient;
+use App\Models\User;
 use App\Policies\AutomatizationPolicy;
 use App\Policies\InvoicePolicy;
 use App\Policies\RecipientPolicy;
 use App\Services\AutomatizationProcessor;
 use App\Services\AutomatizationService;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Inertia;
+use Laravel\Mcp\Server\Registrar;
+use Laravel\Passport\Client;
+use Laravel\Passport\Passport;
+use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +45,10 @@ class AppServiceProvider extends ServiceProvider
 
             return $processor;
         });
+
+        // The few that the MCP server needs are in routes/ai.php.
+        Passport::ignoreRoutes();
+        Passport::$deviceCodeGrantEnabled = false;
     }
 
     /**
@@ -54,5 +67,39 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Vite::prefetch(concurrency: 3);
+
+        $this->configureMcpSignIn();
+    }
+
+    private function configureMcpSignIn(): void
+    {
+        Passport::tokensExpireIn(now()->addHour());
+        Passport::refreshTokensExpireIn(now()->addDays(30));
+        Passport::setDefaultScope(Registrar::OAUTH_SCOPE);
+        Passport::authorizationView(fn (array $parameters): Response => $this->connectPage(
+            $parameters['request'],
+            $parameters['client'],
+            $parameters['user'],
+            $parameters['authToken'],
+        ));
+
+        RateLimiter::for('mcp', fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->user()?->getAuthIdentifier()));
+        // Claude signs all its users in from a few shared addresses, so these are high.
+        RateLimiter::for('oauth-register', fn (Request $request): Limit => Limit::perHour(200)->by((string) $request->ip()));
+        RateLimiter::for('oauth-token', fn (Request $request): Limit => Limit::perMinute(300)->by((string) $request->ip()));
+    }
+
+    private function connectPage(Request $request, Client $client, User $user, string $authToken): Response
+    {
+        $redirectUri = $request->query('redirect_uri') ?? $client->redirect_uris[0] ?? '';
+
+        return Inertia::render('Auth/ConnectApp', [
+            'app_name' => $client->name,
+            // The app picks its own name, but the address it returns to is checked.
+            'app_host' => parse_url((string) $redirectUri, PHP_URL_HOST) ?: '',
+            'email' => $user->email,
+            'auth_token' => $authToken,
+            'csrf_token' => csrf_token(),
+        ])->toResponse($request);
     }
 }
