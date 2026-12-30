@@ -12,11 +12,14 @@
     <div class="pay">
         <table>
             <tr>
-                <td style="width: 62%">
+                <td style="width: {{ $qr ? 52 : 62 }}%">
                     <div class="label">{{ $iban ? 'IBAN' : __('invoice.total_due') }}</div>
                     <div class="value nowrap">{{ $iban ?? $total }}</div>
                 </td>
                 <td><div class="label">{{ __('invoice.variable_symbol') }}</div><div class="value">{{ $varsym }}</div></td>
+                @if($qr)
+                    <td rowspan="2" style="width: 92px; padding-bottom: 0">@include('pdf.invoice.partials.qr')</td>
+                @endif
             </tr>
             <tr>
                 <td><div class="label">{{ __('invoice.payee') }}</div><div class="value">{{ $issuer['name'] }}</div></td>

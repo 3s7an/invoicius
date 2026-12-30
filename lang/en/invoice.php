@@ -14,6 +14,7 @@ return [
     'vat' => 'VAT',
     'total_due' => 'Total due',
     'payment' => 'Payment',
+    'qr_payment' => 'QR payment',
     'amount' => 'Amount',
     'issued' => 'Issued',
     'due' => 'Due',

@@ -28,6 +28,8 @@
         .company { font-size: 14px; font-weight: bold; line-height: 1.3; }
         .logo { max-width: 140px; max-height: 44px; }
 
+        .qr { display: block; width: 92px; height: 92px; }
+
         .parties td { width: 50%; }
         .parties td.first { padding-right: 20px; }
         .parties td.last { padding-left: 20px; }

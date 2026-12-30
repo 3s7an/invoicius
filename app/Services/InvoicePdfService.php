@@ -18,6 +18,7 @@ class InvoicePdfService
 
     public function __construct(
         private readonly IbanService $ibanService,
+        private readonly PaymentQrService $paymentQrService,
     ) {}
 
     public function getPdfDownloadResponse(Invoice $invoice): PdfBuilder
@@ -71,6 +72,7 @@ class InvoicePdfService
             'dueDate' => $invoice->due_date?->format('d.m.Y'),
             'varsym' => $invoice->varsym,
             'iban' => filled($iban) ? trim(chunk_split($iban, 4, ' ')) : null,
+            'qr' => $this->paymentQrService->dataUri($invoice),
             'logo' => $this->logoDataUrl($issuer),
             'issuer' => $this->party(
                 $issuer->company_name ?: $issuer->name,

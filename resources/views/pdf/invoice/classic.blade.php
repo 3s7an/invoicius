@@ -92,6 +92,11 @@
                 </table>
             </td>
         </tr>
+        @if($qr)
+            <tr>
+                <td colspan="2" style="border-top: 1px solid #0b3327">@include('pdf.invoice.partials.qr')</td>
+            </tr>
+        @endif
     </table>
 
     @include('pdf.invoice.partials.notes')

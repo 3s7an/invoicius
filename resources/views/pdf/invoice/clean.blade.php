@@ -1,10 +1,10 @@
 @extends('pdf.invoice.layout')
 
 @section('style')
-    @page { margin: 56px 56px {{ $iban ? 160 : 90 }}px; }
-    .foot { bottom: {{ $iban ? -108 : -38 }}px; }
+    @page { margin: 56px 56px {{ $iban ? ($qr ? 206 : 160) : 90 }}px; }
+    .foot { bottom: {{ $iban ? ($qr ? -154 : -108) : -38 }}px; }
     .facts { margin: 36px 0; background: #ecfdf5; border-radius: 16px; padding: 16px 22px; }
-    .pay { position: fixed; left: 0; right: 0; bottom: -84px; height: 58px; padding-top: 18px; border-top: 1px solid #cfe2d7; }
+    .pay { position: fixed; left: 0; right: 0; bottom: {{ $qr ? -130 : -84 }}px; height: {{ $qr ? 104 : 58 }}px; padding-top: 18px; border-top: 1px solid #cfe2d7; }
 @endsection
 
 @section('content')
@@ -12,7 +12,10 @@
         <div class="pay">
             <table>
                 <tr>
-                    <td style="width: 50%"><div class="label">IBAN</div><div class="value nowrap">{{ $iban }}</div></td>
+                    @if($qr)
+                        <td style="width: 112px">@include('pdf.invoice.partials.qr')</td>
+                    @endif
+                    <td style="width: {{ $qr ? 42 : 50 }}%"><div class="label">IBAN</div><div class="value nowrap">{{ $iban }}</div></td>
                     <td><div class="label">{{ __('invoice.variable_symbol') }}</div><div class="value nowrap">{{ $varsym }}</div></td>
                     <td class="r"><div class="label">{{ __('invoice.amount') }}</div><div class="value nowrap">{{ $total }}</div></td>
                 </tr>

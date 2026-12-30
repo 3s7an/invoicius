@@ -54,8 +54,9 @@
     <table class="bottom keep" style="margin-top: 26px">
         <tr>
             <td>
+                @include('pdf.invoice.partials.qr')
                 @if($iban)
-                    <div class="label">IBAN</div>
+                    <div class="label" style="margin-top: 8px">IBAN</div>
                     <div class="value nowrap">{{ $iban }}</div>
                 @endif
             </td>

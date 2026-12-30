@@ -14,6 +14,7 @@ return [
     'vat' => 'DPH',
     'total_due' => 'Na úhradu',
     'payment' => 'Platba',
+    'qr_payment' => 'QR platba',
     'amount' => 'Suma',
     'issued' => 'Vystavená',
     'due' => 'Splatná',

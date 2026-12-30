@@ -29,8 +29,11 @@
     <div class="paper"></div>
     <img class="teeth" src="{{ $zigzag }}" alt="">
     <div class="pay">
+        @if($qr)
+            <div style="position: absolute; top: 9px; right: 9px">@include('pdf.invoice.partials.qr')</div>
+        @endif
         <div class="company">{{ __('invoice.payment') }}</div>
-        <table style="margin-top: 10px">
+        <table style="margin-top: 10px{{ $qr ? '; width: 530px' : '' }}">
             <tr>
                 @if($iban)
                     <td style="width: 46%"><div class="label">IBAN</div><div class="value nowrap">{{ $iban }}</div></td>

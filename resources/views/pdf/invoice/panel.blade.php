@@ -30,7 +30,8 @@
         </div>
     </div>
     <div class="panel-pay">
-        <div class="company">{{ __('invoice.payment') }}</div>
+        @include('pdf.invoice.partials.qr')
+        <div class="company" style="margin-top: 14px">{{ __('invoice.payment') }}</div>
         @if($iban)
             <div class="label">IBAN</div>
             <div class="value iban">{{ $iban }}</div>
