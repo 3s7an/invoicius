@@ -790,7 +790,7 @@ export default {
                 },
                 others: {
                     q: 'Can I connect a different AI?',
-                    a: 'Not yet, Invoicius can only be connected to Claude.',
+                    a: 'Not yet, we currently support only Claude.',
                 },
             },
         },

@@ -148,6 +148,7 @@ class WebServerTest extends TestCase
             $this->postJson('/oauth/token')->assertNotFound();
             $this->postJson('/oauth/register')->assertNotFound();
             $this->get('/invoices/1/pdf/shared')->assertNotFound();
+            $this->get('/ai')->assertNotFound();
         } finally {
             $_ENV['MCP_WEB_ENABLED'] = $_SERVER['MCP_WEB_ENABLED'] = 'true';
             putenv('MCP_WEB_ENABLED=true');

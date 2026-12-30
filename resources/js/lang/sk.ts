@@ -790,7 +790,7 @@ export default {
                 },
                 others: {
                     q: 'Môžem pripojiť aj inú umelú inteligenciu?',
-                    a: 'Zatiaľ nie, Invoicius sa dá pripojiť iba ku Claude.',
+                    a: 'Zatiaľ nie, podporujeme iba Claude.',
                 },
             },
         },

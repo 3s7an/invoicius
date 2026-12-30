@@ -123,17 +123,17 @@ function revealHeads(root: HTMLElement, motion: Motion, start: string): void {
     });
 }
 
-/** Returns a cleanup that puts the original numbers back. */
+/** Returns a cleanup that puts the original numbers back. Printing does the same, so that no zeros end up on paper. */
 function countUp(root: HTMLElement, start: string): () => void {
     const nodes = [...root.querySelectorAll<HTMLElement>('[data-count]')];
     const originals = nodes.map((node) => node.textContent);
 
-    nodes.forEach((node) => {
+    const tweens = nodes.map((node) => {
         const counter = { value: 0 };
 
         node.textContent = '0';
 
-        gsap.to(counter, {
+        return gsap.to(counter, {
             value: Number(node.dataset.count),
             duration: COUNT_DURATION,
             ease: 'power2.out',
@@ -145,9 +145,20 @@ function countUp(root: HTMLElement, start: string): () => void {
         });
     });
 
-    return () => nodes.forEach((node, index) => {
-        node.textContent = originals[index];
-    });
+    const restore = (): void => {
+        window.removeEventListener('beforeprint', restore);
+        tweens.forEach((tween) => {
+            tween.scrollTrigger?.kill();
+            tween.kill();
+        });
+        nodes.forEach((node, index) => {
+            node.textContent = originals[index];
+        });
+    };
+
+    window.addEventListener('beforeprint', restore);
+
+    return restore;
 }
 
 function revealGroups(root: HTMLElement, motion: Motion, start: string): void {

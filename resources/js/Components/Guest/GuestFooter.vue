@@ -9,6 +9,8 @@ const { t } = useI18n();
 const page = usePage<GuestPageProps>();
 
 const signedIn = computed(() => page.props.auth.user !== null);
+/** On the homepage a bare `#id`, so that the link scrolls smoothly. */
+const home = computed(() => (route().current('home') ? '' : route('home')));
 
 const SECTIONS = ['features', 'automations', 'faq'] as const;
 const year = new Date().getFullYear();
@@ -28,7 +30,7 @@ const year = new Date().getFullYear();
                         <!-- A signed-in user is redirected from the homepage to the dashboard. -->
                         <template v-if="!signedIn">
                             <li v-for="id in SECTIONS" :key="id">
-                                <a :href="`${route('home')}#${id}`">{{ t(`welcome.nav.${id}`) }}</a>
+                                <a :href="`${home}#${id}`">{{ t(`welcome.nav.${id}`) }}</a>
                             </li>
                         </template>
                         <li v-if="page.props.mcp_enabled"><Link :href="route('ai')">{{ t('welcome.footer.ai') }}</Link></li>
