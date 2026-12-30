@@ -17,6 +17,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  *  - `data-stagger`          children with `data-stagger-item` rise in one after another
  *  - `data-intro` / `data-intro-fade`  hero sequence on page load
  *
+ * Links to a section of the same page (`href="#…"`) scroll smoothly.
+ *
  * Timing comes from the `--motion-*` tokens in guest.css. Everything is skipped
  * with `prefers-reduced-motion: reduce`.
  */
@@ -24,6 +26,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const FULL_MOTION = '(prefers-reduced-motion: no-preference)';
 const COUNT_DURATION = 1.6;
+const ANCHOR_SCROLL_MS = 1000;
 
 interface Motion {
     duration: number
@@ -153,9 +156,10 @@ function revealGroups(root: HTMLElement, motion: Motion, start: string): void {
 
         if (!items.length) return;
 
+        // Only `opacity`: hidden items would be skipped by the Tab key.
         // Relative `y` keeps any transform the element already has in CSS.
         gsap.from(items, {
-            autoAlpha: 0,
+            opacity: 0,
             y: `+=${motion.shift * 1.5}`,
             duration: seconds(motion.duration),
             ease: 'power3.out',
@@ -191,6 +195,34 @@ function playIntro(root: HTMLElement, motion: Motion): void {
     }
 }
 
+/**
+ * Smooth scrolling is on only for the click. In CSS it would also slow down the
+ * scroll to the top after a visit, and a layout refresh would then cut it off.
+ */
+function smoothAnchors(root: HTMLElement): () => void {
+    const page = document.documentElement;
+    let timer: number | undefined;
+
+    const stop = (): void => {
+        window.clearTimeout(timer);
+        page.style.scrollBehavior = '';
+    };
+    const onClick = (event: MouseEvent): void => {
+        if (!(event.target as Element).closest('a[href^="#"]')) return;
+
+        stop();
+        page.style.scrollBehavior = 'smooth';
+        timer = window.setTimeout(stop, ANCHOR_SCROLL_MS);
+    };
+
+    root.addEventListener('click', onClick);
+
+    return () => {
+        stop();
+        root.removeEventListener('click', onClick);
+    };
+}
+
 export function useGuestMotion(root: Ref<HTMLElement | null>): void {
     let media: gsap.MatchMedia | undefined;
 
@@ -211,7 +243,13 @@ export function useGuestMotion(root: Ref<HTMLElement | null>): void {
             revealHeads(element, motion, start);
             revealGroups(element, motion, start);
 
-            return countUp(element, start);
+            const restoreNumbers = countUp(element, start);
+            const stopAnchors = smoothAnchors(element);
+
+            return () => {
+                restoreNumbers();
+                stopAnchors();
+            };
         }, element);
 
         document.fonts?.ready.then(() => {
