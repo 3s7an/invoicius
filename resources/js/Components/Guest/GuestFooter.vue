@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import GuestBrand from '@/Components/Guest/GuestBrand.vue';
+import type { GuestPageProps } from '@/types/inertia';
 
 const { t } = useI18n();
+const page = usePage<GuestPageProps>();
+
+const signedIn = computed(() => page.props.auth.user !== null);
 
 const SECTIONS = ['features', 'automations', 'faq'] as const;
 const year = new Date().getFullYear();
@@ -20,14 +25,22 @@ const year = new Date().getFullYear();
                 <div>
                     <h3>{{ t('welcome.footer.product') }}</h3>
                     <ul>
-                        <li v-for="id in SECTIONS" :key="id">
-                            <a :href="`${route('home')}#${id}`">{{ t(`welcome.nav.${id}`) }}</a>
-                        </li>
+                        <!-- A signed-in user is redirected from the homepage to the dashboard. -->
+                        <template v-if="!signedIn">
+                            <li v-for="id in SECTIONS" :key="id">
+                                <a :href="`${route('home')}#${id}`">{{ t(`welcome.nav.${id}`) }}</a>
+                            </li>
+                        </template>
+                        <li v-if="page.props.mcp_enabled"><Link :href="route('ai')">{{ t('welcome.footer.ai') }}</Link></li>
                     </ul>
                 </div>
                 <div>
                     <h3>{{ t('welcome.footer.account') }}</h3>
-                    <ul>
+                    <ul v-if="signedIn">
+                        <li><Link :href="route('dashboard')">{{ t('welcome.footer.dashboard') }}</Link></li>
+                        <li><Link :href="route('profile.edit')">{{ t('welcome.footer.profile') }}</Link></li>
+                    </ul>
+                    <ul v-else>
                         <li><Link :href="route('login')">{{ t('welcome.nav.login') }}</Link></li>
                         <li><Link :href="route('register')">{{ t('welcome.footer.register') }}</Link></li>
                         <li><Link :href="route('password.request')">{{ t('welcome.footer.forgotPassword') }}</Link></li>

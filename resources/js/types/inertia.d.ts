@@ -34,11 +34,18 @@ export interface AuthUser {
     invoice_design: InvoiceDesign
 }
 
+/** Shared props on public pages, where nobody has to be signed in. */
+export interface GuestPageProps extends InertiaPageProps {
+    auth: { user: AuthUser | null }
+    mcp_enabled: boolean
+}
+
 export type AppLocale = 'sk' | 'en'
 
 declare module '@inertiajs/vue3' {
     interface PageProps extends InertiaPageProps {
         auth: { user: AuthUser }
+        mcp_enabled: boolean
         flash: { success?: string; error?: string }
         locale: AppLocale
     }

@@ -1,15 +1,31 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import GuestBrand from '@/Components/Guest/GuestBrand.vue';
 import PaperSlip from '@/Components/Guest/PaperSlip.vue';
 import LanguageSwitcher from '@/Components/LanguageSwitcher.vue';
+import type { GuestPageProps } from '@/types/inertia';
 
 const { t } = useI18n();
+const page = usePage<GuestPageProps>();
 
 const SECTIONS = ['features', 'automations', 'steps', 'faq'] as const;
-const DESKTOP = '(min-width: 961px)';
+const DESKTOP = '(min-width: 1001px)';
+
+const signedIn = computed(() => page.props.auth.user !== null);
+
+/** Sections are on the homepage; from other pages the link goes there first. */
+const links = computed(() => {
+    // A signed-in user is redirected from the homepage to the dashboard.
+    if (signedIn.value) return [];
+
+    const home = route().current('home') ? '' : route('home');
+
+    return SECTIONS.map((id) => ({ id, href: `${home}#${id}` }));
+});
+const showAi = computed(() => page.props.mcp_enabled && !signedIn.value);
+const aiCurrent = computed(() => (route().current('ai') ? 'page' : undefined));
 
 const scrolled = ref(false);
 const open = ref(false);
@@ -50,24 +66,33 @@ onUnmounted(() => {
 
 <template>
     <header class="bar" :class="{ 'bar--scrolled': scrolled && !open }" @keydown.esc="closeWithKeyboard">
-        <nav class="guest-wrap nav" :aria-label="t('welcome.nav.label')">
-            <GuestBrand />
+        <nav class="guest-wrap nav" :class="{ 'nav--signed-in': signedIn }" :aria-label="t('welcome.nav.label')">
+            <GuestBrand class="nav-brand" />
 
             <div class="nav-links">
-                <a v-for="id in SECTIONS" :key="id" :href="`#${id}`">
-                    {{ t(`welcome.nav.${id}`) }}
+                <a v-for="link in links" :key="link.id" :href="link.href">
+                    {{ t(`welcome.nav.${link.id}`) }}
                 </a>
+                <Link v-if="showAi" :href="route('ai')" :aria-current="aiCurrent">
+                    {{ t('welcome.nav.ai') }}
+                </Link>
             </div>
 
             <div class="nav-right">
-                <LanguageSwitcher class="wide" />
-                <Link :href="route('login')" class="nav-login wide">
-                    {{ t('welcome.nav.login') }}
-                </Link>
-                <Link :href="route('register')" class="g-pill g-pill--dark g-pill--sm nav-register">
-                    {{ t('welcome.nav.register') }}
+                <LanguageSwitcher :class="{ wide: !signedIn }" />
+                <template v-if="!signedIn">
+                    <Link :href="route('login')" class="nav-login wide">
+                        {{ t('welcome.nav.login') }}
+                    </Link>
+                    <Link :href="route('register')" class="g-pill g-pill--dark g-pill--sm nav-register">
+                        {{ t('welcome.nav.register') }}
+                    </Link>
+                </template>
+                <Link v-else :href="route('dashboard')" class="g-pill g-pill--dark g-pill--sm nav-register">
+                    {{ t('welcome.nav.backToApp') }}
                 </Link>
                 <button
+                    v-if="!signedIn"
                     ref="toggle"
                     type="button"
                     class="nav-toggle"
@@ -81,14 +106,20 @@ onUnmounted(() => {
                 </button>
             </div>
 
-            <div v-show="open" id="guest-menu" class="menu">
+            <div v-if="!signedIn" v-show="open" id="guest-menu" class="menu">
                 <PaperSlip class="menu-slip">
                     <ul>
-                        <li v-for="id in SECTIONS" :key="id">
-                            <a :href="`#${id}`" @click="open = false">
-                                {{ t(`welcome.nav.${id}`) }}
+                        <li v-for="link in links" :key="link.id">
+                            <a :href="link.href" @click="open = false">
+                                {{ t(`welcome.nav.${link.id}`) }}
                                 <i class="pi pi-arrow-right" aria-hidden="true" />
                             </a>
+                        </li>
+                        <li v-if="showAi">
+                            <Link :href="route('ai')" :aria-current="aiCurrent" @click="open = false">
+                                {{ t('welcome.nav.ai') }}
+                                <i class="pi pi-arrow-right" aria-hidden="true" />
+                            </Link>
                         </li>
                     </ul>
                     <Link :href="route('login')" class="g-pill g-pill--line g-pill--block">
@@ -134,6 +165,7 @@ onUnmounted(() => {
     font-weight: 600;
 }
 .nav-links a:hover,
+.nav-links a[aria-current],
 .nav-login:hover {
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -200,6 +232,7 @@ onUnmounted(() => {
     letter-spacing: -0.015em;
     text-decoration: none;
 }
+.menu li a[aria-current] { color: var(--g-accent); }
 .menu li i {
     color: var(--g-accent);
     font-size: 16px;
@@ -210,10 +243,10 @@ onUnmounted(() => {
     margin: 14px auto 0;
 }
 
-@media (min-width: 961px) {
+@media (min-width: 1001px) {
     .menu { display: none; }
 }
-@media (max-width: 960px) {
+@media (max-width: 1000px) {
     .nav { grid-template-columns: 1fr auto; }
     .nav-links,
     .wide { display: none; }
@@ -223,5 +256,18 @@ onUnmounted(() => {
 @media (max-width: 420px) {
     .nav { padding-inline: clamp(14px, 5.1vw, 20px); }
     .nav-register { padding-inline: 14px; }
+}
+/* only the logo mark, so that everything fits */
+@media (max-width: 440px) {
+    .nav--signed-in .nav-brand {
+        gap: 0;
+        font-size: 0;
+    }
+}
+@media (max-width: 360px) {
+    .nav .nav-brand {
+        gap: 0;
+        font-size: 0;
+    }
 }
 </style>

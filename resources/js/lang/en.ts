@@ -401,8 +401,7 @@ export default {
             description: 'Apps, such as Claude, that can work with your clients and invoices. Changing your password disconnects all of them.',
             address: 'Address for connecting',
             addressHint: 'Add it in Claude as a custom connector and sign in with your account.',
-            copy: 'Copy',
-            copied: 'Copied',
+            guide: 'See the guide',
             empty: 'You have no connected apps yet.',
             lastActive: 'Last active {date}',
             disconnect: 'Disconnect',
@@ -440,8 +439,10 @@ export default {
             automations: 'Helpers',
             steps: 'Get started',
             faq: 'FAQ',
+            ai: 'AI',
             login: 'Log in',
             register: 'Create account',
+            backToApp: 'Back to the app',
             openMenu: 'Open menu',
             closeMenu: 'Close menu',
         },
@@ -595,6 +596,11 @@ export default {
                 sent: 'Sent',
             },
         },
+        ai: {
+            title: 'One sentence, one invoice',
+            description: 'Claude is an AI assistant you connect to Invoicius. Tell it the client, the work and the price, and it prepares a draft invoice. You check it and send it yourself.',
+            link: 'How to connect Claude',
+        },
         steps: {
             title: 'How to create your first invoice',
             description: 'You only enter your own details and the client’s once. For the next invoice, just choose the client and add the items.',
@@ -647,10 +653,153 @@ export default {
         },
         footer: {
             tagline: 'A web app for invoicing, made for freelancers and small businesses.',
+            ai: 'Invoicius and AI',
+            dashboard: 'Dashboard',
+            profile: 'Profile',
             product: 'Product',
             account: 'Account',
             forgotPassword: 'Forgot password',
             register: 'Register',
+        },
+    },
+    copy: {
+        idle: 'Copy',
+        copied: 'Copied',
+        failed: 'Copy failed',
+    },
+    ai: {
+        headTitle: 'Invoicing with Claude',
+        metaDescription: 'Connect Invoicius to Claude through its MCP server and create invoices with a plain sentence. A guide in four steps.',
+        hero: {
+            eyebrow: 'Invoicius and AI',
+            title: 'Invoice with Claude',
+            subtitle: 'Write who the invoice is for and what for. Claude finds the client, prepares a draft invoice and gives you a link to the PDF.',
+            guide: 'See the guide',
+            note: 'Connecting takes four steps and there is nothing to install',
+        },
+        chat: {
+            label: 'Sample conversation',
+            you: 'You',
+            ask: 'Create an invoice for Kovomont for 10\u00a0hours of programming at €40.',
+            summary: 'Client Kovomont\u00a0a.s., programming, 10\u00a0h\u00a0×\u00a0€40, €400 in total excl.\u00a0VAT. Shall I create the draft?',
+            agree: 'Yes, go ahead.',
+            done: 'Done. The draft is in Invoicius, among your invoices.',
+            invoice: 'Invoice {number}',
+            total: '€400.00',
+        },
+        guide: {
+            title: 'How to connect Claude',
+            description: 'You only need to do this on the web or in the Claude desktop app.',
+            address: 'Address for Claude',
+            openClaude: 'Open connectors in Claude',
+            steps: {
+                copy: {
+                    title: 'Copy the address',
+                    text: 'It is the address of the MCP server that lets Claude work with Invoicius.',
+                },
+                add: {
+                    title: 'Add the connector',
+                    text: 'In Claude, click Add and then Add custom connector. Paste the address, leave the rest as it is and confirm with Continue and Add.',
+                },
+                signIn: {
+                    title: 'Sign in',
+                    text: 'Click Connect. Invoicius opens, where you log in, or create an account and verify your email.',
+                },
+                allow: {
+                    title: 'Allow access',
+                    text: 'Confirm the connection and write in a new conversation: Show my clients in Invoicius.',
+                },
+            },
+            terminal: {
+                title: 'Do you use Claude Code?',
+                text: 'Run this command in the terminal. Then type /mcp in Claude Code and sign in.',
+                command: 'Command for Claude Code',
+            },
+        },
+        prompts: {
+            title: 'What you can ask Claude',
+            description: 'Replace the text in square brackets with your own details. You can use your own words, too.',
+            items: {
+                client: {
+                    text: 'Find the company [name or ID] and add it to my clients.',
+                    note: 'It looks up Slovak companies in public registers.',
+                },
+                invoice: {
+                    text: 'Create an invoice for [client] for 10\u00a0hours of work at €40.',
+                    note: 'It is saved as a draft so that you can check it.',
+                },
+                overdue: {
+                    text: 'Which invoices are overdue?',
+                    note: 'It lists them with amounts and due dates.',
+                },
+                total: {
+                    text: 'What is the total of my invoices this year?',
+                    note: 'You choose the period or the client.',
+                },
+                status: {
+                    text: 'Mark invoice [number] as paid.',
+                    note: 'It changes the invoice status in Invoicius.',
+                },
+                pdf: {
+                    text: 'Give me a link to the PDF of the latest invoice.',
+                    note: 'The link works for 10\u00a0minutes for anyone who has it.',
+                },
+            },
+        },
+        safety: {
+            title: 'What Claude can access',
+            description: 'You allow the access and you can take it back at any time.',
+            items: {
+                data: {
+                    title: 'Only your data',
+                    text: 'It sees the clients and invoices in your account. It cannot reach the accounts of other users.',
+                },
+                password: {
+                    title: 'Not your password',
+                    text: 'You sign in directly in Invoicius. Claude only receives permission to access it.',
+                },
+                changes: {
+                    title: 'What it can change',
+                    text: 'It adds and edits clients, creates draft invoices and changes their status. It changes the design of all invoices at once, including older ones. It does not delete invoices or clients and sends nothing to your clients. It should ask you before a change, but it can make mistakes, so check the result.',
+                },
+                disconnect: {
+                    title: 'How to disconnect it',
+                    text: 'In your profile, under Connected apps. Changing your password disconnects it, too.',
+                },
+                processing: {
+                    title: 'Who processes the data',
+                    text: 'The data Claude asks for is processed by its provider, Anthropic, under its own terms.',
+                },
+            },
+        },
+        faq: {
+            description: 'For when you are not sure or the connection does not work.',
+            planLink: 'Conditions in the Claude help center',
+            items: {
+                plan: {
+                    q: 'Do I need a paid Claude plan?',
+                    a: 'No. You can add a custom connector on the free plan, too, but only one. On a Team or Enterprise plan, an administrator has to add it first.',
+                },
+                mobile: {
+                    q: 'Does it work on a phone?',
+                    a: 'Yes. Add the connector on the web or on a computer. You will find it in the Claude mobile app the next time you log in.',
+                },
+                trouble: {
+                    q: 'What if connecting fails?',
+                    a: 'Check that the address is complete, including /mcp at the end, and that your email in Invoicius is verified. Look for the verification message in spam, too. In the conversation, click + and check under Connectors that Invoicius is turned on. If none of this helps, remove the connector in Claude and add it again. If you have not used Invoicius in Claude for 30\u00a0days, sign in again with Connect.',
+                },
+                others: {
+                    q: 'Can I connect a different AI?',
+                    a: 'Not yet, Invoicius can only be connected to Claude.',
+                },
+            },
+        },
+        cta: {
+            title: 'Invoice in one sentence',
+            description: 'Create an account and connect Claude. You add your invoice details in your profile.',
+            userTitle: 'Check your drafts',
+            userDescription: 'Drafts made by Claude are among your invoices. You can disconnect it in your profile.',
+            connectedApps: 'Open profile',
         },
     },
     units: {

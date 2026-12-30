@@ -1,27 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import { useConfirm } from '@/composables/useConfirm';
+import { useCopy } from '@/composables/useCopy';
 import ProfileSection from './ProfileSection.vue';
 import type { ConnectedApp } from '../Utils/connectedApps';
 
 const { t, locale } = useI18n();
 const { confirm } = useConfirm();
+const { status, copy } = useCopy();
 
-const props = defineProps<{
+defineProps<{
     url: string
     apps: ConnectedApp[]
 }>();
-
-const copied = ref(false);
-
-const copyUrl = async (): Promise<void> => {
-    await navigator.clipboard.writeText(props.url);
-    copied.value = true;
-    setTimeout(() => { copied.value = false; }, 2000);
-};
 
 const lastActive = (app: ConnectedApp): string =>
     app.last_active_at === null
@@ -49,11 +42,14 @@ const disconnect = async (app: ConnectedApp): Promise<void> => {
         <p class="text-sm font-semibold text-gray-900">{{ t('profile.connectedApps.address') }}</p>
         <div class="mt-1 flex flex-wrap items-center gap-3">
             <code class="min-w-0 break-all text-[15px] text-gray-900">{{ url }}</code>
-            <SecondaryButton @click="copyUrl">
-                <span aria-live="polite">{{ copied ? t('profile.connectedApps.copied') : t('profile.connectedApps.copy') }}</span>
+            <SecondaryButton class="min-w-[136px] justify-center" @click="copy(url)">
+                <span aria-live="polite">{{ t(`copy.${status}`) }}</span>
             </SecondaryButton>
         </div>
-        <p class="mt-1 text-sm text-gray-600">{{ t('profile.connectedApps.addressHint') }}</p>
+        <p class="mt-1 text-sm text-gray-600">
+            {{ t('profile.connectedApps.addressHint') }}
+            <Link :href="route('ai')" class="font-semibold text-primary underline">{{ t('profile.connectedApps.guide') }}</Link>
+        </p>
 
         <p v-if="apps.length === 0" class="mt-5 text-[15px] text-gray-600">{{ t('profile.connectedApps.empty') }}</p>
         <ul v-else class="mt-5 divide-y divide-gray-200 border-y border-gray-200">

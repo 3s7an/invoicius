@@ -22,6 +22,13 @@ Route::get('/', function () {
     return Inertia::render('Welcome');
 })->name('home');
 
+// The guide to connecting Claude to the MCP server.
+Route::get('/ai', function () {
+    abort_unless(config('invoicius.mcp_web_enabled'), 404);
+
+    return Inertia::render('Ai', ['mcp_url' => route('mcp')]);
+})->name('ai');
+
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', /*'verified'*/])
     ->name('dashboard');
