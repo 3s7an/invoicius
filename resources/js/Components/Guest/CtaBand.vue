@@ -1,23 +1,28 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { useI18n } from 'vue-i18n';
 import PaperSlip from '@/Components/Guest/PaperSlip.vue';
 
-const { t } = useI18n();
+/** The green closing block; its paper hangs into the footer. */
+defineProps<{
+    title: string
+    description: string
+    primary: { href: string; label: string }
+    secondary: { href: string; label: string }
+}>();
 </script>
 
 <template>
     <section class="cta" aria-labelledby="cta-title">
-        <h2 id="cta-title" data-reveal="lines">{{ t('welcome.cta.title') }}</h2>
+        <h2 id="cta-title" data-reveal="lines">{{ title }}</h2>
 
         <PaperSlip class="cta-slip">
-            <p>{{ t('welcome.cta.description') }}</p>
-            <Link :href="route('register')" class="g-pill g-pill--block cta-button">
-                {{ t('welcome.cta.register') }}
+            <p>{{ description }}</p>
+            <Link :href="primary.href" class="g-pill g-pill--block cta-button">
+                {{ primary.label }}
                 <i class="pi pi-arrow-right" aria-hidden="true" />
             </Link>
-            <Link :href="route('login')" class="cta-login">
-                {{ t('welcome.cta.login') }}
+            <Link :href="secondary.href" class="cta-link">
+                {{ secondary.label }}
             </Link>
         </PaperSlip>
     </section>
@@ -57,7 +62,7 @@ p {
     height: 72px;
     font-size: 20px;
 }
-.cta-login {
+.cta-link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -67,7 +72,7 @@ p {
     text-decoration: underline;
     text-underline-offset: 5px;
 }
-.cta-login:hover { color: var(--g-accent); }
+.cta-link:hover { color: var(--g-accent); }
 @media (max-width: 640px) {
     .cta { padding: 72px 12px 0; }
     h2 {

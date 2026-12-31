@@ -13,9 +13,10 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  * AOS handles blocks and cards (`data-aos`), GSAP handles what AOS cannot:
  *  - `data-reveal="lines"`   heading lines slide up from a mask (add `data-reveal-instant` above the fold)
  *  - `data-head`             section head: `[data-head-lead]` slides in from the right
- *  - `data-count="24"`       number counts up from zero
  *  - `data-stagger`          children with `data-stagger-item` rise in one after another
  *  - `data-intro` / `data-intro-fade`  hero sequence on page load
+ *
+ * Links to a section of the same page (`href="#…"`) scroll smoothly.
  *
  * Timing comes from the `--motion-*` tokens in guest.css. Everything is skipped
  * with `prefers-reduced-motion: reduce`.
@@ -23,7 +24,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const FULL_MOTION = '(prefers-reduced-motion: no-preference)';
-const COUNT_DURATION = 1.6;
+const ANCHOR_SCROLL_MS = 1000;
 
 interface Motion {
     duration: number
@@ -120,42 +121,16 @@ function revealHeads(root: HTMLElement, motion: Motion, start: string): void {
     });
 }
 
-/** Returns a cleanup that puts the original numbers back. */
-function countUp(root: HTMLElement, start: string): () => void {
-    const nodes = [...root.querySelectorAll<HTMLElement>('[data-count]')];
-    const originals = nodes.map((node) => node.textContent);
-
-    nodes.forEach((node) => {
-        const counter = { value: 0 };
-
-        node.textContent = '0';
-
-        gsap.to(counter, {
-            value: Number(node.dataset.count),
-            duration: COUNT_DURATION,
-            ease: 'power2.out',
-            snap: { value: 1 },
-            onUpdate: () => {
-                node.textContent = String(counter.value);
-            },
-            scrollTrigger: { trigger: node, start, once: true },
-        });
-    });
-
-    return () => nodes.forEach((node, index) => {
-        node.textContent = originals[index];
-    });
-}
-
 function revealGroups(root: HTMLElement, motion: Motion, start: string): void {
     root.querySelectorAll<HTMLElement>('[data-stagger]').forEach((group) => {
         const items = group.querySelectorAll('[data-stagger-item]');
 
         if (!items.length) return;
 
+        // Only `opacity`: hidden items would be skipped by the Tab key.
         // Relative `y` keeps any transform the element already has in CSS.
         gsap.from(items, {
-            autoAlpha: 0,
+            opacity: 0,
             y: `+=${motion.shift * 1.5}`,
             duration: seconds(motion.duration),
             ease: 'power3.out',
@@ -191,6 +166,34 @@ function playIntro(root: HTMLElement, motion: Motion): void {
     }
 }
 
+/**
+ * Smooth scrolling is on only for the click. In CSS it would also slow down the
+ * scroll to the top after a visit, and a layout refresh would then cut it off.
+ */
+function smoothAnchors(root: HTMLElement): () => void {
+    const page = document.documentElement;
+    let timer: number | undefined;
+
+    const stop = (): void => {
+        window.clearTimeout(timer);
+        page.style.scrollBehavior = '';
+    };
+    const onClick = (event: MouseEvent): void => {
+        if (!(event.target as Element).closest('a[href^="#"]')) return;
+
+        stop();
+        page.style.scrollBehavior = 'smooth';
+        timer = window.setTimeout(stop, ANCHOR_SCROLL_MS);
+    };
+
+    root.addEventListener('click', onClick);
+
+    return () => {
+        stop();
+        root.removeEventListener('click', onClick);
+    };
+}
+
 export function useGuestMotion(root: Ref<HTMLElement | null>): void {
     let media: gsap.MatchMedia | undefined;
 
@@ -211,7 +214,7 @@ export function useGuestMotion(root: Ref<HTMLElement | null>): void {
             revealHeads(element, motion, start);
             revealGroups(element, motion, start);
 
-            return countUp(element, start);
+            return smoothAnchors(element);
         }, element);
 
         document.fonts?.ready.then(() => {

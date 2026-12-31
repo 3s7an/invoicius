@@ -45,6 +45,7 @@ img {
     width: 100%;
     height: auto;
     margin-bottom: 14px;
+    border: 2px solid #ffffff;
     border-radius: 8px;
     background: #ffffff;
 }

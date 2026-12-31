@@ -6,7 +6,7 @@ import type { AutomatizationTypeValue, InvoiceStatusCodeValue } from '@/types';
  * The supplier is the same as on the PDF previews in public/images/invoice-designs.
  */
 
-export type DemoItemKey = 'logo' | 'web' | 'hosting' | 'brochure';
+export type DemoItemKey = 'logo' | 'web' | 'hosting';
 
 export interface DemoInvoiceItem {
     key: DemoItemKey
@@ -43,18 +43,6 @@ export const DEMO_INVOICE: DemoInvoice = {
     ],
 };
 
-/** The form and its PDF, with two VAT rates. */
-export const DEMO_MIXED_INVOICE: DemoInvoice = {
-    number: '20261215',
-    issuedAt: new Date(2026, 11, 15),
-    dueAt: new Date(2026, 11, 29),
-    customer: { name: 'Studio Nord', companyId: '47902118' },
-    items: [
-        { key: 'logo', quantity: 1, unit: 'pcs', unitPrice: 450, vatRate: 23 },
-        { key: 'brochure', quantity: 1, unit: 'pcs', unitPrice: 320, vatRate: 5 },
-    ],
-};
-
 export interface DemoListedInvoice {
     number: string
     client: string
@@ -71,6 +59,11 @@ export const DEMO_INVOICES: DemoListedInvoice[] = [
     { number: '20261202', client: 'Bistro Lipa', issuedAt: new Date(2026, 11, 2), dueAt: new Date(2026, 11, 16), status: 'overdue', amount: 738 },
     { number: '20261127', client: 'Studio Nord', issuedAt: new Date(2026, 10, 27), dueAt: new Date(2026, 11, 11), status: 'overdue', amount: 492 },
 ];
+
+/** The draft from the sample conversation (Components/Guest/ChatDemo.vue). */
+export const DEMO_CLAUDE_INVOICE: DemoListedInvoice = {
+    number: '20261227', client: 'Kovomont a.s.', issuedAt: new Date(2026, 11, 27), dueAt: new Date(2027, 0, 10), status: 'draft', amount: 400,
+};
 
 export const DEMO_SUMMARY = { paid: 10291, awaiting: 1783.5, overdue: 1230, overdueCount: 2 };
 
@@ -99,5 +92,5 @@ export function invoiceTotals(items: DemoInvoiceItem[]) {
     const vatRows = [...vatByRate].map(([rate, amount]) => ({ rate, amount }));
     const vat = vatRows.reduce((sum, row) => sum + row.amount, 0);
 
-    return { base, vatRows, vat, total: base + vat };
+    return { base, vatRows, total: base + vat };
 }

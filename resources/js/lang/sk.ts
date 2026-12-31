@@ -401,8 +401,7 @@ export default {
             description: 'Aplikácie, napríklad Claude, ktoré môžu pracovať s vašimi klientmi a faktúrami. Po zmene hesla sa odpoja všetky.',
             address: 'Adresa pre pripojenie',
             addressHint: 'V Claude ju pridajte ako vlastný konektor a prihláste sa svojím účtom.',
-            copy: 'Kopírovať',
-            copied: 'Skopírované',
+            guide: 'Zobraziť návod',
             empty: 'Zatiaľ nemáte pripojenú žiadnu aplikáciu.',
             lastActive: 'Posledná aktivita {date}',
             disconnect: 'Odpojiť',
@@ -438,26 +437,37 @@ export default {
             label: 'Hlavná navigácia',
             features: 'Funkcie',
             automations: 'Pomocníci',
-            steps: 'Ako začať',
             faq: 'Otázky',
+            ai: 'AI',
             login: 'Prihlásiť sa',
             register: 'Vytvoriť účet',
+            backToApp: 'Späť do appky',
             openMenu: 'Otvoriť menu',
             closeMenu: 'Zavrieť menu',
         },
         hero: {
             eyebrow: 'Fakturácia pre živnostníkov a\u00a0malé firmy',
-            title: 'Vystavujte faktúry a\u00a0majte o\u00a0nich prehľad',
-            subtitle: 'Vyberiete klienta, dopíšete položky a\u00a0stiahnete si hotové PDF. DPH aj celkovú sumu vypočíta aplikácia.',
-            note: 'Pre platiteľov aj neplatiteľov DPH · po slovensky aj po anglicky',
+            title: 'Faktúry máte pod palcom',
+            subtitle: 'Vidíte, kto vám ešte nezaplatil. Klientov máte uložených a\u00a0opakovanú prácu zoberú pomocníci.',
+            subtitleWithMcp: 'Vidíte, kto vám ešte nezaplatil. Klientov máte uložených, faktúru pripravíte aj cez Claude a\u00a0opakovanú prácu zoberú pomocníci.',
+            note: 'Po slovensky aj po anglicky',
+            noteWithMcp: 'Po slovensky aj po anglicky · vlastný MCP server',
         },
         preview: {
             label: 'Ukážky aplikácie',
             tabs: {
-                dashboard: 'Prehľad',
-                invoices: 'Faktúry',
-                recipients: 'Klienti',
-                automatizations: 'Pomocníci',
+                dashboard: 'Viete, kto dlhuje',
+                recipients: 'Klienta zadáte raz',
+                invoices: 'Faktúry v\u00a0PDF',
+                claude: 'Faktúra cez Claude',
+                automatizations: 'Pomocníci na rutinu',
+            },
+            texts: {
+                dashboard: 'Vyfakturovaná suma, čakajúce úhrady aj faktúry po splatnosti sú hneď na úvode.',
+                recipients: 'Adresa, IČO aj DIČ sa pri ďalšej faktúre doplnia samy.',
+                invoices: 'Stav každej faktúry a\u00a0hotové PDF na stiahnutie.',
+                claude: 'Napíšete jednu vetu a\u00a0koncept nájdete medzi faktúrami.',
+                automatizations: 'Pripravia mesačné faktúry, pošlú vám report a\u00a0postrážia splatnosť.',
             },
             alt: {
                 dashboard: 'Prehľad: vyfakturovaná suma podľa stavu, posledné faktúry a\u00a0pomocníci',
@@ -467,12 +477,8 @@ export default {
             },
             reminder: 'Upozornenie pre vás',
             reminderDue: 'faktúra po splatnosti',
-        },
-        metrics: {
-            designs: 'vzhľadov faktúry na výber',
-            statuses: 'stavy, podľa ktorých si faktúry vyfiltrujete',
-            languages: 'aplikácia aj faktúry v\u00a0dvoch jazykoch',
-            helpers: 'pomocníci na úlohy, ktoré sa opakujú',
+            invoiceCount: 'Faktúry: {count}',
+            claudeDraft: 'Koncept vytvoril Claude',
         },
         swap: {
             title: 'Čo už nemusíte robiť ručne',
@@ -503,53 +509,19 @@ export default {
             },
         },
         features: {
-            title: 'Čo v\u00a0aplikácii nájdete',
+            title: 'Čo všetko máte po ruke',
             description: 'Faktúru tu vystavíte a\u00a0stiahnete v\u00a0PDF. Klientovi ju pošlete sami a\u00a0po zaplatení ju označíte ako uhradenú.',
-            invoice: {
-                title: 'Faktúra v\u00a0PDF',
-                description: 'Číslo faktúry vám aplikácia navrhne a\u00a0môžete ho zmeniť. Každá položka môže mať inú sadzbu DPH.',
-            },
-            clients: {
-                title: 'Klienti',
-                description: 'IČO, DIČ a\u00a0adresu klienta uložíte raz a\u00a0použijete na ďalších faktúrach. V\u00a0zozname vidíte, koľko má klient faktúr a\u00a0na akú sumu.',
-                invoiceCount: 'Faktúry: {count}',
-            },
-            payment: {
-                title: 'Platobné údaje',
-                description: 'Na faktúre je suma, dátum splatnosti a\u00a0variabilný symbol. IBAN sa doplní z\u00a0vášho profilu.',
-            },
-            dashboard: {
-                title: 'Prehľad',
-                description: 'Po prihlásení vidíte, koľko ste vyfakturovali, čo je po splatnosti a\u00a0ktoré faktúry ste vystavili naposledy.',
-                overdueCount: '{count} faktúra | {count} faktúry | {count} faktúr',
-                due: 'splatná {date}',
-            },
-            lifecycle: {
-                title: 'Stav faktúry',
-                description: 'Keď faktúru pošlete, prepnete ju na „Čaká na úhradu“. Ak ju do dátumu splatnosti neoznačíte ako uhradenú, prepne sa na „Po splatnosti“.',
-                note: 'Platby na vašom účte aplikácia nevidí, preto úhradu označujete vy.',
-            },
         },
         invoicePreview: {
             title: 'Faktúra {number}',
-            number: 'Číslo faktúry',
             issued: 'Vystavená {issued} · splatná {due}',
-            issuedShort: 'Vystavená',
-            dueShort: 'Splatná',
-            variableSymbolShort: 'Var. symbol',
             supplier: 'Dodávateľ',
             customer: 'Odberateľ',
             companyId: 'IČO {id}',
-            item: 'Položka',
-            unitPrice: 'Cena / j.',
-            net: 'Základ',
-            vat: 'DPH',
-            total: 'Spolu',
             items: {
                 logo: 'Návrh loga a\u00a0vizuálu',
                 web: 'Webstránka na mieru',
                 hosting: 'Hosting a\u00a0správa',
-                brochure: 'Tlačená brožúra',
             },
             units: {
                 pcs: '{count} ks',
@@ -558,8 +530,6 @@ export default {
             base: 'Základ DPH',
             vatRate: 'DPH {rate} %',
             grandTotal: 'Celkom',
-            amount: 'Suma',
-            due: 'Splatnosť',
             variableSymbol: 'Variabilný symbol',
         },
         designs: {
@@ -594,6 +564,11 @@ export default {
                 delivered: 'Doručený',
                 sent: 'Odoslané',
             },
+        },
+        ai: {
+            title: 'Faktúru vystavíte aj jednou vetou',
+            description: 'Claude je AI asistent, ktorého si pripojíte k\u00a0Invoiciusu. Napíšete mu klienta, prácu a\u00a0cenu a\u00a0pripraví koncept faktúry. Skontrolujete ho a\u00a0odošlete sami.',
+            link: 'Ako pripojiť Claude',
         },
         steps: {
             title: 'Ako vystavíte prvú faktúru',
@@ -647,10 +622,153 @@ export default {
         },
         footer: {
             tagline: 'Webová aplikácia na faktúry pre živnostníkov a\u00a0malé firmy.',
+            ai: 'Invoicius a\u00a0AI',
+            dashboard: 'Prehľad',
+            profile: 'Profil',
             product: 'Produkt',
             account: 'Účet',
             forgotPassword: 'Zabudnuté heslo',
             register: 'Registrácia',
+        },
+    },
+    copy: {
+        idle: 'Kopírovať',
+        copied: 'Skopírované',
+        failed: 'Nepodarilo sa',
+    },
+    ai: {
+        headTitle: 'Fakturácia cez Claude',
+        metaDescription: 'Pripojte Invoicius ku Claude cez MCP server a\u00a0vystavujte faktúry obyčajnou vetou. Návod v\u00a0štyroch krokoch.',
+        hero: {
+            eyebrow: 'Invoicius a\u00a0umelá inteligencia',
+            title: 'Fakturujte cez Claude',
+            subtitle: 'Napíšete, komu a\u00a0za čo fakturujete. Claude nájde klienta, pripraví koncept faktúry a\u00a0dá vám odkaz na PDF.',
+            guide: 'Pozrieť návod',
+            note: 'Pripojenie má štyri kroky a\u00a0nič sa neinštaluje',
+        },
+        chat: {
+            label: 'Ukážka rozhovoru',
+            you: 'Vy',
+            ask: 'Vystav faktúru pre Kovomont za 10\u00a0hodín programovania po 40\u00a0€.',
+            summary: 'Klient Kovomont\u00a0a.s., programovanie, 10\u00a0h\u00a0×\u00a040\u00a0€, spolu 400\u00a0€ bez DPH. Mám vytvoriť koncept?',
+            agree: 'Áno, vytvor.',
+            done: 'Hotovo. Koncept nájdete v\u00a0Invoiciuse medzi faktúrami.',
+            invoice: 'Faktúra {number}',
+            total: '400,00\u00a0€',
+        },
+        guide: {
+            title: 'Ako Claude pripojíte',
+            description: 'Stačí to urobiť na webe alebo v\u00a0počítačovej aplikácii Claude.',
+            address: 'Adresa pre Claude',
+            openClaude: 'Otvoriť konektory v\u00a0Claude',
+            steps: {
+                copy: {
+                    title: 'Skopírujte adresu',
+                    text: 'Je to adresa MCP servera, cez ktorý Claude pracuje s\u00a0Invoiciusom.',
+                },
+                add: {
+                    title: 'Pridajte konektor',
+                    text: 'V\u00a0Claude kliknite na Add a\u00a0potom na Add custom connector. Vložte adresu, ostatné nechajte tak a\u00a0potvrďte tlačidlami Continue a\u00a0Add.',
+                },
+                signIn: {
+                    title: 'Prihláste sa',
+                    text: 'Kliknite na Connect. Otvorí sa Invoicius, kde sa prihlásite alebo si vytvoríte účet a\u00a0overíte e\u2011mail.',
+                },
+                allow: {
+                    title: 'Povoľte prístup',
+                    text: 'Potvrďte pripojenie a\u00a0v\u00a0novom rozhovore napíšte: Ukáž mojich klientov v\u00a0Invoiciuse.',
+                },
+            },
+            terminal: {
+                title: 'Používate Claude Code?',
+                text: 'Spustite v\u00a0termináli tento príkaz. Potom v\u00a0Claude Code zadajte /mcp a\u00a0prihláste sa.',
+                command: 'Príkaz pre Claude Code',
+            },
+        },
+        prompts: {
+            title: 'Čo môžete Claude napísať',
+            description: 'Text v\u00a0hranatých zátvorkách nahraďte svojimi údajmi. Písať môžete aj vlastnými slovami.',
+            items: {
+                client: {
+                    text: 'Nájdi firmu [názov alebo IČO] a\u00a0pridaj ju medzi mojich klientov.',
+                    note: 'Údaje slovenskej firmy vyhľadá vo verejných registroch.',
+                },
+                invoice: {
+                    text: 'Vystav faktúru pre [klient] za 10\u00a0hodín práce po 40\u00a0€.',
+                    note: 'Uloží ju ako koncept, aby ste ju mohli skontrolovať.',
+                },
+                overdue: {
+                    text: 'Ktoré faktúry sú po splatnosti?',
+                    note: 'Vypíše ich aj so sumou a\u00a0dátumom splatnosti.',
+                },
+                total: {
+                    text: 'Aká je suma mojich faktúr za tento rok?',
+                    note: 'Obdobie alebo klienta si zvolíte sami.',
+                },
+                status: {
+                    text: 'Označ faktúru [číslo] ako uhradenú.',
+                    note: 'Zmení stav faktúry v\u00a0Invoiciuse.',
+                },
+                pdf: {
+                    text: 'Daj mi odkaz na PDF poslednej faktúry.',
+                    note: 'Odkaz platí 10\u00a0minút a\u00a0otvorí ho každý, kto ho má.',
+                },
+            },
+        },
+        safety: {
+            title: 'K\u00a0čomu má Claude prístup',
+            description: 'Prístup povoľujete vy a\u00a0môžete ho kedykoľvek zrušiť.',
+            items: {
+                data: {
+                    title: 'Len vaše údaje',
+                    text: 'Vidí klientov a\u00a0faktúry vo vašom účte. K\u00a0účtom iných používateľov sa nedostane.',
+                },
+                password: {
+                    title: 'Heslo nezistí',
+                    text: 'Prihlasujete sa priamo v\u00a0Invoiciuse. Claude dostane iba povolenie na prístup.',
+                },
+                changes: {
+                    title: 'Čo môže zmeniť',
+                    text: 'Pridá a\u00a0upraví klienta, vytvorí koncept faktúry a\u00a0zmení jej stav. Vzhľad mení naraz pre všetky faktúry, aj staršie. Faktúry ani klientov nemaže a\u00a0vašim klientom nič neposiela. Pred zmenou sa vás má opýtať, no môže sa pomýliť, preto si výsledok skontrolujte.',
+                },
+                disconnect: {
+                    title: 'Ako ho odpojíte',
+                    text: 'V\u00a0profile v\u00a0časti Pripojené aplikácie. Po zmene hesla sa odpojí sám.',
+                },
+                processing: {
+                    title: 'Kto údaje spracúva',
+                    text: 'Údaje, ktoré si Claude vyžiada, spracúva jeho prevádzkovateľ Anthropic podľa svojich podmienok.',
+                },
+            },
+        },
+        faq: {
+            description: 'Keď si nie ste istí alebo sa pripojenie nedarí.',
+            planLink: 'Podmienky v\u00a0centre pomoci Claude',
+            items: {
+                plan: {
+                    q: 'Potrebujem platený Claude?',
+                    a: 'Nie. Vlastný konektor sa dá pridať aj v\u00a0bezplatnom pláne, ale iba jeden. Vo firemnom pláne Team alebo Enterprise ho musí najprv pridať správca.',
+                },
+                mobile: {
+                    q: 'Funguje to aj v\u00a0mobile?',
+                    a: 'Áno. Konektor pridajte na webe alebo v\u00a0počítači. V\u00a0mobilnej aplikácii Claude ho nájdete po ďalšom prihlásení.',
+                },
+                trouble: {
+                    q: 'Čo ak sa pripojenie nepodarí?',
+                    a: 'Skontrolujte, či je adresa celá vrátane /mcp na konci a\u00a0či máte v\u00a0Invoiciuse overený e\u2011mail. Overovaciu správu hľadajte aj v\u00a0spame. V\u00a0rozhovore kliknite na + a\u00a0v\u00a0časti Connectors pozrite, či je Invoicius zapnutý. Ak nič z\u00a0toho nepomôže, konektor v\u00a0Claude odstráňte a\u00a0pridajte znova. Ak ste Invoicius v\u00a0Claude nepoužili 30\u00a0dní, treba sa znova prihlásiť cez Connect.',
+                },
+                others: {
+                    q: 'Môžem pripojiť aj inú umelú inteligenciu?',
+                    a: 'Zatiaľ nie, podporujeme iba Claude.',
+                },
+            },
+        },
+        cta: {
+            title: 'Vystavte faktúru vetou',
+            description: 'Vytvorte si účet a\u00a0pripojte Claude. Svoje údaje na faktúru doplníte v\u00a0profile.',
+            userTitle: 'Skontrolujte koncepty',
+            userDescription: 'Koncepty od Claude nájdete medzi svojimi faktúrami. Odpojiť ho môžete v\u00a0profile.',
+            connectedApps: 'Otvoriť profil',
         },
     },
     units: {

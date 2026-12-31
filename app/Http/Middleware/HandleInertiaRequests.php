@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'locale' => app()->getLocale(),
+            'mcp_enabled' => (bool) config('invoicius.mcp_web_enabled'),
             'auth' => [
                 'user' => $authUser,
             ],

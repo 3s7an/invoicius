@@ -1,6 +1,6 @@
 /* ============================================================
    Invoicius — Guest (public) pages
-   Welcome + auth screens. Everything is scoped under `.guest`
+   Welcome, /ai + auth screens. Everything is scoped under `.guest`
    so nothing here leaks into the authenticated app.
    Bright green opening and closing blocks, white paper receipts
    hanging from a dark slot, dashed perforations between parts.
@@ -54,8 +54,10 @@
 
 /* Anchor links (#features …) land below the sticky nav. */
 html:has(.guest) {
-    scroll-behavior: smooth;
     scroll-padding-top: 72px;
+}
+@media (max-width: 960px) {
+    html:has(.guest) { scroll-padding-top: 68px; }
 }
 
 .guest h1,
@@ -225,9 +227,17 @@ html:has(.guest) {
     margin: -0.14em -0.06em -0.2em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    html:has(.guest) { scroll-behavior: auto; }
+/* Printed without scrolling, the page would still wait for its motion. */
+@media print {
+    .guest :is([data-aos], [data-intro], [data-intro-fade], [data-stagger-item], [data-head-lead], [data-reveal], .g-line) {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
 
+@media (prefers-reduced-motion: reduce) {
     .guest *,
     .guest *::before,
     .guest *::after {

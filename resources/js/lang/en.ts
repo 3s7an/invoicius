@@ -401,8 +401,7 @@ export default {
             description: 'Apps, such as Claude, that can work with your clients and invoices. Changing your password disconnects all of them.',
             address: 'Address for connecting',
             addressHint: 'Add it in Claude as a custom connector and sign in with your account.',
-            copy: 'Copy',
-            copied: 'Copied',
+            guide: 'See the guide',
             empty: 'You have no connected apps yet.',
             lastActive: 'Last active {date}',
             disconnect: 'Disconnect',
@@ -438,26 +437,37 @@ export default {
             label: 'Main navigation',
             features: 'Features',
             automations: 'Helpers',
-            steps: 'Get started',
             faq: 'FAQ',
+            ai: 'AI',
             login: 'Log in',
             register: 'Create account',
+            backToApp: 'Back to the app',
             openMenu: 'Open menu',
             closeMenu: 'Close menu',
         },
         hero: {
             eyebrow: 'Invoicing for freelancers and small businesses',
-            title: 'Create invoices and keep track of them',
-            subtitle: 'Choose a client, add your items and download the finished PDF. The app works out the VAT and the total.',
-            note: 'Works with or without VAT · in Slovak and English',
+            title: 'Your invoicing, under control',
+            subtitle: 'See who has not paid you yet. Your clients are saved and helpers take care of the repeat work.',
+            subtitleWithMcp: 'See who has not paid you yet. Your clients are saved, Claude can draft the invoice and helpers take care of the repeat work.',
+            note: 'In Slovak and English',
+            noteWithMcp: 'In Slovak and English · its own MCP server',
         },
         preview: {
             label: 'App previews',
             tabs: {
-                dashboard: 'Dashboard',
-                invoices: 'Invoices',
-                recipients: 'Clients',
-                automatizations: 'Helpers',
+                dashboard: 'See who owes you',
+                recipients: 'Enter a client once',
+                invoices: 'Invoices as PDFs',
+                claude: 'Invoice with Claude',
+                automatizations: 'Helpers for routine',
+            },
+            texts: {
+                dashboard: 'Total invoiced, payments due and overdue invoices are right on the first page.',
+                recipients: 'The address, company ID and tax ID fill themselves in on the next invoice.',
+                invoices: 'The status of every invoice and a PDF to download.',
+                claude: 'Write one sentence and find the draft among your invoices.',
+                automatizations: 'They prepare monthly invoices, send you a report and watch due dates.',
             },
             alt: {
                 dashboard: 'Dashboard: invoiced amount by status, recent invoices and helpers',
@@ -467,12 +477,8 @@ export default {
             },
             reminder: 'A reminder for you',
             reminderDue: 'overdue invoice',
-        },
-        metrics: {
-            designs: 'invoice designs to choose from',
-            statuses: 'statuses you can filter your invoices by',
-            languages: 'app and invoices in two languages',
-            helpers: 'helpers for recurring jobs',
+            invoiceCount: 'Invoices: {count}',
+            claudeDraft: 'Draft created by Claude',
         },
         swap: {
             title: 'What you no longer have to do by hand',
@@ -503,53 +509,19 @@ export default {
             },
         },
         features: {
-            title: 'What the app does',
+            title: 'Everything within reach',
             description: 'You create the invoice here and download it as a PDF. You send it to the client yourself and mark it as paid once the money arrives.',
-            invoice: {
-                title: 'Invoices as PDFs',
-                description: 'The app suggests an invoice number, which you can change. Each item can have its own VAT rate.',
-            },
-            clients: {
-                title: 'Clients',
-                description: 'Save a client’s company ID, tax ID and address once and use them on later invoices. The list shows how many invoices each client has and what they add up to.',
-                invoiceCount: 'Invoices: {count}',
-            },
-            payment: {
-                title: 'Payment details',
-                description: 'The invoice shows the amount, due date and variable symbol. Your IBAN is added from your profile.',
-            },
-            dashboard: {
-                title: 'Dashboard',
-                description: 'When you log in, you can see how much you have invoiced, what is overdue and which invoices you created last.',
-                overdueCount: '{count} invoice | {count} invoices',
-                due: 'due {date}',
-            },
-            lifecycle: {
-                title: 'Invoice status',
-                description: 'Once you have sent an invoice, switch it to “Awaiting payment”. If you have not marked it as paid by the due date, it changes to “Overdue”.',
-                note: 'The app cannot see your bank account, so you mark invoices as paid yourself.',
-            },
         },
         invoicePreview: {
             title: 'Invoice {number}',
-            number: 'Invoice number',
             issued: 'Issued {issued} · due {due}',
-            issuedShort: 'Issued',
-            dueShort: 'Due',
-            variableSymbolShort: 'Var. symbol',
             supplier: 'Supplier',
             customer: 'Customer',
             companyId: 'Company ID {id}',
-            item: 'Item',
-            unitPrice: 'Unit price',
-            net: 'Net',
-            vat: 'VAT',
-            total: 'Total',
             items: {
                 logo: 'Logo and branding',
                 web: 'Custom website',
                 hosting: 'Hosting and care',
-                brochure: 'Printed brochure',
             },
             units: {
                 pcs: '{count} pc',
@@ -558,8 +530,6 @@ export default {
             base: 'Net amount',
             vatRate: 'VAT {rate}%',
             grandTotal: 'Total due',
-            amount: 'Amount',
-            due: 'Due date',
             variableSymbol: 'Variable symbol',
         },
         designs: {
@@ -594,6 +564,11 @@ export default {
                 delivered: 'Delivered',
                 sent: 'Sent',
             },
+        },
+        ai: {
+            title: 'One sentence, one invoice',
+            description: 'Claude is an AI assistant you connect to Invoicius. Tell it the client, the work and the price, and it prepares a draft invoice. You check it and send it yourself.',
+            link: 'How to connect Claude',
         },
         steps: {
             title: 'How to create your first invoice',
@@ -647,10 +622,153 @@ export default {
         },
         footer: {
             tagline: 'A web app for invoicing, made for freelancers and small businesses.',
+            ai: 'Invoicius and AI',
+            dashboard: 'Dashboard',
+            profile: 'Profile',
             product: 'Product',
             account: 'Account',
             forgotPassword: 'Forgot password',
             register: 'Register',
+        },
+    },
+    copy: {
+        idle: 'Copy',
+        copied: 'Copied',
+        failed: 'Copy failed',
+    },
+    ai: {
+        headTitle: 'Invoicing with Claude',
+        metaDescription: 'Connect Invoicius to Claude through its MCP server and create invoices with a plain sentence. A guide in four steps.',
+        hero: {
+            eyebrow: 'Invoicius and AI',
+            title: 'Invoice with Claude',
+            subtitle: 'Write who the invoice is for and what for. Claude finds the client, prepares a draft invoice and gives you a link to the PDF.',
+            guide: 'See the guide',
+            note: 'Connecting takes four steps and there is nothing to install',
+        },
+        chat: {
+            label: 'Sample conversation',
+            you: 'You',
+            ask: 'Create an invoice for Kovomont for 10\u00a0hours of programming at €40.',
+            summary: 'Client Kovomont\u00a0a.s., programming, 10\u00a0h\u00a0×\u00a0€40, €400 in total excl.\u00a0VAT. Shall I create the draft?',
+            agree: 'Yes, go ahead.',
+            done: 'Done. The draft is in Invoicius, among your invoices.',
+            invoice: 'Invoice {number}',
+            total: '€400.00',
+        },
+        guide: {
+            title: 'How to connect Claude',
+            description: 'You only need to do this on the web or in the Claude desktop app.',
+            address: 'Address for Claude',
+            openClaude: 'Open connectors in Claude',
+            steps: {
+                copy: {
+                    title: 'Copy the address',
+                    text: 'It is the address of the MCP server that lets Claude work with Invoicius.',
+                },
+                add: {
+                    title: 'Add the connector',
+                    text: 'In Claude, click Add and then Add custom connector. Paste the address, leave the rest as it is and confirm with Continue and Add.',
+                },
+                signIn: {
+                    title: 'Sign in',
+                    text: 'Click Connect. Invoicius opens, where you log in, or create an account and verify your email.',
+                },
+                allow: {
+                    title: 'Allow access',
+                    text: 'Confirm the connection and write in a new conversation: Show my clients in Invoicius.',
+                },
+            },
+            terminal: {
+                title: 'Do you use Claude Code?',
+                text: 'Run this command in the terminal. Then type /mcp in Claude Code and sign in.',
+                command: 'Command for Claude Code',
+            },
+        },
+        prompts: {
+            title: 'What you can ask Claude',
+            description: 'Replace the text in square brackets with your own details. You can use your own words, too.',
+            items: {
+                client: {
+                    text: 'Find the company [name or ID] and add it to my clients.',
+                    note: 'It looks up Slovak companies in public registers.',
+                },
+                invoice: {
+                    text: 'Create an invoice for [client] for 10\u00a0hours of work at €40.',
+                    note: 'It is saved as a draft so that you can check it.',
+                },
+                overdue: {
+                    text: 'Which invoices are overdue?',
+                    note: 'It lists them with amounts and due dates.',
+                },
+                total: {
+                    text: 'What is the total of my invoices this year?',
+                    note: 'You choose the period or the client.',
+                },
+                status: {
+                    text: 'Mark invoice [number] as paid.',
+                    note: 'It changes the invoice status in Invoicius.',
+                },
+                pdf: {
+                    text: 'Give me a link to the PDF of the latest invoice.',
+                    note: 'The link works for 10\u00a0minutes for anyone who has it.',
+                },
+            },
+        },
+        safety: {
+            title: 'What Claude can access',
+            description: 'You allow the access and you can take it back at any time.',
+            items: {
+                data: {
+                    title: 'Only your data',
+                    text: 'It sees the clients and invoices in your account. It cannot reach the accounts of other users.',
+                },
+                password: {
+                    title: 'Not your password',
+                    text: 'You sign in directly in Invoicius. Claude only receives permission to access it.',
+                },
+                changes: {
+                    title: 'What it can change',
+                    text: 'It adds and edits clients, creates draft invoices and changes their status. It changes the design of all invoices at once, including older ones. It does not delete invoices or clients and sends nothing to your clients. It should ask you before a change, but it can make mistakes, so check the result.',
+                },
+                disconnect: {
+                    title: 'How to disconnect it',
+                    text: 'In your profile, under Connected apps. Changing your password disconnects it, too.',
+                },
+                processing: {
+                    title: 'Who processes the data',
+                    text: 'The data Claude asks for is processed by its provider, Anthropic, under its own terms.',
+                },
+            },
+        },
+        faq: {
+            description: 'For when you are not sure or the connection does not work.',
+            planLink: 'Conditions in the Claude help center',
+            items: {
+                plan: {
+                    q: 'Do I need a paid Claude plan?',
+                    a: 'No. You can add a custom connector on the free plan, too, but only one. On a Team or Enterprise plan, an administrator has to add it first.',
+                },
+                mobile: {
+                    q: 'Does it work on a phone?',
+                    a: 'Yes. Add the connector on the web or on a computer. You will find it in the Claude mobile app the next time you log in.',
+                },
+                trouble: {
+                    q: 'What if connecting fails?',
+                    a: 'Check that the address is complete, including /mcp at the end, and that your email in Invoicius is verified. Look for the verification message in spam, too. In the conversation, click + and check under Connectors that Invoicius is turned on. If none of this helps, remove the connector in Claude and add it again. If you have not used Invoicius in Claude for 30\u00a0days, sign in again with Connect.',
+                },
+                others: {
+                    q: 'Can I connect a different AI?',
+                    a: 'Not yet, we currently support only Claude.',
+                },
+            },
+        },
+        cta: {
+            title: 'Invoice in one sentence',
+            description: 'Create an account and connect Claude. You add your invoice details in your profile.',
+            userTitle: 'Check your drafts',
+            userDescription: 'Drafts made by Claude are among your invoices. You can disconnect it in your profile.',
+            connectedApps: 'Open profile',
         },
     },
     units: {
