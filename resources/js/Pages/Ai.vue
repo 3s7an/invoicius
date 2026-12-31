@@ -80,7 +80,7 @@ const cta = computed(() => signedIn.value
                     </Link>
                 </template>
 
-                <ChatDemo class="hero-chat" data-intro />
+                <ChatDemo class="hero-chat" :duration="900" />
             </GuestHero>
 
             <ConnectGuide :url="mcp_url" />

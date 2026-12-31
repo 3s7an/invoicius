@@ -17,7 +17,7 @@ const { t } = useI18n();
             </Link>
         </div>
 
-        <ChatDemo data-aos="fade-up" />
+        <ChatDemo />
     </section>
 </template>
 

@@ -37,7 +37,7 @@ useGuestMotion(root);
                 <p v-if="lead">{{ lead }}</p>
             </div>
 
-            <PaperSlip class="auth-card" data-aos="fade-up">
+            <PaperSlip class="auth-card" :duration="900">
                 <section :aria-label="cardTitle">
                     <div class="card-head">
                         <h2>{{ cardTitle }}</h2>

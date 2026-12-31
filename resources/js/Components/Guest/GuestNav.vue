@@ -108,7 +108,7 @@ onUnmounted(() => {
             </div>
 
             <div v-if="!signedIn" v-show="open" id="guest-menu" class="menu">
-                <PaperSlip class="menu-slip">
+                <PaperSlip class="menu-slip" :duration="450">
                     <ul>
                         <li v-for="link in links" :key="link.id">
                             <a :href="link.href" @click="open = false">

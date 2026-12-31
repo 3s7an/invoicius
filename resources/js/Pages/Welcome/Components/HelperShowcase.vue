@@ -52,7 +52,7 @@ const log = computed(() => [
                 <p class="g-lead" data-head-lead>{{ t('welcome.automations.description') }}</p>
             </div>
 
-            <div class="busts" aria-hidden="true" data-stagger>
+            <div class="busts" aria-hidden="true" data-stagger="end">
                 <img v-for="type in DEMO_HELPERS" :key="type" :src="BUSTS[type]" alt="" data-stagger-item>
             </div>
 
@@ -89,8 +89,9 @@ const log = computed(() => [
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     margin: 44px 104px 0;
+    clip-path: inset(-100px -100px 0);
 }
-/* The heads look out from behind the slot. */
+/* The heads look out from behind the slot and rise from it. */
 .busts img {
     width: 248px;
     max-width: 100%;

@@ -35,7 +35,7 @@ const parties = [
             </Link>
         </template>
 
-        <PaperSlip class="receipt" aria-hidden="true" data-intro>
+        <PaperSlip class="receipt" aria-hidden="true" :duration="900">
             <p class="number">{{ t('welcome.invoicePreview.title', { number: DEMO_INVOICE.number }) }}</p>
             <p class="dates">
                 {{ t('welcome.invoicePreview.issued', { issued: date(DEMO_INVOICE.issuedAt), due: date(DEMO_INVOICE.dueAt) }) }}

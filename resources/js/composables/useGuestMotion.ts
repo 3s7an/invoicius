@@ -14,6 +14,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  *  - `data-reveal="lines"`   heading lines slide up from a mask (add `data-reveal-instant` above the fold)
  *  - `data-head`             section head: `[data-head-lead]` slides in from the right
  *  - `data-stagger`          children with `data-stagger-item` rise in one after another
+ *                          (`data-stagger="end"` waits for the bottom edge of the group)
  *  - `data-intro` / `data-intro-fade`  hero sequence on page load
  *
  * Links to a section of the same page (`href="#…"`) scroll smoothly.
@@ -136,7 +137,11 @@ function revealGroups(root: HTMLElement, motion: Motion, start: string): void {
             ease: 'power3.out',
             stagger: seconds(motion.stagger),
             clearProps: 'transform',
-            scrollTrigger: { trigger: group, start, once: true },
+            scrollTrigger: {
+                trigger: group,
+                start: group.dataset.stagger === 'end' ? start.replace('top', 'bottom') : start,
+                once: true,
+            },
         });
     });
 }
