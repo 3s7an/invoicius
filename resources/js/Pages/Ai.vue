@@ -64,6 +64,7 @@ const cta = computed(() => signedIn.value
 
         <main>
             <GuestHero
+                class="ai-hero"
                 :eyebrow="t('ai.hero.eyebrow')"
                 :title="t('ai.hero.title')"
                 :subtitle="t('ai.hero.subtitle')"
@@ -100,6 +101,8 @@ const cta = computed(() => signedIn.value
     margin-bottom: -44px;
 }
 @media (max-width: 960px) {
+    /* The chat hangs over less than the invoice, so the pattern behind it is higher. */
+    .ai-hero { --pattern-lift: 200px; }
     .hero-chat {
         max-width: 520px;
         margin-inline: auto;
