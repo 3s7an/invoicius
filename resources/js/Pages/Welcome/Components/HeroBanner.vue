@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import GuestHero from '@/Components/Guest/GuestHero.vue';
 import PaperSlip from '@/Components/Guest/PaperSlip.vue';
 import { DEMO_INVOICE, DEMO_SUPPLIER, invoiceTotals } from '../Utils/demo';
 import { useDemoFormat } from '../Composables/useDemoFormat';
+import type { GuestPageProps } from '@/types/inertia';
 
 const { t } = useI18n();
+const page = usePage<GuestPageProps>();
 const { money, amount, date } = useDemoFormat();
 
 const totals = invoiceTotals(DEMO_INVOICE.items);
@@ -20,8 +22,8 @@ const parties = [
     <GuestHero
         :eyebrow="t('welcome.hero.eyebrow')"
         :title="t('welcome.hero.title')"
-        :subtitle="t('welcome.hero.subtitle')"
-        :note="t('welcome.hero.note')"
+        :subtitle="t(page.props.mcp_enabled ? 'welcome.hero.subtitleWithMcp' : 'welcome.hero.subtitle')"
+        :note="t(page.props.mcp_enabled ? 'welcome.hero.noteWithMcp' : 'welcome.hero.note')"
     >
         <template #actions>
             <Link :href="route('register')" class="g-pill g-pill--dark">

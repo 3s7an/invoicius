@@ -12,7 +12,7 @@ const signedIn = computed(() => page.props.auth.user !== null);
 /** On the homepage a bare `#id`, so that the link scrolls smoothly. */
 const home = computed(() => (route().current('home') ? '' : route('home')));
 
-const SECTIONS = ['features', 'automations', 'faq'] as const;
+const SECTIONS = ['automations', 'features', 'faq'] as const;
 const year = new Date().getFullYear();
 </script>
 

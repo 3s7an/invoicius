@@ -13,7 +13,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  * AOS handles blocks and cards (`data-aos`), GSAP handles what AOS cannot:
  *  - `data-reveal="lines"`   heading lines slide up from a mask (add `data-reveal-instant` above the fold)
  *  - `data-head`             section head: `[data-head-lead]` slides in from the right
- *  - `data-count="24"`       number counts up from zero
  *  - `data-stagger`          children with `data-stagger-item` rise in one after another
  *  - `data-intro` / `data-intro-fade`  hero sequence on page load
  *
@@ -25,7 +24,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const FULL_MOTION = '(prefers-reduced-motion: no-preference)';
-const COUNT_DURATION = 1.6;
 const ANCHOR_SCROLL_MS = 1000;
 
 interface Motion {
@@ -123,44 +121,6 @@ function revealHeads(root: HTMLElement, motion: Motion, start: string): void {
     });
 }
 
-/** Returns a cleanup that puts the original numbers back. Printing does the same, so that no zeros end up on paper. */
-function countUp(root: HTMLElement, start: string): () => void {
-    const nodes = [...root.querySelectorAll<HTMLElement>('[data-count]')];
-    const originals = nodes.map((node) => node.textContent);
-
-    const tweens = nodes.map((node) => {
-        const counter = { value: 0 };
-
-        node.textContent = '0';
-
-        return gsap.to(counter, {
-            value: Number(node.dataset.count),
-            duration: COUNT_DURATION,
-            ease: 'power2.out',
-            snap: { value: 1 },
-            onUpdate: () => {
-                node.textContent = String(counter.value);
-            },
-            scrollTrigger: { trigger: node, start, once: true },
-        });
-    });
-
-    const restore = (): void => {
-        window.removeEventListener('beforeprint', restore);
-        tweens.forEach((tween) => {
-            tween.scrollTrigger?.kill();
-            tween.kill();
-        });
-        nodes.forEach((node, index) => {
-            node.textContent = originals[index];
-        });
-    };
-
-    window.addEventListener('beforeprint', restore);
-
-    return restore;
-}
-
 function revealGroups(root: HTMLElement, motion: Motion, start: string): void {
     root.querySelectorAll<HTMLElement>('[data-stagger]').forEach((group) => {
         const items = group.querySelectorAll('[data-stagger-item]');
@@ -254,13 +214,7 @@ export function useGuestMotion(root: Ref<HTMLElement | null>): void {
             revealHeads(element, motion, start);
             revealGroups(element, motion, start);
 
-            const restoreNumbers = countUp(element, start);
-            const stopAnchors = smoothAnchors(element);
-
-            return () => {
-                restoreNumbers();
-                stopAnchors();
-            };
+            return smoothAnchors(element);
         }, element);
 
         document.fonts?.ready.then(() => {

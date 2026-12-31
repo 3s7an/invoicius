@@ -97,6 +97,7 @@ li + li .was { border-top: 2px dashed var(--g-dash); }
 li + li .now { border-top: 2px dashed #0f7a5a; }
 
 @media (max-width: 960px) {
+    .swap { padding-top: 244px; } /* the invoice from the hero hangs in here */
     .was { padding-right: 20px; }
     .now { margin-inline: 22px; }
 }

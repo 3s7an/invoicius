@@ -11,7 +11,6 @@ import AppPreview from './Welcome/Components/AppPreview.vue';
 import AiTeaser from './Welcome/Components/AiTeaser.vue';
 import DesignGallery from './Welcome/Components/DesignGallery.vue';
 import FaqList from './Welcome/Components/FaqList.vue';
-import FeatureList from './Welcome/Components/FeatureList.vue';
 import HelperShowcase from './Welcome/Components/HelperShowcase.vue';
 import HeroBanner from './Welcome/Components/HeroBanner.vue';
 import StepList from './Welcome/Components/StepList.vue';
@@ -35,12 +34,11 @@ useGuestMotion(root);
 
         <main>
             <HeroBanner />
-            <AppPreview />
             <SwapList />
-            <FeatureList />
-            <DesignGallery />
-            <HelperShowcase />
             <AiTeaser v-if="page.props.mcp_enabled" />
+            <HelperShowcase />
+            <AppPreview />
+            <DesignGallery />
             <StepList />
             <FaqList />
             <CtaBand

@@ -1,19 +1,30 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppIcon from '@/Components/AppIcon.vue';
 import BrandMark from '@/Components/BrandMark.vue';
 import ClientAvatar from '@/Components/ClientAvatar.vue';
 import HelperAvatar from '@/Components/HelperAvatar.vue';
 import InvoiceStatusBadge from '@/Components/InvoiceStatusBadge.vue';
-import { DEMO_CLIENTS, DEMO_HELPERS, DEMO_INVOICES, DEMO_NEXT_RUN, DEMO_SUMMARY, DEMO_SUPPLIER } from '../Utils/demo';
+import { DEMO_CLAUDE_INVOICE, DEMO_CLIENTS, DEMO_HELPERS, DEMO_INVOICES, DEMO_NEXT_RUN, DEMO_SUMMARY, DEMO_SUPPLIER } from '../Utils/demo';
 import { useDemoFormat } from '../Composables/useDemoFormat';
+import type { GuestPageProps } from '@/types/inertia';
 
 const { t } = useI18n();
 const { money, date } = useDemoFormat();
+const page = usePage<GuestPageProps>();
 
-const TABS = ['dashboard', 'invoices', 'recipients', 'automatizations'] as const;
+/** The main reasons to use the app, in this order. */
+const TABS = ['dashboard', 'recipients', 'invoices', 'automatizations'] as const;
+/** The menu in the picture, in the order of the real one. */
+const MENU = ['dashboard', 'invoices', 'recipients', 'automatizations'] as const;
 type Tab = (typeof TABS)[number];
+
+/** With the MCP server on, the invoices are about Claude. */
+const withClaude = computed(() => page.props.mcp_enabled);
+const textKey = (tab: Tab) => (tab === 'invoices' && withClaude.value ? 'claude' : tab);
+const listedInvoices = computed(() => (withClaude.value ? [DEMO_CLAUDE_INVOICE, ...DEMO_INVOICES.slice(0, 4)] : DEMO_INVOICES));
 
 /** The green button in the corner, the same as on the real page. */
 const ACTIONS: Record<Tab, string> = {
@@ -40,8 +51,13 @@ function move(step: number) {
 </script>
 
 <template>
-    <section class="preview" :aria-label="t('welcome.preview.label')">
-        <div class="guest-wrap">
+    <section id="features" aria-labelledby="features-title">
+        <div class="guest-wrap g-section">
+            <div class="g-head" data-head>
+                <h2 id="features-title" class="g-h2" data-reveal="lines">{{ t('welcome.features.title') }}</h2>
+                <p class="g-lead" data-head-lead>{{ t('welcome.features.description') }}</p>
+            </div>
+
             <div
                 class="tabs"
                 role="tablist"
@@ -62,7 +78,8 @@ function move(step: number) {
                     @click="current = tab"
                 >
                     <AppIcon :name="tab" class="tab-icon" />
-                    {{ t(`welcome.preview.tabs.${tab}`) }}
+                    <b>{{ t(`welcome.preview.tabs.${textKey(tab)}`) }}</b>
+                    <span>{{ t(`welcome.preview.texts.${textKey(tab)}`) }}</span>
                 </button>
             </div>
 
@@ -72,7 +89,7 @@ function move(step: number) {
                 <div class="app" aria-hidden="true">
                     <div class="side">
                         <div class="side-brand"><BrandMark class="side-mark" />Invoicius</div>
-                        <div v-for="tab in TABS" :key="tab" class="side-item" :class="{ 'side-item--on': tab === current }">
+                        <div v-for="tab in MENU" :key="tab" class="side-item" :class="{ 'side-item--on': tab === current }">
                             <AppIcon :name="tab" tone="dark" class="tab-icon" />
                             {{ t(`nav.${tab}`) }}
                         </div>
@@ -133,7 +150,7 @@ function move(step: number) {
                         </div>
 
                         <div v-else-if="current === 'invoices'" class="panel">
-                            <div v-for="invoice in DEMO_INVOICES" :key="invoice.number" class="line line--tall">
+                            <div v-for="invoice in listedInvoices" :key="invoice.number" class="line line--tall">
                                 <ClientAvatar :name="invoice.client" class="line-avatar" />
                                 <span class="line-name"><b>{{ invoice.client }}</b><small>{{ invoice.number }} · {{ date(invoice.issuedAt) }}</small></span>
                                 <InvoiceStatusBadge :code="invoice.status" class="line-status" />
@@ -144,7 +161,7 @@ function move(step: number) {
                         <div v-else-if="current === 'recipients'" class="panel">
                             <div v-for="client in DEMO_CLIENTS" :key="client.name" class="line line--tall">
                                 <ClientAvatar :name="client.name" class="line-avatar" />
-                                <span class="line-name"><b>{{ client.name }}</b><small>{{ t('welcome.features.clients.invoiceCount', { count: client.invoices }) }}</small></span>
+                                <span class="line-name"><b>{{ client.name }}</b><small>{{ t('welcome.preview.invoiceCount', { count: client.invoices }) }}</small></span>
                                 <b class="line-amount">{{ money(client.turnover) }}</b>
                             </div>
                         </div>
@@ -172,48 +189,61 @@ function move(step: number) {
                         <span><b>{{ t('welcome.preview.reminder') }}</b><small>{{ overdueInvoice.client }} · {{ t('welcome.preview.reminderDue') }}</small></span>
                     </div>
                 </div>
+                <div v-else-if="current === 'invoices' && withClaude" class="floats" aria-hidden="true">
+                    <div class="float float--reminder">
+                        <span class="float-icon"><i class="pi pi-comment" /></span>
+                        <span><b>{{ t('welcome.preview.claudeDraft') }}</b><small>{{ DEMO_CLAUDE_INVOICE.number }} · {{ DEMO_CLAUDE_INVOICE.client }}</small></span>
+                    </div>
+                </div>
             </div>
-
-            <dl class="metrics">
-                <div><dt data-count="6">6</dt><dd>{{ t('welcome.metrics.designs') }}</dd></div>
-                <div><dt data-count="4">4</dt><dd>{{ t('welcome.metrics.statuses') }}</dd></div>
-                <div><dt>SK/EN</dt><dd>{{ t('welcome.metrics.languages') }}</dd></div>
-                <div><dt data-count="3">3</dt><dd>{{ t('welcome.metrics.helpers') }}</dd></div>
-            </dl>
         </div>
     </section>
 </template>
 
 <style scoped>
-.preview { padding-block: 72px 112px; }
+/* Each tab says what the page is for, so the picture below needs no more text. */
 .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 56px;
 }
 .tabs button {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
     align-items: center;
-    gap: 10px;
-    height: 48px;
-    padding: 0 20px 0 16px;
+    gap: 8px 12px;
+    padding: 20px;
     border: 2px solid var(--color-line);
-    border-radius: 999px;
+    border-radius: 20px;
     background: #ffffff;
-    font-weight: 500;
-    white-space: nowrap;
+    text-align: left;
     cursor: pointer;
     transition: border-color 0.2s ease;
 }
 .tabs button:hover { border-color: var(--color-gray-400); }
-.tabs button[aria-selected="true"] {
-    border-color: var(--g-dark);
-    font-weight: 600;
+.tabs button[aria-selected="true"] { border-color: var(--g-dark); }
+.tabs b {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+.tabs span {
+    grid-column: 1 / -1;
+    color: var(--g-muted);
+    font-size: 16px;
+    line-height: 1.45;
 }
 .tab-icon {
     flex-shrink: 0;
     width: 22px;
     height: 22px;
+}
+.tabs .tab-icon {
+    width: 28px;
+    height: 28px;
 }
 
 /* the app, drawn with sample data */
@@ -469,30 +499,6 @@ function move(step: number) {
     bottom: -28px;
 }
 
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 96px 0 0;
-}
-.metrics > div { padding: 4px 32px; }
-.metrics > div:first-child { padding-left: 0; }
-.metrics > div + div { border-left: 2px dashed var(--g-dash); }
-.metrics dt {
-    font-size: min(76px, 5.28vw);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.045em;
-    white-space: nowrap;
-}
-.metrics dd {
-    max-width: 250px;
-    margin: 14px 0 0;
-    color: var(--g-muted);
-    font-size: 17px;
-    line-height: 1.45;
-    text-wrap: balance;
-}
-
 @media (max-width: 1500px) {
     .float--paid { left: calc(var(--g-pad) * -0.5); }
 }
@@ -500,7 +506,6 @@ function move(step: number) {
     .app { gap: 20px; }
     .side { width: 196px; }
     .dashboard { grid-template-columns: minmax(0, 1fr) 300px; }
-    .metrics > div { padding-inline: 20px; }
 }
 @media (max-width: 1160px) {
     .side,
@@ -508,19 +513,28 @@ function move(step: number) {
     .app { padding-left: 28px; }
 }
 @media (max-width: 960px) {
-    .preview { padding-block: 324px 64px; }
+    .tabs { grid-template-columns: 1fr 1fr; }
     .app { height: auto; }
     .dashboard { grid-template-columns: minmax(0, 1fr); }
     .floats { display: none; }
     .page { padding-bottom: 14px; }
-    .metrics > div { padding-inline: 14px; }
 }
 @media (max-width: 640px) {
     .tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 32px;
     }
-    .tabs button { padding: 0 16px 0 14px; }
+    .tabs button {
+        gap: 6px 8px;
+        padding: 14px;
+        border-radius: 16px;
+    }
+    .tabs b { font-size: 17px; }
+    .tabs span { font-size: 14px; }
+    .tabs .tab-icon {
+        width: 22px;
+        height: 22px;
+    }
     .stage { margin: 20px -12px 0; }
     .app {
         padding: 12px;
@@ -558,19 +572,5 @@ function move(step: number) {
     .line-amount { min-width: 0; }
     .line-name b,
     .line-amount { font-size: 16px; }
-    .metrics {
-        grid-template-columns: 1fr 1fr;
-        margin-top: 32px;
-    }
-    .metrics > div,
-    .metrics > div:first-child { padding: 20px 16px 20px 0; }
-    .metrics > div:nth-child(even) { padding: 20px 0 20px 18px; }
-    .metrics > div:nth-child(3) { border-left: 0; }
-    .metrics > div:nth-child(n + 3) { border-top: 2px dashed var(--g-dash); }
-    .metrics dt { font-size: 38px; }
-    .metrics dd {
-        margin-top: 8px;
-        font-size: 15px;
-    }
 }
 </style>
