@@ -437,7 +437,6 @@ export default {
             label: 'Main navigation',
             features: 'Features',
             automations: 'Helpers',
-            steps: 'Get started',
             faq: 'FAQ',
             ai: 'AI',
             login: 'Log in',

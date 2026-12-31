@@ -10,8 +10,9 @@ import type { GuestPageProps } from '@/types/inertia';
 const { t } = useI18n();
 const page = usePage<GuestPageProps>();
 
-const SECTIONS = ['features', 'automations', 'steps', 'faq'] as const;
-const DESKTOP = '(min-width: 1001px)';
+/** In the order of the homepage. */
+const SECTIONS = ['automations', 'features', 'faq'] as const;
+const DESKTOP = '(min-width: 961px)';
 
 const signedIn = computed(() => page.props.auth.user !== null);
 
@@ -65,15 +66,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <header class="bar" :class="{ 'bar--scrolled': scrolled && !open }" @keydown.esc="closeWithKeyboard">
+    <header class="bar" :class="{ 'bar--floating': scrolled && !open, 'bar--open': open }" @keydown.esc="closeWithKeyboard">
         <nav class="guest-wrap nav" :class="{ 'nav--signed-in': signedIn }" :aria-label="t('welcome.nav.label')">
             <GuestBrand class="nav-brand" />
 
-            <div class="nav-links">
-                <a v-for="link in links" :key="link.id" :href="link.href">
+            <div class="nav-links wide">
+                <a v-for="link in links" :key="link.id" :href="link.href" class="nav-link">
                     {{ t(`welcome.nav.${link.id}`) }}
                 </a>
-                <Link v-if="showAi" :href="route('ai')" :aria-current="aiCurrent">
+                <Link v-if="showAi" :href="route('ai')" class="nav-link" :aria-current="aiCurrent">
                     {{ t('welcome.nav.ai') }}
                 </Link>
             </div>
@@ -81,7 +82,7 @@ onUnmounted(() => {
             <div class="nav-right">
                 <LanguageSwitcher :class="{ wide: !signedIn }" />
                 <template v-if="!signedIn">
-                    <Link :href="route('login')" class="nav-login wide">
+                    <Link :href="route('login')" class="nav-link wide">
                         {{ t('welcome.nav.login') }}
                     </Link>
                     <Link :href="route('register')" class="g-pill g-pill--dark g-pill--sm nav-register">
@@ -133,40 +134,75 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* At the top the bar is see-through: the green behind it belongs to GuestHero. */
 .bar {
+    --nav-pad: var(--g-pad);
+    --nav-gap: 8px;
+    /* How far the floating bar reaches past the page content on each side. */
+    --nav-pull: min(24px, calc(var(--nav-pad) - 5px));
+    --nav-inset: calc(var(--nav-pad) - var(--nav-pull));
+    --nav-ease: 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+
+    display: flow-root;
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--g-green);
+    height: var(--g-nav-height);
     color: var(--g-dark);
-    transition: box-shadow 0.2s ease;
 }
-.bar--scrolled { box-shadow: 0 14px 30px -14px rgb(5 46 34 / 0.45); }
-.nav {
+.bar--open { background: var(--g-green); }
+.bar .nav {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 12px;
+    width: 100%;
     height: var(--g-nav-height);
+    padding-inline: var(--nav-pad);
+    border-radius: 24px;
+    transition:
+        width            var(--nav-ease),
+        max-width        var(--nav-ease),
+        height           var(--nav-ease),
+        margin-top       var(--nav-ease),
+        padding-inline   var(--nav-ease),
+        background-color 0.4s ease,
+        box-shadow       0.4s ease;
 }
+/* Only the bar itself catches clicks, not the empty space around it. */
+.bar--floating { pointer-events: none; }
+.bar--floating .nav {
+    width: calc(100% - 2 * var(--nav-inset));
+    max-width: calc(var(--g-max) - 2 * var(--nav-inset));
+    height: calc(var(--g-nav-height) - var(--nav-gap));
+    margin-top: var(--nav-gap);
+    padding-inline: var(--nav-pull);
+    background-color: color-mix(in srgb, var(--g-green) 72%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow:
+        0 0 0 1px rgb(255 255 255 / 0.35),
+        0 10px 30px -12px rgb(5 46 34 / 0.45);
+    pointer-events: auto;
+}
+/* The link is only as wide as the logo. */
+.nav-brand { justify-self: start; }
 .nav-links { display: flex; }
-.nav-links a,
-.nav-login {
+.nav-link {
     display: inline-flex;
     align-items: center;
     height: 44px;
-    padding: 0 14px;
-    font-weight: 500;
+    padding: 0 10px;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
 }
-.nav-login {
-    padding: 0 10px;
-    font-weight: 600;
+.nav-links .nav-link {
+    padding-inline: 14px;
+    font-weight: 500;
 }
-.nav-links a:hover,
-.nav-links a[aria-current],
-.nav-login:hover {
+.nav-link:hover,
+.nav-link[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 6px;
@@ -243,18 +279,18 @@ onUnmounted(() => {
     margin: 14px auto 0;
 }
 
-@media (min-width: 1001px) {
+@media (min-width: 961px) {
     .menu { display: none; }
 }
-@media (max-width: 1000px) {
-    .nav { grid-template-columns: 1fr auto; }
-    .nav-links,
+@media (max-width: 960px) {
+    .bar .nav { grid-template-columns: 1fr auto; }
+    .bar { --nav-gap: 5px; }
     .wide { display: none; }
     .nav-toggle { display: grid; }
     .nav-right { gap: 8px; }
 }
 @media (max-width: 420px) {
-    .nav { padding-inline: clamp(14px, 5.1vw, 20px); }
+    .bar { --nav-pad: clamp(14px, 5.1vw, 20px); }
     .nav-register { padding-inline: 14px; }
 }
 /* only the logo mark, so that everything fits */

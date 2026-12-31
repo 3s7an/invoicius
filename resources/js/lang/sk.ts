@@ -437,7 +437,6 @@ export default {
             label: 'Hlavná navigácia',
             features: 'Funkcie',
             automations: 'Pomocníci',
-            steps: 'Ako začať',
             faq: 'Otázky',
             ai: 'AI',
             login: 'Prihlásiť sa',

@@ -31,6 +31,8 @@ defineProps<{
     position: relative;
     z-index: 1;
     background: var(--g-green);
+    /* Continues the green up behind the see-through navigation. */
+    box-shadow: 0 calc(-1 * var(--g-nav-height)) 0 var(--g-green);
     color: var(--g-dark);
 }
 .hero-grid {
