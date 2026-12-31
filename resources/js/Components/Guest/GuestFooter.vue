@@ -50,8 +50,6 @@ const year = new Date().getFullYear();
                 </div>
             </div>
 
-            <div class="wordmark" aria-hidden="true">Invoicius</div>
-
             <div class="legal">
                 <span>Invoicius · {{ year }}</span>
                 <span>invoicius.online</span>
@@ -70,7 +68,6 @@ const year = new Date().getFullYear();
     padding-block: 176px 24px; /* the paper of the block above hangs into the footer */
     background: var(--g-dark);
     color: var(--g-on-dark);
-    overflow: hidden;
 }
 .foot {
     display: grid;
@@ -99,23 +96,13 @@ const year = new Date().getFullYear();
     text-decoration: none;
 }
 .foot li a:hover { color: var(--g-green); }
-.wordmark {
-    margin: 40px 0 28px -0.07em;
-    color: var(--g-green);
-    font-size: min(25.13vw, 362px);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.055em;
-    white-space: nowrap;
-    user-select: none;
-    pointer-events: none; /* wider than the text, must not cover the links */
-}
 .legal {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 2px 16px;
+    margin-top: 56px;
     padding-top: 14px;
     border-top: 2px dashed #3f7362;
     font-size: 15px;
@@ -141,11 +128,8 @@ const year = new Date().getFullYear();
     .footer { padding-block: 140px 20px; }
     .foot { grid-template-columns: 1fr 1fr; }
     .foot > div:first-child { grid-column: 1 / -1; }
-    .wordmark {
-        margin-block: 40px 16px;
-        font-size: 24.1vw;
-    }
     .legal {
+        margin-top: 32px;
         flex-direction: column;
         align-items: flex-start;
     }
