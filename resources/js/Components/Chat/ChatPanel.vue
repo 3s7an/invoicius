@@ -81,13 +81,20 @@ async function answer(id: string, approved: boolean): Promise<void> {
         next.focus();
         return;
     }
+    focusInput();
+}
+
+/** On a touch screen the field does not take the focus, so at least it stays in the panel. */
+function focusInput(): void {
     input.value?.focus();
     if (document.activeElement === document.body) scroller()?.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
 }
 
-function submit(text: string): void {
+async function submit(text: string): Promise<void> {
     follow = true;
     void send(text);
+    await nextTick();
+    focusInput();
 }
 
 /** iOS puts the keyboard over the page instead of making the page smaller. */

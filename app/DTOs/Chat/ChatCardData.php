@@ -27,10 +27,14 @@ final readonly class ChatCardData
     ) {
     }
 
-    public function sealed(bool $outdated): self
+    /**
+     * @param list<string> $informative names of fields that may change without a new confirmation
+     */
+    public function sealed(bool $outdated, array $informative = []): self
     {
         $shown = [...get_object_vars($this), 'outdated' => $outdated];
+        $binding = [...$shown, 'fields' => array_values(array_filter($this->fields, fn (ChatCardFieldData $field): bool => ! in_array($field->name, $informative, true)))];
 
-        return new self(...[...$shown, 'version' => hash('xxh128', (string) json_encode($shown))]);
+        return new self(...[...$shown, 'version' => hash('xxh128', (string) json_encode($binding))]);
     }
 }

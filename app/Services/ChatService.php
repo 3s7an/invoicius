@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 use Laravel\Ai\Approvals\Decision;
 use Laravel\Ai\Approvals\Decisions;
 use Laravel\Ai\Approvals\PendingApproval;
@@ -55,6 +56,8 @@ class ChatService
     /** A running answer keeps extending its lock. */
     private const LOCK_REFRESH_SECONDS = 20;
 
+    private const LOCK_ATTEMPTS = 4;
+
     private const MAX_RUN_SECONDS = 240;
 
     private const STOP_SECONDS = 300;
@@ -70,7 +73,7 @@ class ChatService
     {
         $conversationId = $this->conversationId($user);
         $lock = $this->lock($user->id);
-        $busy = ! $lock->get();
+        $busy = ! $this->acquire($lock);
 
         if (! $busy) {
             try {
@@ -317,7 +320,7 @@ class ChatService
     {
         $lock = $this->lock($user->id);
 
-        if (! $lock->get()) {
+        if (! $this->acquire($lock)) {
             throw new ChatUnavailableException(ChatErrorCode::Busy);
         }
 
@@ -331,6 +334,20 @@ class ChatService
 
             throw $exception;
         }
+    }
+
+    /** Loading the panel holds the lock for a moment too, and that must not look like a running answer. */
+    private function acquire(Lock $lock): bool
+    {
+        for ($attempt = 1; ! $lock->get(); $attempt++) {
+            if ($attempt === self::LOCK_ATTEMPTS) {
+                return false;
+            }
+
+            Sleep::for(100)->milliseconds();
+        }
+
+        return true;
     }
 
     private function lock(int $userId): Lock

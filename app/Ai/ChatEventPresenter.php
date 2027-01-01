@@ -32,6 +32,9 @@ use Laravel\Ai\Streaming\Events\ToolResult;
  */
 class ChatEventPresenter
 {
+    /** Tells apart two clients with the same name. */
+    private const IDENTITY = ['city', 'ico'];
+
     /**
      * @param list<string> $answeredCallIds calls the user has just answered on a card
      * @return list<ChatEvent>
@@ -121,7 +124,11 @@ class ChatEventPresenter
             default => new ChatCardData($approval->id, $approval->tool, is_string($preview) ? [] : $this->plainFields($approval->arguments)),
         };
 
-        return $card->sealed(outdated: $tool?->reasonNotToRun($preview) !== null);
+        return $card->sealed(
+            outdated: $tool?->reasonNotToRun($preview) !== null,
+            // An invoice belongs to the same client even if another card has just moved them to a new city.
+            informative: $approval->tool === 'create-invoice' ? self::IDENTITY : [],
+        );
     }
 
     /**
@@ -174,14 +181,12 @@ class ChatEventPresenter
 
         return new ChatCardData($approval->id, $approval->tool, [
             new ChatCardFieldData('recipient', $current->company_name ?? $current->name),
-            ...$this->identity(array_diff_key($current->only(['city', 'ico']), $changes)),
+            ...$this->identity(array_diff_key($current->only(self::IDENTITY), $changes)),
             ...array_values($changes),
         ]);
     }
 
     /**
-     * Tells apart two clients with the same name.
-     *
      * @param array<string, mixed> $recipient
      * @return list<ChatCardFieldData>
      */
@@ -189,7 +194,7 @@ class ChatEventPresenter
     {
         $fields = [];
 
-        foreach (['city', 'ico'] as $name) {
+        foreach (self::IDENTITY as $name) {
             if (filled($recipient[$name] ?? null)) {
                 $fields[] = new ChatCardFieldData($name, $recipient[$name]);
             }

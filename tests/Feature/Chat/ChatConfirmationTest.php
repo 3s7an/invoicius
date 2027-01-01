@@ -335,6 +335,19 @@ class ChatConfirmationTest extends ChatTestCase
         $this->assertSame(0, Invoice::count());
     }
 
+    public function test_a_new_city_of_the_client_does_not_invalidate_the_card_of_their_invoice(): void
+    {
+        $this->bobAnswers([$this->createInvoiceCall(), 'Hotovo.']);
+        $events = $this->say('Vystav faktúru Alfe');
+        $shown = $this->ofType($events, 'approval')[0]['card']['version'];
+        $this->recipient->update(['city' => 'Košice']);
+
+        $events = $this->events($this->answer($this->conversationId($events), ['call_1' => true], ['call_1' => $shown]));
+
+        $this->assertSame('done', $this->ofType($events, 'action')[0]['action']['status']);
+        $this->assertSame('Košice', Invoice::sole()->recipient_city);
+    }
+
     public function test_a_done_change_is_reported_as_done_even_if_its_record_cannot_be_updated(): void
     {
         Exceptions::fake();

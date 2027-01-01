@@ -59,6 +59,9 @@ let lastKey = 0;
 /** Goes up when the user changes; answers that started before that are ignored. */
 let session = 0;
 
+/** A message sent before the connection was lost; only the finished answer shows whether the server has it. */
+let unconfirmed: { text: string, index: number } | null = null;
+
 const nextKey = (): string => `local-${++lastKey}`;
 
 const busy = computed(() => state.running || state.waiting);
@@ -97,6 +100,7 @@ async function load(): Promise<boolean> {
             );
             state.cards = [...data.cards];
         }
+        if (!data.busy) returnUnconfirmed();
         if (data.busy) pollTimer = setTimeout(load, POLL_MS);
         return true;
     } catch (error) {
@@ -107,6 +111,19 @@ async function load(): Promise<boolean> {
     } finally {
         if (startedIn === session) state.loading = false;
     }
+}
+
+function isSaved(text: string, index: number): boolean {
+    return state.messages.some((item, position) => position >= index && item.role === 'user' && item.text === text);
+}
+
+/** The answer died on the server together with the message, so the user gets the text back. */
+function returnUnconfirmed(): void {
+    if (unconfirmed && !isSaved(unconfirmed.text, unconfirmed.index)) {
+        if (!state.draft) state.draft = unconfirmed.text;
+        if (!state.blocked) state.problem = 'failed';
+    }
+    unconfirmed = null;
 }
 
 /** For requests other than reading an answer. */
@@ -262,7 +279,8 @@ async function send(text: string): Promise<void> {
         const loaded = await load();
         if (startedIn !== session) return;
 
-        const isThere = loaded && (state.waiting || state.messages.some((item, index) => index >= keep && item.role === 'user' && item.text === message));
+        const isThere = loaded && (state.waiting || isSaved(message, keep));
+        if (outcome === 'unknown' && state.waiting) unconfirmed = { text: message, index: keep };
         if (outcome === 'refused' || !isThere) {
             if (!loaded) state.messages.splice(keep);
             if (!state.draft) state.draft = message;
@@ -343,6 +361,7 @@ function reset(): void {
     clearTimeout(pollTimer);
     controller?.abort();
     controller = null;
+    unconfirmed = null;
     Object.assign(state, { open: false }, structuredClone(EMPTY));
 }
 
