@@ -5,6 +5,7 @@ return [
     'invoice_updated' => 'Invoice was updated.',
     'invoice_status_updated' => 'Invoice status was updated.',
     'invoice_deleted' => 'Invoice was deleted.',
+    'too_many_registrations' => 'Too many accounts were created from this network. Please try again in an hour.',
     'invoice_number_taken' => 'An invoice with this number already exists. Please try again.',
     'invoice_number_exists' => 'Invoice number already exists.',
     'invoice_vat_rate_missing' => 'The item ":item" has no VAT rate and the profile has no default one. Enter the rate.',

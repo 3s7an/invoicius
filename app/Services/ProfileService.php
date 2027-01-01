@@ -37,11 +37,18 @@ class ProfileService
     {
         $user->fill($data);
 
-        if ($user->isDirty('email')) {
+        $emailChanged = $user->isDirty('email');
+
+        if ($emailChanged) {
             $user->email_verified_at = null;
         }
 
         $user->save();
+
+        if ($emailChanged) {
+            // The app stays closed until the new address is verified.
+            $user->sendEmailVerificationNotification();
+        }
     }
 
     public function updateDetails(User $user, array $data, ?UploadedFile $companyLogo = null): void

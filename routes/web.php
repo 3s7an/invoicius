@@ -30,10 +30,10 @@ Route::get('/ai', function () {
 })->name('ai');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', /*'verified'*/])
+    ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-Route::middleware(['auth', /*'verified'*/])->group(function (): void {
+Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices');
     Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
@@ -44,11 +44,11 @@ Route::middleware(['auth', /*'verified'*/])->group(function (): void {
     Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy'])->name('invoices.destroy');
 });
 
-Route::middleware(['auth', /*'verified'*/])->group(function (): void {
+Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::resource('recipients', RecipientController::class)->except(['show']);
 });
 
-Route::middleware(['auth', /*'verified'*/])->group(function (): void {
+Route::middleware(['auth', 'verified'])->group(function (): void {
     // Users know automatizations as "helpers"; the code keeps the original name.
     Route::resource('helpers', AutomatizationController::class)
         ->names('automatizations')
@@ -58,9 +58,11 @@ Route::middleware(['auth', /*'verified'*/])->group(function (): void {
     Route::permanentRedirect('/automatizations', '/helpers');
 });
 
+// Open without a verified e-mail, so a mistyped one can be corrected.
 Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // A changed address gets an e-mail, so not too many at once. The name keeps the count apart from the verification links.
+    Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:6,1,profile')->name('profile.update');
     Route::patch('/profile/details', [ProfileController::class, 'updateDetails'])->name('profile.details.update');
     Route::patch('/profile/invoice-settings', [ProfileController::class, 'updateInvoiceSettings'])->name('profile.invoice-settings.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

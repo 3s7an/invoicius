@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Mcp\Server\Registrar;
 use Laravel\Passport\Client;
@@ -66,6 +67,11 @@ class AppServiceProvider extends ServiceProvider
         Vite::prefetch(concurrency: 3);
 
         $this->configureMcpSignIn();
+
+        // Every new account gets an e-mail from us, so nobody should make them in bulk.
+        RateLimiter::for('register', fn (Request $request): Limit => Limit::perHour(20)
+            ->by((string) $request->ip())
+            ->response(fn () => throw ValidationException::withMessages(['email' => __('messages.too_many_registrations')])));
     }
 
     private function configureMcpSignIn(): void

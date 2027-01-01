@@ -99,9 +99,11 @@ export default {
         verifyEmail: {
             cardTitle: 'Posledný krok',
             title: 'Overenie e-mailu',
-            description: 'Ďakujeme za registráciu! Pred začatím prosím overte svoju e-mailovú adresu kliknutím na odkaz v e-maile, ktorý sme vám práve poslali. Ak ste e-mail nedostali, radi vám pošleme ďalší.',
+            description: 'Na adresu {email} sme vám poslali odkaz. Kliknite naň a môžete začať. Ak e-mail nevidíte, pozrite sa aj do spamu.',
             linkSent: 'Nový overovací odkaz bol odoslaný na e-mailovú adresu zadanú pri registrácii.',
-            submit: 'Znova poslať overovací e-mail',
+            submit: 'Poslať e-mail znova',
+            wrongAddress: 'Nie je to správna adresa?',
+            fixAddress: 'Opravte ju v profile',
         },
     },
     invoiceStatus: {

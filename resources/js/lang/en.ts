@@ -99,9 +99,11 @@ export default {
         verifyEmail: {
             cardTitle: 'One last step',
             title: 'Verify email',
-            description: "Thanks for signing up! Before getting started, please verify your email address by clicking the link we just emailed to you. If you didn't receive the email, we will gladly send you another.",
+            description: 'We have sent a link to {email}. Click it and you can start. If you do not see the email, check your spam folder, too.',
             linkSent: 'A new verification link has been sent to the email address you provided during registration.',
             submit: 'Resend verification email',
+            wrongAddress: 'Is the address wrong?',
+            fixAddress: 'Correct it in your profile',
         },
     },
     invoiceStatus: {
