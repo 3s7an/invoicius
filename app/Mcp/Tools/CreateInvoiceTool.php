@@ -28,6 +28,9 @@ class CreateInvoiceTool extends Tool
     /** Codes of the units the invoice form offers; the PDF translates them. */
     private const UNITS = ['pcs', 'hrs', 'days', 'kg', 'm', 'm²'];
 
+    /** Without VAT. With it the total still has to fit into the column, which takes less than 10 billion. */
+    private const MAX_TOTAL = 8_000_000_000;
+
     public function handle(Request $request, InvoiceDraftService $draftService): Response|ResponseFactory
     {
         $validated = $request->validate([
@@ -35,9 +38,9 @@ class CreateInvoiceTool extends Tool
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*' => ['array'],
             'items.*.name' => ['required', 'string', 'max:255'],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:9999999'],
+            'items.*.quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:9999999'],
             'items.*.unit' => ['required', Rule::in(self::UNITS)],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'items.*.unit_price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999'],
             'items.*.vat_code' => ['nullable', 'string', Rule::exists('vat_types', 'code')],
             'issue_date' => ['nullable', 'date_format:Y-m-d'],
             'due_days' => ['nullable', 'integer', 'min:0', 'max:365'],
@@ -48,6 +51,10 @@ class CreateInvoiceTool extends Tool
 
         if (! $user->recipients()->whereKey($validated['recipient_id'])->exists()) {
             return Response::error('Client not found. Use list-recipients to find the right "recipient_id".');
+        }
+
+        if (array_sum(array_map(fn (array $item): float => $item['quantity'] * $item['unit_price'], $validated['items'])) > self::MAX_TOTAL) {
+            return Response::error('The total is too high for an invoice. Ask the user to check the quantities and prices.');
         }
 
         try {
@@ -81,7 +88,7 @@ class CreateInvoiceTool extends Tool
                 'name' => $schema->string()->description('What is invoiced.')->required(),
                 'quantity' => $schema->number()->required(),
                 'unit' => $schema->string()->enum(self::UNITS)->description('pcs = pieces, hrs = hours, m = metres.')->required(),
-                'unit_price' => $schema->number()->description('Price of one unit without VAT.')->required(),
+                'unit_price' => $schema->number()->description('Price of one unit without VAT, at most 2 decimal places.')->required(),
                 'vat_code' => $schema->string()->description('VAT rate: 23, 19, 5, MIMO (outside VAT) or OSVO (exempt). Leave out to use the default rate from the profile.'),
             ]))->required(),
             'issue_date' => $schema->string()->description('YYYY-MM-DD. Leave out for today.'),
