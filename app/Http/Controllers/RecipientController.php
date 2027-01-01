@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\RecipientResource;
+use App\DTOs\Output\RecipientData;
 use App\Services\RecipientService;
 use App\Http\Requests\StoreRecipientRequest;
 use App\Http\Requests\UpdateRecipientRequest;
@@ -33,7 +33,7 @@ class RecipientController extends Controller
     private function indexProps(User $user): array
     {
         return [
-            'recipients'      => RecipientResource::collection($this->recipientService->listForUser($user->id)),
+            'recipients'      => $this->recipientService->listForUser($user->id)->map(RecipientData::fromModel(...))->all(),
             'currency_symbol' => $user->mainCurrency()->symbol ?? '€',
         ];
     }
@@ -70,7 +70,7 @@ class RecipientController extends Controller
 
         return Inertia::render('Recipients/Index', [
             ...$this->indexProps($request->user()),
-            'editing_recipient' => RecipientResource::make($recipient),
+            'editing_recipient' => RecipientData::fromModel($recipient),
         ]);
     }
 

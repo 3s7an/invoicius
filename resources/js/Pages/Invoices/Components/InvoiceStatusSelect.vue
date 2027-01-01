@@ -5,14 +5,14 @@ import AppMenu, { type AppMenuItem } from '@/Components/AppMenu.vue';
 import { invoiceStatusLabel } from '../Utils/helpers';
 import { invoiceGroup, isPastDue } from '../Utils/invoiceFilters';
 import { useInvoiceActions } from '../Composables/useInvoiceActions';
-import type { InvoiceResource, InvoiceStatusResource } from '@/types';
+import type { InvoiceData, InvoiceStatusData } from '@/types';
 
 const { t } = useI18n();
 const { updateStatus } = useInvoiceActions();
 
 const props = defineProps<{
-    invoice: InvoiceResource
-    statuses: InvoiceStatusResource[]
+    invoice: InvoiceData
+    statuses: InvoiceStatusData[]
 }>();
 
 const current = computed(() => invoiceGroup(props.invoice));

@@ -9,16 +9,16 @@ import TextInput from '@/Components/TextInput.vue';
 import RecipientFormModal from '@/Pages/Recipients/Components/RecipientFormModal.vue';
 import { recipientDetailsFromRecipient, withRecipientLabel } from '../Utils/invoiceFormDefaults';
 import { matchesSearch } from '../Utils/invoiceFilters';
-import type { InvoiceRecipientData, RecipientResource } from '@/types';
+import type { InvoiceRecipientData, RecipientData } from '@/types';
 
-type RecipientOption = RecipientResource & { _label: string };
+type RecipientOption = RecipientData & { _label: string };
 
 const { t } = useI18n();
 
 const props = withDefaults(defineProps<{
-    recipients?: RecipientResource[]
+    recipients?: RecipientData[]
     /** Client created from this panel; it is picked as soon as it arrives. */
-    createdRecipient?: RecipientResource | null
+    createdRecipient?: RecipientData | null
     errors?: Record<string, string | undefined>
 }>(), {
     recipients: () => [],
@@ -67,7 +67,7 @@ function showAll(event: Event): void {
     if (!search.value && !picker.value?.overlayVisible) picker.value?.search(event, '', 'dropdown');
 }
 
-function pick(selected: RecipientResource): void {
+function pick(selected: RecipientData): void {
     recipientId.value = selected.id;
     recipient.value = recipientDetailsFromRecipient(selected);
     search.value = null;

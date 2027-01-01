@@ -2,13 +2,13 @@ import { router } from '@inertiajs/vue3';
 import { useConfirm } from '@/composables/useConfirm';
 import { i18n } from '@/i18n';
 import { formatAmount } from '@/utils/formatters';
-import type { InvoiceResource } from '@/types';
+import type { InvoiceData } from '@/types';
 
 export function useInvoiceActions() {
     const { t } = i18n.global;
     const { confirm } = useConfirm();
 
-    function updateStatus(invoice: InvoiceResource, statusId: number): void {
+    function updateStatus(invoice: InvoiceData, statusId: number): void {
         router.patch(
             route('invoices.update-status', invoice.id),
             { invoice_status_id: statusId },
@@ -16,7 +16,7 @@ export function useInvoiceActions() {
         );
     }
 
-    async function confirmDelete(invoice: InvoiceResource): Promise<void> {
+    async function confirmDelete(invoice: InvoiceData): Promise<void> {
         const confirmed = await confirm({
             title: t('invoices.table.deleteTitle', { number: invoice.number }),
             message: t('invoices.table.deleteMessage', {

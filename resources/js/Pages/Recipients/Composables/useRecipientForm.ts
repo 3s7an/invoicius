@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n';
 import { clearErrorsOnChange } from '@/utils/formErrors';
 import { createRecipientFormDefaults } from '../Utils/recipientFormDefaults';
 import type { RecipientFormData } from '../Utils/recipientFormDefaults';
-import type { RecipientResource } from '@/types';
+import type { RecipientData } from '@/types';
 
 interface RecipientFormProps {
     mode?: 'create' | 'edit'
-    recipient?: RecipientResource | null
+    recipient?: RecipientData | null
     fromInvoice?: boolean
     fromFirstSteps?: boolean
 }

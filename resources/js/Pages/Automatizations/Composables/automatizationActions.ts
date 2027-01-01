@@ -4,7 +4,7 @@ import { useConfirm } from '@/composables/useConfirm';
 import { i18n } from '@/i18n';
 import { AutomatizationType } from '@/Pages/Automatizations/Utils/automatizationTypes';
 import { toDateString } from '@/utils/formatters';
-import type { Automatization } from '../Utils/types';
+import type { AutomatizationData } from '@/types';
 
 type Payload = Record<string, FormDataConvertible>;
 
@@ -12,7 +12,7 @@ export function useAutomatizationActions() {
     const { t } = i18n.global;
     const { confirm } = useConfirm();
 
-    function buildUpdatePayload(automatization: Automatization, overrides: Payload = {}): Payload {
+    function buildUpdatePayload(automatization: AutomatizationData, overrides: Payload = {}): Payload {
         const payload: Payload = {
             type: automatization.type,
             date_trigger: automatization.date_trigger ? toDateString(automatization.date_trigger) : null,
@@ -28,7 +28,7 @@ export function useAutomatizationActions() {
         return payload;
     }
 
-    function toggleActive(automatization: Automatization): void {
+    function toggleActive(automatization: AutomatizationData): void {
         router.patch(
             route('automatizations.update', automatization.id),
             buildUpdatePayload(automatization, { is_active: !automatization.is_active }),
@@ -36,7 +36,7 @@ export function useAutomatizationActions() {
         );
     }
 
-    async function confirmDelete(automatization: Automatization): Promise<void> {
+    async function confirmDelete(automatization: AutomatizationData): Promise<void> {
         const confirmed = await confirm({
             title: t('automatizations.deleteTitle', { label: automatization.type_label }),
             message: t('automatizations.deleteMessage'),

@@ -11,14 +11,14 @@ import { formatAmount } from '@/utils/formatters';
 import { getUnitOptions } from '@/utils/units';
 import { formatVatTypeLabel } from '@/utils/vatTypes';
 import type { AuthUser } from '@/types/inertia';
-import type { VatTypeResource } from '@/types';
+import type { VatTypeData } from '@/types';
 
 const { t } = useI18n();
 
 const props = withDefaults(defineProps<{
     modelValue?: InvoiceItemFormData[]
     currencySymbol?: string
-    vatTypes?: VatTypeResource[]
+    vatTypes?: VatTypeData[]
     /** Form errors; the keys of an item look like "items.0.name". */
     errors?: Record<string, string | undefined>
 }>(), {

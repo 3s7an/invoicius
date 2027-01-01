@@ -19,7 +19,6 @@ class TypeScriptTransformerServiceProvider extends BaseTypeScriptTransformerServ
             ->transformer(EnumTransformer::class)
             ->transformDirectories(
                 app_path('DTOs'),
-                app_path('Http/Resources'),
                 app_path('Enums'),
             )
             ->outputDirectory(resource_path('js/types'))

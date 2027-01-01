@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\Output\CurrencyData;
+use App\DTOs\Output\VatTypeData;
 use App\Models\Currency;
 use App\Models\VatType;
 use App\Models\User;
@@ -20,11 +22,14 @@ class ProfileService
     ) {
     }
 
+    /**
+     * @return array{currencies: array<int, CurrencyData>, vat_types: array<int, VatTypeData>}
+     */
     public function getEditData(): array
     {
         return [
-            'currencies' => Currency::mainFirst()->get(['id', 'name', 'symbol']),
-            'vat_types' => VatType::standardFirst()->get(['id', 'code', 'rate']),
+            'currencies' => Currency::mainFirst()->get()->map(CurrencyData::fromModel(...))->all(),
+            'vat_types' => VatType::standardFirst()->get()->map(VatTypeData::fromModel(...))->all(),
         ];
     }
 

@@ -9,16 +9,15 @@ import { recipientName } from '@/Pages/Recipients/Utils/recipientName';
 import { formatAmount, formatDate } from '@/utils/formatters';
 import { useAutomatizationActions } from '../Composables/automatizationActions';
 import { AutomatizationType } from '../Utils/automatizationTypes';
-import type { Automatization, AutomatizationTypeOption } from '../Utils/types';
-import type { AutomatizationTypeValue, VatTypeResource } from '@/types';
+import type { AutomatizationData, AutomatizationTypeData, AutomatizationTypeValue, VatTypeData } from '@/types';
 
 const { t } = useI18n();
 const { toggleActive, confirmDelete } = useAutomatizationActions();
 
 const props = defineProps<{
-    helper: AutomatizationTypeOption
-    automatizations: Automatization[]
-    vatTypes: VatTypeResource[]
+    helper: AutomatizationTypeData
+    automatizations: AutomatizationData[]
+    vatTypes: VatTypeData[]
     currencySymbol: string
     /** Takes the whole row: the helper on the left, its tasks on the right. */
     wide?: boolean
@@ -26,7 +25,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     add: []
-    edit: [Automatization]
+    edit: [AutomatizationData]
 }>();
 
 const COLORS: Record<AutomatizationTypeValue, string> = {
@@ -44,14 +43,14 @@ const tasks = computed(() => props.automatizations.map((automatization) => ({
     detail: taskDetail(automatization),
 })));
 
-function taskTitle(automatization: Automatization): string {
+function taskTitle(automatization: AutomatizationData): string {
     if (props.helper.uses_daily_schedule) return t('automatizations.tasks.daily');
     if (!isAutoGen.value) return t('automatizations.tasks.report');
 
     return automatization.recipient ? recipientName(automatization.recipient) : '—';
 }
 
-function taskDetail(automatization: Automatization): string {
+function taskDetail(automatization: AutomatizationData): string {
     if (!automatization.is_active) return t('automatizations.tasks.paused');
     if (props.helper.uses_daily_schedule) return t('automatizations.tasks.dailyHint');
     if (!automatization.date_trigger) return '';
@@ -62,7 +61,7 @@ function taskDetail(automatization: Automatization): string {
     );
 }
 
-function menuItems(automatization: Automatization): AppMenuItem[] {
+function menuItems(automatization: AutomatizationData): AppMenuItem[] {
     const remove: AppMenuItem = { label: t('common.delete'), icon: 'trash', danger: true, action: () => confirmDelete(automatization) };
     if (props.helper.uses_daily_schedule) return [remove];
 

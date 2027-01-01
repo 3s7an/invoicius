@@ -7,25 +7,24 @@ import PageHeader from '@/Components/PageHeader.vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { AutomatizationType } from './Utils/automatizationTypes';
-import type { Automatization, AutomatizationTypeOption } from './Utils/types';
-import type { AutomatizationTypeValue, RecipientResource, VatTypeResource } from '@/types';
+import type { AutomatizationData, AutomatizationTypeData, AutomatizationTypeValue, RecipientData, VatTypeData } from '@/types';
 
 const { t } = useI18n();
 
 const props = defineProps<{
-    automatizations: Automatization[]
-    recipients: RecipientResource[]
-    automatization_types: AutomatizationTypeOption[]
-    vat_types: VatTypeResource[]
+    automatizations: AutomatizationData[]
+    recipients: RecipientData[]
+    automatization_types: AutomatizationTypeData[]
+    vat_types: VatTypeData[]
     currency_symbol?: string
-    editing_automatization?: Automatization | null
+    editing_automatization?: AutomatizationData | null
     creating?: boolean
 }>();
 
 const showModal = ref(!!props.editing_automatization || !!props.creating);
 // Remounts the form on every opening, so it never shows values from the previous one.
 const modalKey = ref(0);
-const editingAutomatization = ref<Automatization | null>(props.editing_automatization ?? null);
+const editingAutomatization = ref<AutomatizationData | null>(props.editing_automatization ?? null);
 
 /** Set when the form is opened from a helper's card, so the choice of helper is skipped. */
 const presetType = ref<AutomatizationTypeValue | null>(null);
@@ -45,7 +44,7 @@ function openCreate(type: AutomatizationTypeValue | null = null) {
     showModal.value = true;
 }
 
-function openEdit(automatization: Automatization) {
+function openEdit(automatization: AutomatizationData) {
     editingAutomatization.value = automatization;
     modalKey.value++;
     showModal.value = true;

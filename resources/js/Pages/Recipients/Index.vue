@@ -13,21 +13,21 @@ import RecipientRowActions from '@/Pages/Recipients/Components/RecipientRowActio
 import { recipientName } from '@/Pages/Recipients/Utils/recipientName';
 import { matchesSearch } from '@/Pages/Invoices/Utils/invoiceFilters';
 import { formatAmounts } from '@/utils/formatters';
-import type { RecipientResource } from '@/types';
+import type { RecipientData } from '@/types';
 
 const { t } = useI18n();
 
 const props = defineProps<{
-    recipients: RecipientResource[]
+    recipients: RecipientData[]
     currency_symbol: string
-    editing_recipient?: RecipientResource | null
+    editing_recipient?: RecipientData | null
     creating?: boolean
     from_first_steps?: boolean
 }>();
 
 const search = ref('');
 const showModal = ref(!!props.editing_recipient || !!props.creating);
-const editingRecipient = ref<RecipientResource | null>(props.editing_recipient ?? null);
+const editingRecipient = ref<RecipientData | null>(props.editing_recipient ?? null);
 
 const filtered = computed(() =>
     props.recipients.filter((recipient) =>
@@ -44,7 +44,7 @@ function openCreate() {
     showModal.value = true;
 }
 
-function openEdit(recipient: RecipientResource) {
+function openEdit(recipient: RecipientData) {
     modalKey.value++;
     editingRecipient.value = recipient;
     showModal.value = true;

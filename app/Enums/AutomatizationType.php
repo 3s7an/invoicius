@@ -42,29 +42,4 @@ enum AutomatizationType: string
     {
         return array_column(self::cases(), 'value');
     }
-
-    /**
-     * @return list<array{
-     *   value: string,
-     *   label: string,
-     *   description: string,
-     *   requires_recipient: bool,
-     *   requires_items: bool,
-     *   uses_daily_schedule: bool,
-     * }>
-     */
-    public static function optionsForFrontend(): array
-    {
-        return array_map(
-            fn (self $type): array => [
-                'value' => $type->value,
-                'label' => $type->label(),
-                'description' => $type->description(),
-                'requires_recipient' => $type->requiresRecipient(),
-                'requires_items' => $type->requiresItems(),
-                'uses_daily_schedule' => $type->usesDailySchedule(),
-            ],
-            self::cases(),
-        );
-    }
 }

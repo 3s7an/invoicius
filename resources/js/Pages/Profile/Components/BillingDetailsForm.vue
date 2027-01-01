@@ -65,15 +65,15 @@ import TextInput from '@/Components/TextInput.vue';
 import { currencyName, getCountries } from '@/Pages/Invoices/Utils/helpers';
 import type { InertiaForm } from '@inertiajs/vue3';
 import type { BillingDetailsFormData } from '../Utils/profileFormDefaults';
-import type { CurrencyResource, VatTypeResource } from '@/types';
+import type { CurrencyData, VatTypeData } from '@/types';
 
 const { t, locale } = useI18n();
 
 interface Props {
     form: InertiaForm<BillingDetailsFormData>
     idPrefix?: string
-    currencies?: CurrencyResource[]
-    vatTypes?: VatTypeResource[]
+    currencies?: CurrencyData[]
+    vatTypes?: VatTypeData[]
 }
 
 const props = withDefaults(defineProps<Props>(), {

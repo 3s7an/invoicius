@@ -4,22 +4,22 @@ import { useI18n } from 'vue-i18n';
 import { clearErrorsOnChange } from '@/utils/formErrors';
 import { createInvoiceFormDefaults } from '../Utils/invoiceFormDefaults';
 import type { AuthUser } from '@/types/inertia';
-import type { InvoiceResource, RecipientResource, CurrencyResource, VatTypeResource, InvoiceFormData } from '@/types';
+import type { InvoiceData, RecipientData, CurrencyData, VatTypeData, InvoiceFormData } from '@/types';
 
 interface InvoiceFormProps {
     mode?: 'create' | 'edit'
-    invoice?: InvoiceResource | null
-    recipients?: RecipientResource[]
+    invoice?: InvoiceData | null
+    recipients?: RecipientData[]
     suggestedNumber?: string
-    currencies?: CurrencyResource[]
-    vatTypes?: VatTypeResource[]
+    currencies?: CurrencyData[]
+    vatTypes?: VatTypeData[]
     defaultCurrencyId?: number | null
 }
 
 export function useInvoiceForm(props: InvoiceFormProps, user: AuthUser | undefined) {
     const { t } = useI18n();
     const isEdit = computed(() => props.mode === 'edit');
-    const sourceInvoice = computed(() => props.invoice ?? ({} as InvoiceResource));
+    const sourceInvoice = computed(() => props.invoice ?? ({} as InvoiceData));
 
     const form = useForm<InvoiceFormData>(
         createInvoiceFormDefaults({

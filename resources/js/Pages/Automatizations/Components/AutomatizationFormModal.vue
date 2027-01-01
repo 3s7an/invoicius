@@ -16,21 +16,20 @@ import AppDatePicker from '@/Components/AppDatePicker.vue';
 import { defaultAutomatizationForm, type AutomatizationFormData } from '@/Pages/Automatizations/Utils/automatizationFormDefaults';
 import { AutomatizationType } from '@/Pages/Automatizations/Utils/automatizationTypes';
 import { todayYMD } from '@/Pages/Invoices/Utils/helpers';
-import type { Automatization, AutomatizationTypeOption } from '../Utils/types';
 import { useConfirm } from '@/composables/useConfirm';
 import { clearErrorsOnChange, focusFirstError } from '@/utils/formErrors';
 import { itemsTotal } from '@/Pages/Invoices/Utils/invoiceTotals';
 import { formatAmount } from '@/utils/formatters';
-import type { AutomatizationTypeValue, RecipientResource, VatTypeResource } from '@/types';
+import type { AutomatizationData, AutomatizationTypeData, AutomatizationTypeValue, RecipientData, VatTypeData } from '@/types';
 import type { AuthUser } from '@/types/inertia';
 
 interface Props {
     show: boolean
-    automatization?: Automatization | null
+    automatization?: AutomatizationData | null
     presetType?: AutomatizationTypeValue | null
-    recipients: RecipientResource[]
-    automatizationTypes: AutomatizationTypeOption[]
-    vatTypes: VatTypeResource[]
+    recipients: RecipientData[]
+    automatizationTypes: AutomatizationTypeData[]
+    vatTypes: VatTypeData[]
     currencySymbol?: string
 }
 
@@ -66,7 +65,7 @@ const isAutoGen = computed(() => form.type === AutomatizationType.InvoiceAutoGen
 /** The helper is already known, so its name and picture replace the choice. */
 const selectedHelper = computed(() =>
     isEdit.value || props.presetType
-        ? props.automatizationTypes.find((option: AutomatizationTypeOption) => option.value === form.type)
+        ? props.automatizationTypes.find((option: AutomatizationTypeData) => option.value === form.type)
         : undefined,
 );
 
@@ -75,7 +74,7 @@ const total = computed(() => itemsTotal(form.items, props.vatTypes));
 const submitLabel = computed(() => (isEdit.value ? t('automatizations.form.saveAutomatization') : t('automatizations.form.createAutomatization')));
 
 const isDailySchedule = computed(
-    () => props.automatizationTypes.find((option: AutomatizationTypeOption) => option.value === form.type)?.uses_daily_schedule ?? false,
+    () => props.automatizationTypes.find((option: AutomatizationTypeData) => option.value === form.type)?.uses_daily_schedule ?? false,
 );
 
 const filledIn = () => JSON.stringify([form.recipient_id, form.is_active, form.items]);

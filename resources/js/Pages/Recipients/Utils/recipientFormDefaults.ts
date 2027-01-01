@@ -1,5 +1,5 @@
 import { nullIfBlank } from '@/Pages/Invoices/Utils/helpers';
-import type { RecipientResource } from '@/types';
+import type { RecipientData } from '@/types';
 
 export interface RecipientFormData {
     name: string
@@ -28,7 +28,7 @@ export function createRecipientFormDefaults({
     fromFirstSteps,
 }: {
     mode?: 'create' | 'edit'
-    recipient?: RecipientResource | null
+    recipient?: RecipientData | null
     fromInvoice?: boolean
     fromFirstSteps?: boolean
 }): RecipientFormData {

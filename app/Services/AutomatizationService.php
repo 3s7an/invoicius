@@ -10,6 +10,9 @@ use Illuminate\Support\Collection;
 
 class AutomatizationService
 {
+    /**
+     * @return Collection<int, Automatization>
+     */
     public function listForUser(int $userId): Collection
     {
         return Automatization::forUser($userId)

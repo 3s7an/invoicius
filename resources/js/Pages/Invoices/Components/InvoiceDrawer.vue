@@ -20,18 +20,18 @@ import { itemsTotal } from '../Utils/invoiceTotals';
 import { formatAmount } from '@/utils/formatters';
 import { currencyName } from '../Utils/helpers';
 import type { AuthUser } from '@/types/inertia';
-import type { InvoiceResource, RecipientResource, CurrencyResource, VatTypeResource } from '@/types';
+import type { InvoiceData, RecipientData, CurrencyData, VatTypeData } from '@/types';
 
 const { t } = useI18n();
 
 interface Props {
     show: boolean
-    invoice?: InvoiceResource | null
-    createdRecipient?: RecipientResource | null
-    recipients?: RecipientResource[]
+    invoice?: InvoiceData | null
+    createdRecipient?: RecipientData | null
+    recipients?: RecipientData[]
     suggestedNumber?: string
-    currencies?: CurrencyResource[]
-    vatTypes?: VatTypeResource[]
+    currencies?: CurrencyData[]
+    vatTypes?: VatTypeData[]
     defaultCurrencyId?: number | null
 }
 

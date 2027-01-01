@@ -1,5 +1,5 @@
 import { defaultDueYMD, formatDate, nullIfBlank, todayYMD } from '@/Pages/Invoices/Utils/helpers';
-import type { CurrencyResource, RecipientResource, VatTypeResource, InvoiceResource, InvoiceFormData } from '@/types';
+import type { CurrencyData, RecipientData, VatTypeData, InvoiceData, InvoiceFormData } from '@/types';
 
 export interface InvoiceItemFormData {
     name: string
@@ -9,11 +9,11 @@ export interface InvoiceItemFormData {
     vat_type_id: number | string | null
 }
 
-export function recipientOptionLabel(recipient: RecipientResource | null | undefined): string {
+export function recipientOptionLabel(recipient: RecipientData | null | undefined): string {
     return (recipient?.company_name || recipient?.name || '').trim() || '-';
 }
 
-export function withRecipientLabel(recipient: RecipientResource) {
+export function withRecipientLabel(recipient: RecipientData) {
     return {
         ...recipient,
         _label: recipientOptionLabel(recipient),
@@ -22,7 +22,7 @@ export function withRecipientLabel(recipient: RecipientResource) {
 
 export function defaultInvoiceItem(
     defaultVatTypeId: number | null | undefined,
-    vatTypes: VatTypeResource[] = []
+    vatTypes: VatTypeData[] = []
 ) {
     return {
         name: '',
@@ -33,7 +33,7 @@ export function defaultInvoiceItem(
     };
 }
 
-export function recipientDetailsFromRecipient(recipient: RecipientResource | null | undefined) {
+export function recipientDetailsFromRecipient(recipient: RecipientData | null | undefined) {
     return {
         recipient_name: ((recipient?.company_name || recipient?.name) ?? '').trim(),
         recipient_street: recipient?.street ?? '',
@@ -48,7 +48,7 @@ export function recipientDetailsFromRecipient(recipient: RecipientResource | nul
     };
 }
 
-function recipientDetailsFromInvoice(invoice: InvoiceResource | null | undefined) {
+function recipientDetailsFromInvoice(invoice: InvoiceData | null | undefined) {
     return {
         recipient_name: invoice?.recipient_name ?? '',
         recipient_street: invoice?.recipient_street ?? '',
@@ -64,8 +64,8 @@ function recipientDetailsFromInvoice(invoice: InvoiceResource | null | undefined
 }
 
 function invoiceItemsFromInvoice(
-    invoice: InvoiceResource | null | undefined,
-    vatTypes: VatTypeResource[],
+    invoice: InvoiceData | null | undefined,
+    vatTypes: VatTypeData[],
     defaultVatTypeId: number | null | undefined
 ) {
     if (!invoice?.items?.length) {
@@ -97,11 +97,11 @@ export function createInvoiceFormDefaults({
     user,
 }: {
     mode?: 'create' | 'edit'
-    invoice?: InvoiceResource | null
+    invoice?: InvoiceData | null
     suggestedNumber?: string
-    currencies?: CurrencyResource[]
+    currencies?: CurrencyData[]
     defaultCurrencyId?: number | null
-    vatTypes?: VatTypeResource[]
+    vatTypes?: VatTypeData[]
     user?: import('@/types/inertia').AuthUser
 }) {
     const isEdit = mode === 'edit';

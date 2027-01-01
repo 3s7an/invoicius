@@ -3,12 +3,12 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppMenu, { type AppMenuItem } from '@/Components/AppMenu.vue';
 import { useInvoiceActions } from '../Composables/useInvoiceActions';
-import type { InvoiceResource } from '@/types';
+import type { InvoiceData } from '@/types';
 
 const { t } = useI18n();
 const { confirmDelete } = useInvoiceActions();
 
-const props = defineProps<{ invoice: InvoiceResource }>();
+const props = defineProps<{ invoice: InvoiceData }>();
 
 const emit = defineEmits<{ edit: [] }>();
 

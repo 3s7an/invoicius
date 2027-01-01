@@ -4,16 +4,16 @@ import ClientAvatar from '@/Components/ClientAvatar.vue';
 import { formatAmounts } from '@/utils/formatters';
 import RecipientRowActions from './RecipientRowActions.vue';
 import { recipientName } from '../Utils/recipientName';
-import type { RecipientResource } from '@/types';
+import type { RecipientData } from '@/types';
 
 const { t } = useI18n();
 
 defineProps<{
-    recipients: RecipientResource[]
+    recipients: RecipientData[]
     currency_symbol: string
 }>();
 
-const emit = defineEmits<{ edit: [RecipientResource] }>();
+const emit = defineEmits<{ edit: [RecipientData] }>();
 </script>
 
 <template>

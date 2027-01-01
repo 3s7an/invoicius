@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTOs\AutomatizationDTO;
+use App\DTOs\Output\AutomatizationData;
+use App\DTOs\Output\AutomatizationTypeData;
+use App\DTOs\Output\RecipientData;
+use App\DTOs\Output\VatTypeData;
 use App\Enums\AutomatizationType;
 use App\Services\AutomatizationService;
 use App\Services\RecipientService;
 use App\Http\Requests\StoreAutomatizationRequest;
 use App\Http\Requests\UpdateAutomatizationRequest;
-use App\Http\Resources\VatTypeResource;
 use App\Models\Automatization;
 use App\Models\User;
 use App\Models\VatType;
@@ -46,7 +49,7 @@ class AutomatizationController extends Controller
 
         return Inertia::render('Automatizations/Index', [
             ...$this->indexProps($request->user()),
-            'editing_automatization' => $automatization->loadMissing('recipient'),
+            'editing_automatization' => AutomatizationData::fromModel($automatization->loadMissing('recipient')),
         ]);
     }
 
@@ -56,10 +59,10 @@ class AutomatizationController extends Controller
     private function indexProps(User $user): array
     {
         return [
-            'automatizations' => $this->automatizationService->listForUser($user->id),
-            'recipients' => $this->recipientService->listForUser($user->id),
-            'automatization_types' => AutomatizationType::optionsForFrontend(),
-            'vat_types' => VatTypeResource::collection(VatType::standardFirst()->get()),
+            'automatizations' => $this->automatizationService->listForUser($user->id)->map(AutomatizationData::fromModel(...))->all(),
+            'recipients' => $this->recipientService->listForUser($user->id)->map(RecipientData::fromModel(...))->all(),
+            'automatization_types' => array_map(AutomatizationTypeData::fromType(...), AutomatizationType::cases()),
+            'vat_types' => VatType::standardFirst()->get()->map(VatTypeData::fromModel(...))->all(),
             'currency_symbol' => $user->mainCurrency()?->symbol,
         ];
     }

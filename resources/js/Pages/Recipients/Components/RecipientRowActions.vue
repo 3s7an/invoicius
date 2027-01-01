@@ -5,12 +5,12 @@ import { useI18n } from 'vue-i18n';
 import AppMenu, { type AppMenuItem } from '@/Components/AppMenu.vue';
 import { useConfirm } from '@/composables/useConfirm';
 import { recipientName } from '../Utils/recipientName';
-import type { RecipientResource } from '@/types';
+import type { RecipientData } from '@/types';
 
 const { t } = useI18n();
 const { confirm } = useConfirm();
 
-const props = defineProps<{ recipient: RecipientResource }>();
+const props = defineProps<{ recipient: RecipientData }>();
 
 const emit = defineEmits<{ edit: [] }>();
 

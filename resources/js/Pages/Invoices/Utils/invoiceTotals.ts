@@ -1,5 +1,5 @@
 import type { InvoiceItemFormData } from './invoiceFormDefaults';
-import type { VatTypeResource } from '@/types';
+import type { VatTypeData } from '@/types';
 
 /** Every line is rounded on its own, the same way as on the server, so the preview matches the issued invoice. */
 function toCents(value: number): number {
@@ -13,7 +13,7 @@ export function lineTotal(item: InvoiceItemFormData): number {
     return toCents(quantity * unitPrice);
 }
 
-export function lineVatAmount(item: InvoiceItemFormData, vatTypes: VatTypeResource[]): number {
+export function lineVatAmount(item: InvoiceItemFormData, vatTypes: VatTypeData[]): number {
     const vatId = item.vat_type_id != null ? Number(item.vat_type_id) : null;
     if (vatId == null) return 0;
 
@@ -28,6 +28,6 @@ export function lineVatAmount(item: InvoiceItemFormData, vatTypes: VatTypeResour
 }
 
 /** Total including VAT. */
-export function itemsTotal(items: InvoiceItemFormData[], vatTypes: VatTypeResource[]): number {
+export function itemsTotal(items: InvoiceItemFormData[], vatTypes: VatTypeData[]): number {
     return items.reduce((sum, item) => sum + lineTotal(item) + lineVatAmount(item, vatTypes), 0);
 }

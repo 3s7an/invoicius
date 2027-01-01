@@ -12,15 +12,15 @@ import UpdatePasswordForm from './Components/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Components/UpdateProfileInformationForm.vue';
 import { useProfileForms } from './Composables/useProfileForms';
 import type { ConnectedApp } from './Utils/connectedApps';
-import type { CurrencyResource, VatTypeResource } from '@/types';
+import type { CurrencyData, VatTypeData } from '@/types';
 
 const { t } = useI18n();
 
 defineProps<{
     mustVerifyEmail?: boolean
     status?: string
-    currencies: CurrencyResource[]
-    vat_types: VatTypeResource[]
+    currencies: CurrencyData[]
+    vat_types: VatTypeData[]
     mcp: { url: string; apps: ConnectedApp[] } | null
 }>();
 

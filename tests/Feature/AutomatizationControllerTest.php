@@ -51,7 +51,7 @@ class AutomatizationControllerTest extends TestCase
             ->where('creating', true)
             ->has('vat_types')
             ->has('recipients')
-            ->has('automatization_types'));
+            ->has('automatization_types', 3));
     }
 
     public function test_user_can_store_invoice_report_automatization(): void
@@ -152,9 +152,10 @@ class AutomatizationControllerTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
             ->component('Automatizations/Index')
-            ->has('editing_automatization')
+            ->where('editing_automatization.id', $automatization->id)
+            ->missing('editing_automatization.user_id')
             ->has('recipients')
-            ->has('automatization_types'));
+            ->has('automatization_types', 3));
     }
 
     public function test_user_cannot_edit_other_users_automatization(): void

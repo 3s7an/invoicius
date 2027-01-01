@@ -13,13 +13,13 @@ import { focusFirstError } from '@/utils/formErrors';
 import { getCountries } from '@/Pages/Invoices/Utils/helpers';
 import { useRecipientForm } from '../Composables/useRecipientForm';
 import { recipientPayload } from '../Utils/recipientFormDefaults';
-import type { RecipientResource } from '@/types';
+import type { RecipientData } from '@/types';
 
 const { t, locale } = useI18n();
 
 interface Props {
     show: boolean
-    recipient?: RecipientResource | null
+    recipient?: RecipientData | null
     /** Opened over the invoice panel, which then picks the new client. */
     fromInvoice?: boolean
     fromFirstSteps?: boolean

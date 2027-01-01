@@ -2,8 +2,7 @@ import { AutomatizationType } from '@/Pages/Automatizations/Utils/automatization
 import { todayYMD } from '@/Pages/Invoices/Utils/helpers';
 import { defaultInvoiceItem, type InvoiceItemFormData } from '@/Pages/Invoices/Utils/invoiceFormDefaults';
 import { toDateString } from '@/utils/formatters';
-import type { VatTypeResource } from '@/types';
-import type { Automatization, AutomatizationTypeOption } from './types';
+import type { AutomatizationData, AutomatizationTypeData, VatTypeData } from '@/types';
 
 export interface AutomatizationFormData {
     recipient_id: number | string
@@ -13,14 +12,14 @@ export interface AutomatizationFormData {
     items: InvoiceItemFormData[]
 }
 
-export function automatizationTypeLabel(type: string, automatizationTypes: AutomatizationTypeOption[] = []): string {
+export function automatizationTypeLabel(type: string, automatizationTypes: AutomatizationTypeData[] = []): string {
     const found = automatizationTypes.find((entry) => entry.value === type);
     return found ? found.label : type;
 }
 
 export function defaultAutomatizationForm(
-    automatization: Automatization | null = null,
-    vatTypes: VatTypeResource[] = [],
+    automatization: AutomatizationData | null = null,
+    vatTypes: VatTypeData[] = [],
     defaultVatTypeId: number | null = null,
 ): AutomatizationFormData {
     return {

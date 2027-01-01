@@ -5,16 +5,16 @@ import { formatAmount, formatDate } from '@/utils/formatters';
 import InvoiceRowActions from './InvoiceRowActions.vue';
 import InvoiceStatusSelect from './InvoiceStatusSelect.vue';
 import { daysLate } from '../Utils/invoiceFilters';
-import type { InvoiceResource, InvoiceStatusResource } from '@/types';
+import type { InvoiceData, InvoiceStatusData } from '@/types';
 
 const { t } = useI18n();
 
 defineProps<{
-    invoices: InvoiceResource[]
-    invoice_statuses: InvoiceStatusResource[]
+    invoices: InvoiceData[]
+    invoice_statuses: InvoiceStatusData[]
 }>();
 
-const emit = defineEmits<{ edit: [InvoiceResource] }>();
+const emit = defineEmits<{ edit: [InvoiceData] }>();
 </script>
 
 <template>

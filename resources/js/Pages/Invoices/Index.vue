@@ -117,22 +117,22 @@ import InvoiceRowActions from '@/Pages/Invoices/Components/InvoiceRowActions.vue
 import InvoiceStatusSelect from '@/Pages/Invoices/Components/InvoiceStatusSelect.vue';
 import { INVOICE_FILTERS, daysLate, invoiceGroup, matchesSearch, type InvoiceFilter } from '@/Pages/Invoices/Utils/invoiceFilters';
 import { formatAmount, formatDate } from '@/utils/formatters';
-import type { InvoiceResource, InvoiceStatusResource, RecipientResource, CurrencyResource, VatTypeResource } from '@/types';
+import type { InvoiceData, InvoiceStatusData, RecipientData, CurrencyData, VatTypeData } from '@/types';
 
 const { t } = useI18n();
 
 const props = defineProps<{
-    invoices: InvoiceResource[]
-    invoice_statuses: InvoiceStatusResource[]
-    recipients: RecipientResource[]
-    currencies: CurrencyResource[]
-    vat_types: VatTypeResource[]
+    invoices: InvoiceData[]
+    invoice_statuses: InvoiceStatusData[]
+    recipients: RecipientData[]
+    currencies: CurrencyData[]
+    vat_types: VatTypeData[]
     suggested_number: string
     default_currency_id?: number | null
-    editing_invoice?: InvoiceResource | null
+    editing_invoice?: InvoiceData | null
     creating?: boolean
     /** Client just created from the invoice panel. */
-    preselected_recipient?: RecipientResource | null
+    preselected_recipient?: RecipientData | null
 }>();
 
 // The dashboard links here with ?status=overdue or ?new=1.
@@ -152,12 +152,12 @@ const filtered = computed(() =>
 const currencySymbol = computed(() => props.currencies.find(({ id }) => id === props.default_currency_id)?.symbol ?? '€');
 
 const showDrawer = ref(!!props.editing_invoice || !!props.creating || query.has('new'));
-const editingInvoice = ref<InvoiceResource | null>(props.editing_invoice ?? null);
+const editingInvoice = ref<InvoiceData | null>(props.editing_invoice ?? null);
 
 // Remounts the form on every opening, so it never shows values from the previous one.
 const drawerKey = ref(0);
 
-const createdRecipient = ref<RecipientResource | null>(props.preselected_recipient ?? null);
+const createdRecipient = ref<RecipientData | null>(props.preselected_recipient ?? null);
 watch(() => props.preselected_recipient, (recipient) => { createdRecipient.value = recipient ?? null; });
 
 function openCreate() {
@@ -167,7 +167,7 @@ function openCreate() {
     showDrawer.value = true;
 }
 
-function openEdit(invoice: InvoiceResource) {
+function openEdit(invoice: InvoiceData) {
     createdRecipient.value = null;
     editingInvoice.value = invoice;
     drawerKey.value++;

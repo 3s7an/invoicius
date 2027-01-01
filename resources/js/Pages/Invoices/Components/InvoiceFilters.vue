@@ -3,20 +3,20 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatAmount } from '@/utils/formatters';
 import { INVOICE_FILTERS, invoiceGroup, type InvoiceFilter } from '../Utils/invoiceFilters';
-import type { InvoiceResource } from '@/types';
+import type { InvoiceData } from '@/types';
 
 const { t } = useI18n();
 
 const model = defineModel<InvoiceFilter>({ required: true });
 
 const props = defineProps<{
-    invoices: InvoiceResource[]
+    invoices: InvoiceData[]
     /** The main currency; its total comes first. */
     currencySymbol: string
 }>();
 
 /** One total per currency, never added together. */
-function totals(invoices: InvoiceResource[]): string[] {
+function totals(invoices: InvoiceData[]): string[] {
     const sums = new Map([[props.currencySymbol, 0]]);
     invoices.forEach(({ currency_symbol, total_price }) => sums.set(currency_symbol, (sums.get(currency_symbol) ?? 0) + Number(total_price)));
 

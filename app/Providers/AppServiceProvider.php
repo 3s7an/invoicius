@@ -18,7 +18,6 @@ use App\Services\AutomatizationProcessor;
 use App\Services\AutomatizationService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -56,8 +55,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        JsonResource::withoutWrapping();
-
         Gate::policy(Invoice::class, InvoicePolicy::class);
         Gate::policy(Recipient::class, RecipientPolicy::class);
         Gate::policy(Automatization::class, AutomatizationPolicy::class);

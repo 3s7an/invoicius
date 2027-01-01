@@ -1,14 +1,14 @@
 import { todayYMD, ymdToDate } from './helpers';
-import type { InvoiceResource, InvoiceStatusCodeValue } from '@/types';
+import type { InvoiceData, InvoiceStatusCodeValue } from '@/types';
 
 export type InvoiceFilter = 'all' | InvoiceStatusCodeValue;
 
 export const INVOICE_FILTERS: InvoiceFilter[] = ['all', 'sent', 'overdue', 'paid', 'draft'];
 
 /** All that is needed to tell the status; the dashboard sends only this part of an invoice. */
-export type InvoiceStatusInfo = Pick<InvoiceResource, 'due_date'> & { invoice_status: { code: string } | null };
+export type InvoiceStatusInfo = Pick<InvoiceData, 'due_date'> & { invoice_status: { code: string } | null };
 
-export function isPastDue(invoice: Pick<InvoiceResource, 'due_date'>): boolean {
+export function isPastDue(invoice: Pick<InvoiceData, 'due_date'>): boolean {
     return !!invoice.due_date && invoice.due_date < todayYMD();
 }
 

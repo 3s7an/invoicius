@@ -24,13 +24,13 @@ class GenerateTypeExports extends Command
 
         $content = (string) file_get_contents($generatedPath);
 
-        $resources = $this->extractNames($content, 'Http', 'Resources');
-        $forms     = $this->extractNames($content, 'DTOs', 'Forms');
-        $enums     = $this->extractNames($content, 'Enums');
+        $outputs = $this->extractNames($content, 'DTOs', 'Output');
+        $forms   = $this->extractNames($content, 'DTOs', 'Forms');
+        $enums   = $this->extractNames($content, 'Enums');
 
-        $lines = ['// Resources (BE → FE output, Inertia props)'];
-        foreach ($resources as $name) {
-            $lines[] = "export type {$name} = App.Http.Resources.{$name}";
+        $lines = ['// Output Data (BE → FE, Inertia props)'];
+        foreach ($outputs as $name) {
+            $lines[] = "export type {$name} = App.DTOs.Output.{$name}";
         }
 
         if ($forms !== []) {
@@ -51,7 +51,7 @@ class GenerateTypeExports extends Command
 
         file_put_contents($outputPath, implode("\n", $lines) . "\n");
 
-        $total = count(array_merge($resources, $forms, $enums));
+        $total = count(array_merge($outputs, $forms, $enums));
         $this->info("Generated {$outputPath} with {$total} type exports.");
 
         return self::SUCCESS;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Http\Resources\CurrencyResource;
-use App\Http\Resources\InvoiceResource;
-use App\Http\Resources\InvoiceStatusResource;
-use App\Http\Resources\RecipientResource;
-use App\Http\Resources\VatTypeResource;
+use App\DTOs\Output\CurrencyData;
+use App\DTOs\Output\InvoiceData;
+use App\DTOs\Output\InvoiceStatusData;
+use App\DTOs\Output\RecipientData;
+use App\DTOs\Output\VatTypeData;
 use App\Models\Currency;
 use App\Models\Invoice;
 use App\Models\InvoiceStatus;
@@ -27,14 +27,10 @@ class InvoiceFormDataService
     public function forIndex(int $userId): array
     {
         return [
-            'invoices'         => InvoiceResource::collection(
-                // The edit panel opens straight from the list, so it needs the items too.
-                $this->invoiceService->getInvoices($userId)->load('items')
-            ),
+            // The edit panel opens straight from the list, so it needs the items too.
+            'invoices'         => $this->invoiceService->getInvoices($userId)->load('items')->map(InvoiceData::fromModel(...))->all(),
             'invoice_stats'    => $this->invoiceService->getInvoiceStats($userId),
-            'invoice_statuses' => InvoiceStatusResource::collection(
-                InvoiceStatus::orderBy('id')->get()
-            ),
+            'invoice_statuses' => InvoiceStatus::orderBy('id')->get()->map(InvoiceStatusData::fromModel(...))->all(),
         ];
     }
 
@@ -62,7 +58,7 @@ class InvoiceFormDataService
             ...$this->forIndexWithFormDeps($userId),
             'creating'              => true,
             'preselected_recipient' => $preselectedRecipient
-                ? RecipientResource::make($preselectedRecipient)
+                ? RecipientData::fromModel($preselectedRecipient)
                 : null,
         ];
     }
@@ -73,26 +69,20 @@ class InvoiceFormDataService
 
         return [
             ...$this->sharedFormReferenceData($userId),
-            'invoice'             => InvoiceResource::make($invoice),
+            'invoice'             => InvoiceData::fromModel($invoice),
             'default_currency_id' => $invoice->currency_id,
         ];
     }
 
     /**
-     * @return array{recipients: mixed, currencies: mixed, vat_types: mixed}
+     * @return array{recipients: array<int, RecipientData>, currencies: array<int, CurrencyData>, vat_types: array<int, VatTypeData>}
      */
     private function sharedFormReferenceData(int $userId): array
     {
         return [
-            'recipients' => RecipientResource::collection(
-                $this->recipientService->listForUser($userId)
-            ),
-            'currencies' => CurrencyResource::collection(
-                Currency::mainFirst()->get()
-            ),
-            'vat_types'  => VatTypeResource::collection(
-                VatType::standardFirst()->get()
-            ),
+            'recipients' => $this->recipientService->listForUser($userId)->map(RecipientData::fromModel(...))->all(),
+            'currencies' => Currency::mainFirst()->get()->map(CurrencyData::fromModel(...))->all(),
+            'vat_types'  => VatType::standardFirst()->get()->map(VatTypeData::fromModel(...))->all(),
         ];
     }
 }

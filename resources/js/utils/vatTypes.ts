@@ -1,7 +1,7 @@
 import { i18n } from '@/i18n'
-import type { VatTypeResource } from '@/types'
+import type { VatTypeData } from '@/types'
 
-export function formatVatTypeLabel(vatType: VatTypeResource | null | undefined): string {
+export function formatVatTypeLabel(vatType: VatTypeData | null | undefined): string {
     const code = String(vatType?.code ?? '').toUpperCase();
     const rate = Number.parseFloat(String(vatType?.rate ?? ''));
 

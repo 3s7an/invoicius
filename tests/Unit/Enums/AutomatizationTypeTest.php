@@ -16,27 +16,6 @@ class AutomatizationTypeTest extends TestCase
         $this->assertSame('invoice_due_reminder', AutomatizationType::InvoiceDueReminder->value);
     }
 
-    public function test_options_for_frontend_include_labels_and_flags(): void
-    {
-        $options = AutomatizationType::optionsForFrontend();
-
-        $this->assertCount(3, $options);
-        $this->assertSame(
-            AutomatizationType::InvoiceAutoGen->label(),
-            collect($options)->firstWhere('value', AutomatizationType::InvoiceAutoGen->value)['label'],
-        );
-        $this->assertTrue(
-            collect($options)->firstWhere('value', AutomatizationType::InvoiceAutoGen->value)['requires_recipient'],
-        );
-        $this->assertTrue(
-            collect($options)->firstWhere('value', AutomatizationType::InvoiceDueReminder->value)['uses_daily_schedule'],
-        );
-
-        foreach ($options as $option) {
-            $this->assertNotEmpty($option['description']);
-        }
-    }
-
     public function test_description_is_defined_for_every_case(): void
     {
         foreach (AutomatizationType::cases() as $type) {
