@@ -16,8 +16,10 @@ use App\Policies\InvoicePolicy;
 use App\Policies\RecipientPolicy;
 use App\Services\AutomatizationProcessor;
 use App\Services\AutomatizationService;
+use App\Services\ChatUsageService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -25,6 +27,7 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Laravel\Ai\Events\StepCompleted;
 use Laravel\Mcp\Server\Registrar;
 use Laravel\Passport\Client;
 use Laravel\Passport\Passport;
@@ -67,11 +70,20 @@ class AppServiceProvider extends ServiceProvider
         Vite::prefetch(concurrency: 3);
 
         $this->configureMcpSignIn();
+        $this->configureChat();
 
-        // Every new account gets an e-mail from us, so nobody should make them in bulk.
+        // Every new account gets a credit for Bob and an e-mail from us, so nobody should make them in bulk.
         RateLimiter::for('register', fn (Request $request): Limit => Limit::perHour(20)
             ->by((string) $request->ip())
             ->response(fn () => throw ValidationException::withMessages(['email' => __('messages.too_many_registrations')])));
+    }
+
+    private function configureChat(): void
+    {
+        RateLimiter::for('chat', fn (Request $request): Limit => Limit::perMinute(config('invoicius.chat.messages_per_minute'))->by((string) $request->user()?->getAuthIdentifier()));
+        // Apart from the messages, so a card can always be answered.
+        RateLimiter::for('chat-decisions', fn (Request $request): Limit => Limit::perMinute(config('invoicius.chat.decisions_per_minute'))->by((string) $request->user()?->getAuthIdentifier()));
+        Event::listen(StepCompleted::class, [ChatUsageService::class, 'record']);
     }
 
     private function configureMcpSignIn(): void

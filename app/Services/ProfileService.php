@@ -19,6 +19,7 @@ class ProfileService
 {
     public function __construct(
         private readonly ConnectedAppService $connectedApps,
+        private readonly ChatService $chat,
     ) {
     }
 
@@ -89,6 +90,7 @@ class ProfileService
     {
         DB::transaction(function () use ($user): void {
             $this->connectedApps->disconnect($user);
+            $this->chat->deleteEverything($user);
             $user->delete();
             Auth::logout();
         });

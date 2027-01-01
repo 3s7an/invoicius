@@ -6,9 +6,11 @@ import AppIcon, { type AppIconName } from '@/Components/AppIcon.vue';
 import BrandMark from '@/Components/BrandMark.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 import UserMenu from '@/Components/UserMenu.vue';
+import { useChat } from '@/composables/useChat';
 
 interface SharedProps extends Record<string, unknown> {
     flash: { success?: string; error?: string }
+    chat_enabled: boolean
 }
 
 interface NavItem {
@@ -20,6 +22,7 @@ interface NavItem {
 
 const { t } = useI18n();
 const page = usePage<SharedProps>();
+const chat = useChat();
 
 const navItems = computed<NavItem[]>(() => {
     // Read so the active link follows the address.
@@ -73,6 +76,16 @@ onUnmounted(() => clearTimeout(flashTimer));
                     <AppIcon :name="item.icon" tone="dark" class="h-[22px] w-[22px] shrink-0" />
                     {{ item.label }}
                 </Link>
+                <button
+                    v-if="page.props.chat_enabled"
+                    type="button"
+                    class="nav-link flex items-center gap-3 rounded-field px-3 py-[11px] text-left text-[15px]"
+                    aria-haspopup="dialog"
+                    @click="chat.open"
+                >
+                    <AppIcon name="bob" tone="dark" class="h-[22px] w-[22px] shrink-0" />
+                    {{ t('nav.bob') }}
+                </button>
             </nav>
 
             <UserMenu class="m-3 shrink-0" />
@@ -94,7 +107,8 @@ onUnmounted(() => clearTimeout(flashTimer));
 
         <!-- ── Bottom menu (mobile) ───────────────────────────────────── -->
         <nav
-            class="bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-1 bg-sidebar px-2 pt-1.5 md:hidden"
+            class="bottom-nav fixed inset-x-0 bottom-0 z-30 grid gap-1 bg-sidebar px-2 pt-1.5 md:hidden"
+            :class="page.props.chat_enabled ? 'grid-cols-5' : 'grid-cols-4'"
             :aria-label="t('nav.openMenu')"
         >
             <Link
@@ -108,6 +122,16 @@ onUnmounted(() => clearTimeout(flashTimer));
                 <AppIcon :name="item.icon" tone="dark" class="h-[22px] w-[22px] shrink-0" />
                 <span class="max-w-full truncate">{{ item.label }}</span>
             </Link>
+            <button
+                v-if="page.props.chat_enabled"
+                type="button"
+                class="nav-link flex min-w-0 flex-col items-center gap-1 rounded-field px-0.5 py-1.5 text-xs"
+                aria-haspopup="dialog"
+                @click="chat.open"
+            >
+                <AppIcon name="bob" tone="dark" class="h-[22px] w-[22px] shrink-0" />
+                <span class="max-w-full truncate">{{ t('nav.bob') }}</span>
+            </button>
         </nav>
 
         <ConfirmDialog />

@@ -46,6 +46,7 @@
         "vue-tsc": "^3.3.5"
     },
     "dependencies": {
+        "@laravel/stream-vue": "^0.3.20",
         "@primeuix/themes": "^2.0.3",
         "@sentry/vue": "^10.64.0",
         "aos": "^2.3.4",

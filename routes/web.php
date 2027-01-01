@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AutomatizationController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConnectedAppController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipientController;
+use App\Http\Middleware\EnsureChatIsEnabled;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -67,6 +69,15 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/profile/invoice-settings', [ProfileController::class, 'updateInvoiceSettings'])->name('profile.invoice-settings.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::delete('/profile/connected-apps/{clientId}', [ConnectedAppController::class, 'destroy'])->name('connected-apps.destroy');
+});
+
+// Bob, the assistant in the side panel. Every user has one conversation, so most addresses need no ID.
+Route::middleware(['auth', EnsureChatIsEnabled::class])->prefix('chat')->name('chat.')->group(function (): void {
+    Route::get('/', [ChatController::class, 'show'])->name('show');
+    Route::delete('/', [ChatController::class, 'destroy'])->name('destroy');
+    Route::post('/messages', [ChatController::class, 'message'])->middleware('throttle:chat')->name('messages');
+    Route::post('/stop', [ChatController::class, 'stop'])->name('stop');
+    Route::post('/{conversation}/decisions', [ChatController::class, 'decide'])->middleware('throttle:chat-decisions')->name('decisions');
 });
 
 require __DIR__.'/auth.php';

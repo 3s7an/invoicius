@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use PDOException;
 use Sentry\Breadcrumb;
 use Sentry\Event;
 
@@ -35,6 +36,8 @@ class SentryDataScrubber
         'vat_price',
         'wo_vat_price',
         'notes',
+        // Messages for Bob.
+        'message',
         'password',
         'password_confirmation',
         'current_password',
@@ -48,6 +51,14 @@ class SentryDataScrubber
         if (isset($request['data'])) {
             $request['data'] = self::scrub($request['data']);
             $event->setRequest($request);
+        }
+
+        foreach ($event->getExceptions() as $exception) {
+            // The message contains the SQL with all its values.
+            if (is_a($exception->getType(), PDOException::class, true)) {
+                preg_match('/SQLSTATE\[\w+\]/', $exception->getValue(), $code);
+                $exception->setValue($code[0] ?? self::MASK);
+            }
         }
 
         $event->setExtra(self::scrub($event->getExtra()));

@@ -158,7 +158,8 @@ const editingInvoice = ref<InvoiceData | null>(props.editing_invoice ?? null);
 const drawerKey = ref(0);
 
 const createdRecipient = ref<RecipientData | null>(props.preselected_recipient ?? null);
-watch(() => props.preselected_recipient, (recipient) => { createdRecipient.value = recipient ?? null; });
+// By the ID: a reload of the page brings the same client as a new object and would replace the one picked since.
+watch(() => props.preselected_recipient?.id, () => { createdRecipient.value = props.preselected_recipient ?? null; });
 
 function openCreate() {
     createdRecipient.value = null;
