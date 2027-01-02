@@ -4,7 +4,7 @@ import './bootstrap';
 
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createApp, h } from 'vue';
+import { createApp, Fragment, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
@@ -12,6 +12,7 @@ import { definePreset } from '@primeuix/themes';
 import { sk } from 'primelocale/js/sk.js';
 import { en } from 'primelocale/js/en.js';
 import { i18n } from './i18n';
+import ChatRoot from './Components/Chat/ChatRoot.vue';
 import * as Sentry from '@sentry/vue';
 
 const PRIME_LOCALES = { sk, en };
@@ -117,7 +118,10 @@ createInertiaApp({
         i18n.global.locale.value = initialLocale;
         document.documentElement.lang = initialLocale;
 
-        const app = createApp({ render: () => h(App, props) });
+        const app = createApp({
+            // The chat is above the pages, so changing them does not interrupt an answer.
+            render: () => h(Fragment, [h(App, props), h(ChatRoot)]),
+        });
 
         if (import.meta.env.VITE_SENTRY_DSN) {
             Sentry.init({

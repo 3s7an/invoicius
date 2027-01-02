@@ -19,6 +19,7 @@ class ProfileService
 {
     public function __construct(
         private readonly ConnectedAppService $connectedApps,
+        private readonly ChatService $chat,
     ) {
     }
 
@@ -37,11 +38,18 @@ class ProfileService
     {
         $user->fill($data);
 
-        if ($user->isDirty('email')) {
+        $emailChanged = $user->isDirty('email');
+
+        if ($emailChanged) {
             $user->email_verified_at = null;
         }
 
         $user->save();
+
+        if ($emailChanged) {
+            // The app stays closed until the new address is verified.
+            $user->sendEmailVerificationNotification();
+        }
     }
 
     public function updateDetails(User $user, array $data, ?UploadedFile $companyLogo = null): void
@@ -82,6 +90,7 @@ class ProfileService
     {
         DB::transaction(function () use ($user): void {
             $this->connectedApps->disconnect($user);
+            $this->chat->deleteEverything($user);
             $user->delete();
             Auth::logout();
         });

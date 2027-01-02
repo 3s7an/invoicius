@@ -38,6 +38,7 @@ export interface AuthUser {
 export interface GuestPageProps extends InertiaPageProps {
     auth: { user: AuthUser | null }
     mcp_enabled: boolean
+    chat_enabled: boolean
 }
 
 export type AppLocale = 'sk' | 'en'
@@ -46,6 +47,7 @@ declare module '@inertiajs/vue3' {
     interface PageProps extends InertiaPageProps {
         auth: { user: AuthUser }
         mcp_enabled: boolean
+        chat_enabled: boolean
         flash: { success?: string; error?: string }
         locale: AppLocale
     }

@@ -5,6 +5,7 @@ return [
     'invoice_updated' => 'Faktúra bola upravená.',
     'invoice_status_updated' => 'Stav faktúry bol aktualizovaný.',
     'invoice_deleted' => 'Faktúra bola zmazaná.',
+    'too_many_registrations' => 'Z tejto siete vzniklo príliš veľa účtov. Skúste to znova o hodinu.',
     'invoice_number_taken' => 'Faktúra s týmto číslom už existuje. Skúste to znova.',
     'invoice_number_exists' => 'Číslo faktúry už existuje.',
     'invoice_vat_rate_missing' => 'Položka „:item“ nemá sadzbu DPH a v profile nie je nastavená predvolená. Zadajte sadzbu.',

@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -119,6 +120,19 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_saving_the_profile_does_not_use_up_the_limit_of_the_verification_link(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        foreach (range(1, 6) as $attempt) {
+            $this->actingAs($user)->patch(route('profile.update'), ['name' => "Meno {$attempt}", 'email' => $user->email])->assertSessionHasNoErrors();
+        }
+
+        $this->patch(route('profile.update'), ['name' => 'Meno', 'email' => $user->email])->assertTooManyRequests();
+        $this->get(URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]))->assertRedirect();
+        $this->assertTrue($user->fresh()?->hasVerifiedEmail());
     }
 
     public function test_user_can_update_profile_details(): void

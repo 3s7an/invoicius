@@ -1,5 +1,5 @@
 <script setup lang="ts">
-export type AppIconName = 'dashboard' | 'invoices' | 'recipients' | 'automatizations';
+export type AppIconName = 'dashboard' | 'invoices' | 'recipients' | 'automatizations' | 'bob';
 
 withDefaults(defineProps<{
     name: AppIconName
@@ -39,6 +39,17 @@ const GEAR_ANGLES = [0, 45, 90, 135];
             <path d="M4 90c0-17 12-25 32-25s32 8 32 25z" fill="#8b5cf6" />
         </template>
 
+        <template v-else-if="name === 'bob'">
+            <path d="M48 20V9" stroke="var(--antenna)" stroke-width="7" stroke-linecap="round" />
+            <circle cx="48" cy="9" r="8" fill="var(--antenna)" />
+            <path d="M8 46v20M88 46v20" stroke="var(--antenna)" stroke-width="9" stroke-linecap="round" />
+            <rect x="14" y="20" width="68" height="68" rx="22" fill="#fb7a5c" />
+            <rect x="24" y="34" width="48" height="38" rx="15" fill="#431407" />
+            <circle cx="38" cy="50" r="5.5" fill="#fff" />
+            <circle cx="58" cy="50" r="5.5" fill="#fff" />
+            <path d="M41 61q7 5 14 0" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+        </template>
+
         <template v-else>
             <path
                 d="M44 6C23 6 8 21 8 41c0 11 5 20 13 26v23h37V78h9c6 0 9-3 9-9V57h7c4 0 5-3 4-6l-8-15C76 18 63 6 44 6z"
@@ -68,11 +79,13 @@ const GEAR_ANGLES = [0, 45, 90, 135];
     --roof: #059669;
     --sheet: #0369a1;
     --person: #6d28d9;
+    --antenna: #c2410c;
 }
 .app-icon--dark {
     --house: #a7f3d0;
     --roof: #34d399;
     --sheet: #bae6fd;
     --person: #ddd6fe;
+    --antenna: #fed7aa;
 }
 </style>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Services\ChatUsageService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -52,6 +53,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'locale' => app()->getLocale(),
             'mcp_enabled' => (bool) config('invoicius.mcp_web_enabled'),
+            'chat_enabled' => resolve(ChatUsageService::class)->isOpenTo($user),
             'auth' => [
                 'user' => $authUser,
             ],

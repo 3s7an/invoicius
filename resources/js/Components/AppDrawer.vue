@@ -7,6 +7,8 @@ const props = defineProps<{
     title: string
     badge?: string
     subtitle?: string
+    /** For content that reads badly in long lines, such as a conversation. */
+    narrow?: boolean
 }>();
 
 const emit = defineEmits<{ close: [] }>();
@@ -88,14 +90,17 @@ onUnmounted(() => {
                 role="dialog"
                 aria-modal="true"
                 :aria-label="title"
-                class="fixed bottom-0 right-0 top-0 z-50 flex w-full transform flex-col bg-white focus:outline-none sm:max-w-[860px] sm:rounded-l-block"
-                style="box-shadow: -4px 0 24px rgba(0,0,0,.12);"
+                class="fixed right-0 top-0 z-50 flex w-full transform flex-col bg-white focus:outline-none sm:rounded-l-block"
+                :class="narrow ? 'sm:max-w-[520px]' : 'sm:max-w-[860px]'"
+                style="bottom: var(--keyboard-height, 0px); box-shadow: -4px 0 24px rgba(0,0,0,.12);"
             >
                 <div class="flex shrink-0 items-center gap-3 border-b border-gray-200 px-4 py-4 sm:px-7">
                     <div class="flex min-w-0 flex-1 items-center gap-2.5">
+                        <slot name="icon" />
                         <h2 class="text-xl font-bold text-gray-900">{{ title }}</h2>
                         <span v-if="badge" class="text-sm text-gray-500">{{ badge }}</span>
                     </div>
+                    <slot name="actions" />
                     <CloseButton @click="close" />
                 </div>
 

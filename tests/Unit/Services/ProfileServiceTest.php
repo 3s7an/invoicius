@@ -6,7 +6,9 @@ namespace Tests\Unit\Services;
 
 use App\Models\User;
 use App\Services\ProfileService;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -39,6 +41,7 @@ class ProfileServiceTest extends TestCase
 
     public function test_update_profile_clears_email_verified_at_when_email_changes(): void
     {
+        Notification::fake();
         $user = User::factory()->create();
 
         $this->service->updateProfile($user, [
@@ -47,6 +50,7 @@ class ProfileServiceTest extends TestCase
         ]);
 
         $this->assertNull($user->fresh()->email_verified_at);
+        Notification::assertSentTo($user, VerifyEmail::class);
     }
 
     public function test_update_profile_keeps_email_verified_at_when_unchanged(): void
